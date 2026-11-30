@@ -624,6 +624,64 @@
     <!-- JAVASCRIPT DA APLICAÇÃO -->
     <script>
         // =========================================================================
+        // 1. DADOS BASE: CATEGORIAS, FORMAS DE PAGAMENTO E CATÁLOGO INICIAL
+        // =========================================================================
+        const CATEGORIAS_INFO = [
+            { nome: 'Verduras e Legumes', icone: 'carrot', cor: 'bg-[#FFFFFF] border-[#562B73]/30 hover:border-[#CE1126]', iconBg: 'bg-[#562B73] text-[#FFFFFF]' },
+            { nome: 'Produtos de Limpeza', icone: 'sparkles', cor: 'bg-[#FFFFFF] border-[#562B73]/30 hover:border-[#CE1126]', iconBg: 'bg-[#1C1B1E] text-[#FFFFFF]' },
+            { nome: 'Frios e Laticínios', icone: 'milk', cor: 'bg-[#FFFFFF] border-[#562B73]/30 hover:border-[#CE1126]', iconBg: 'bg-[#CE1126] text-[#FFFFFF]' },
+            { nome: 'Carnes', icone: 'beef', cor: 'bg-[#FFFFFF] border-[#562B73]/30 hover:border-[#CE1126]', iconBg: 'bg-[#CE1126] text-[#FFFFFF]' },
+            { nome: 'Bebidas', icone: 'cup-soda', cor: 'bg-[#FFFFFF] border-[#562B73]/30 hover:border-[#CE1126]', iconBg: 'bg-[#562B73] text-[#FFFFFF]' },
+            { nome: 'Mercearia', icone: 'wheat', cor: 'bg-[#FFFFFF] border-[#562B73]/30 hover:border-[#CE1126]', iconBg: 'bg-[#1C1B1E] text-[#FFFFFF]' }
+        ];
+
+        const FORMAS_PAGAMENTO = [
+            { id: 'Cartão de Débito', icone: 'credit-card' },
+            { id: 'Cartão de Crédito', icone: 'credit-card' },
+            { id: 'PIX', icone: 'qr-code' },
+            { id: 'Vale Alimentação', icone: 'ticket' },
+            { id: 'Dinheiro', icone: 'banknote' }
+        ];
+
+        const PRODUTOS_INICIAIS = [
+            // Verduras e Legumes
+            { id: 'p1', nome: 'Tomate Italiano', marca: 'Hortifruti', categoria: 'Verduras e Legumes', preco: 7.99, qtde: 1, unidade: 'kg', melhorPreco: 6.49, mercadoMelhorPreco: 'Feira Livre' },
+            { id: 'p2', nome: 'Batata Inglesa', marca: 'Hortifruti', categoria: 'Verduras e Legumes', preco: 5.49, qtde: 2, unidade: 'kg', melhorPreco: 4.99, mercadoMelhorPreco: 'Atacadão' },
+            { id: 'p3', nome: 'Alface Crespa', marca: 'Horta Verde', categoria: 'Verduras e Legumes', preco: 3.50, qtde: 1, unidade: 'un', melhorPreco: 2.99, mercadoMelhorPreco: 'Sacolão' },
+            { id: 'p4', nome: 'Cebola Branca', marca: 'Hortifruti', categoria: 'Verduras e Legumes', preco: 4.89, qtde: 1, unidade: 'kg', melhorPreco: 4.20, mercadoMelhorPreco: 'Atacadão' },
+            
+            // Produtos de Limpeza
+            { id: 'p5', nome: 'Detergente Líquido Neutro', marca: 'Ypê', categoria: 'Produtos de Limpeza', preco: 2.49, qtde: 3, unidade: 'un', melhorPreco: 2.19, mercadoMelhorPreco: 'Assaí' },
+            { id: 'p6', nome: 'Sabão em Pó 1.6kg', marca: 'Omo', categoria: 'Produtos de Limpeza', preco: 24.90, qtde: 1, unidade: 'cx', melhorPreco: 21.90, mercadoMelhorPreco: 'Carrefour' },
+            { id: 'p7', nome: 'Água Sanitária 2L', marca: 'Qboa', categoria: 'Produtos de Limpeza', preco: 6.90, qtde: 1, unidade: 'L', melhorPreco: 5.99, mercadoMelhorPreco: 'Assaí' },
+            { id: 'p8', nome: 'Amaciante Concentrado 1L', marca: 'Downy', categoria: 'Produtos de Limpeza', preco: 18.50, qtde: 1, unidade: 'L', melhorPreco: 15.90, mercadoMelhorPreco: 'Atacadão' },
+
+            // Frios e Laticínios
+            { id: 'p9', nome: 'Queijo Muçarela Fatiado', marca: 'President', categoria: 'Frios e Laticínios', preco: 42.90, qtde: 0.5, unidade: 'kg', melhorPreco: 38.90, mercadoMelhorPreco: 'Carrefour' },
+            { id: 'p10', nome: 'Presunto Cozido', marca: 'Sadia', categoria: 'Frios e Laticínios', preco: 29.90, qtde: 0.4, unidade: 'kg', melhorPreco: 26.50, mercadoMelhorPreco: 'Assaí' },
+            { id: 'p11', nome: 'Leite Integral 1L', marca: 'Italac', categoria: 'Frios e Laticínios', preco: 4.79, qtde: 12, unidade: 'L', melhorPreco: 4.29, mercadoMelhorPreco: 'Atacadão' },
+            { id: 'p12', nome: 'Manteiga com Sal 200g', marca: 'Aviação', categoria: 'Frios e Laticínios', preco: 12.90, qtde: 1, unidade: 'un', melhorPreco: 10.90, mercadoMelhorPreco: 'Pão de Açúcar' },
+
+            // Carnes
+            { id: 'p13', nome: 'Peito de Frango sem Osso', marca: 'Seara', categoria: 'Carnes', preco: 19.90, qtde: 2, unidade: 'kg', melhorPreco: 16.90, mercadoMelhorPreco: 'Atacadão' },
+            { id: 'p14', nome: 'Carne Moída Patinho', marca: 'Friboi', categoria: 'Carnes', preco: 36.90, qtde: 1.5, unidade: 'kg', melhorPreco: 32.90, mercadoMelhorPreco: 'Açougue Central' },
+            { id: 'p15', nome: 'Linguiça Toscana', marca: 'Perdigão', categoria: 'Carnes', preco: 21.50, qtde: 1, unidade: 'kg', melhorPreco: 18.90, mercadoMelhorPreco: 'Assaí' },
+            { id: 'p16', nome: 'Contra Filé Bovino', marca: 'Swift', categoria: 'Carnes', preco: 46.90, qtde: 1.2, unidade: 'kg', melhorPreco: 41.90, mercadoMelhorPreco: 'Swift' },
+
+            // Bebidas
+            { id: 'p17', nome: 'Refrigerante Cola 2L', marca: 'Coca-Cola', categoria: 'Bebidas', preco: 9.49, qtde: 2, unidade: 'L', melhorPreco: 8.49, mercadoMelhorPreco: 'Atacadão' },
+            { id: 'p18', nome: 'Suco de Laranja Integral 1.5L', marca: 'Natural One', categoria: 'Bebidas', preco: 14.90, qtde: 2, unidade: 'L', melhorPreco: 12.90, mercadoMelhorPreco: 'Carrefour' },
+            { id: 'p19', nome: 'Água Mineral sem Gás 1.5L', marca: 'Crystal', categoria: 'Bebidas', preco: 2.79, qtde: 6, unidade: 'un', melhorPreco: 2.19, mercadoMelhorPreco: 'Assaí' },
+            { id: 'p20', nome: 'Café Torrado e Moído 500g', marca: 'Pilão', categoria: 'Bebidas', preco: 18.90, qtde: 2, unidade: 'pct', melhorPreco: 15.90, mercadoMelhorPreco: 'Atacadão' },
+
+            // Mercearia
+            { id: 'p21', nome: 'Arroz Branco Tipo 1 5kg', marca: 'Camil', categoria: 'Mercearia', preco: 27.90, qtde: 1, unidade: 'pct', melhorPreco: 23.90, mercadoMelhorPreco: 'Atacadão' },
+            { id: 'p22', nome: 'Feijão Carioca 1kg', marca: 'Kicaldo', categoria: 'Mercearia', preco: 7.49, qtde: 2, unidade: 'pct', melhorPreco: 6.29, mercadoMelhorPreco: 'Assaí' },
+            { id: 'p23', nome: 'Azeite Extra Virgem 500ml', marca: 'Gallo', categoria: 'Mercearia', preco: 39.90, qtde: 1, unidade: 'un', melhorPreco: 34.90, mercadoMelhorPreco: 'Carrefour' },
+            { id: 'p24', nome: 'Macarrão Espaguete 500g', marca: 'Barilla', categoria: 'Mercearia', preco: 6.89, qtde: 3, unidade: 'pct', melhorPreco: 5.49, mercadoMelhorPreco: 'Carrefour' }
+        ];
+
+        // =========================================================================
         // 2. CONFIGURAÇÃO FIREBASE REALTIME DATABASE & AUTENTICAÇÃO AUTOMÁTICA
         // =========================================================================
         const FIREBASE_DB_URL = "https://lista-de-compras-9b4c9-default-rtdb.firebaseio.com";
