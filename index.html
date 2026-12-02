@@ -10,9 +10,6 @@
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <!-- Lucide Icons -->
     <script src="https://unpkg.com/lucide@latest"></script>
-    <!-- Firebase SDKs (Compatibilidade Realtime Database) -->
-    <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
-    <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
     <style>
         /* Variáveis dinâmicas das 4 paletas de cores */
         :root {
@@ -44,7 +41,7 @@
 <body class="pb-28 bg-[var(--cor-fundo)] text-[var(--cor-escura)]">
 
     <!-- =========================================================
-         TELA DE LOGIN / CADASTRO DE USUÁRIO (100% AUTOMÁTICO NO RTDB)
+         TELA DE LOGIN / CADASTRO DE USUÁRIO (REST FIREBASE + OFFLINE)
     ========================================================== -->
     <div id="tela-autenticacao" class="fixed inset-0 z-50 bg-[var(--cor-escura)] flex items-center justify-center p-4 overflow-y-auto">
         <div class="bg-[var(--cor-superficie)] w-full max-w-md rounded-3xl shadow-2xl overflow-hidden border-2 border-[var(--cor-secundaria)] fade-in my-auto">
@@ -113,7 +110,7 @@
                 <div class="min-w-0">
                     <h1 class="font-extrabold text-base sm:text-xl leading-tight tracking-tight text-white truncate">Compras do Mês</h1>
                     <div class="flex items-center gap-1.5">
-                        <span id="status-nuvem-dot" class="w-2 h-2 rounded-full bg-emerald-400 shrink-0"></span>
+                        <span id="status-nuvem-dot" class="w-2 h-2 rounded-full bg-emerald-400 shrink-0" title="Sincronizado com Firebase"></span>
                         <p id="usuario-logado-email" class="text-[11px] text-white/80 truncate max-w-[100px] sm:max-w-[180px]">Conectado</p>
                     </div>
                 </div>
@@ -125,7 +122,7 @@
                 <!-- Botão Mercado Ativo -->
                 <button type="button" onclick="abrirModalSupermercados()" title="Gerenciar Supermercados" class="hidden sm:flex items-center gap-1.5 px-3 py-2.5 rounded-2xl bg-white/10 hover:bg-[var(--cor-secundaria)] text-white border border-white/15 transition-all">
                     <i data-lucide="store" class="w-4 h-4 text-[var(--cor-primaria)]"></i>
-                    <span id="header-mercado-ativo" class="text-xs font-bold max-w-[110px] truncate">Assaí Atacadista</span>
+                    <span id="header-mercado-ativo" class="text-xs font-bold max-w-[120px] truncate">Assaí Atacadista</span>
                 </button>
 
                 <!-- Botão Seletor de Paleta de Cores -->
@@ -209,44 +206,7 @@
 
             <!-- 4 Cartões Principais de Resumo -->
             <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-                <!-- Cartão 1: Supermercado Mais Barato para a Lista Atual -->
-                <div onclick="mudarAba('precos')" class="bg-[var(--cor-escura)] text-white p-5 rounded-2xl shadow-md border-2 border-[var(--cor-primaria)] hover:bg-[var(--cor-secundaria)] transition-all cursor-pointer group flex flex-col justify-between">
-                    <div class="flex items-start justify-between">
-                        <div class="p-3 bg-[var(--cor-primaria)] text-white rounded-xl">
-                            <i data-lucide="trophy" class="w-6 h-6"></i>
-                        </div>
-                        <span class="text-[11px] font-bold uppercase tracking-wider bg-white/15 text-white px-2.5 py-1 rounded-full">Melhor Opção</span>
-                    </div>
-                    <div class="mt-4">
-                        <span class="text-xs text-white/75 font-semibold block">Mercado Mais Barato (Lista)</span>
-                        <h3 id="card-inicio-melhor-mercado" class="text-xl font-extrabold text-white mt-0.5 truncate">Assaí Atacadista</h3>
-                        <p id="card-inicio-melhor-mercado-valor" class="text-xs text-emerald-300 font-bold mt-1">Estimado: R$ 0,00</p>
-                    </div>
-                    <div class="mt-4 pt-3 border-t border-white/15 flex items-center text-xs font-bold text-white">
-                        <span>Ver simulador por mercado</span>
-                        <i data-lucide="arrow-right" class="w-4 h-4 ml-1 group-hover:translate-x-1 transition-transform"></i>
-                    </div>
-                </div>
-
-                <!-- Cartão 2: Itens na Lista / No Carrinho -->
-                <div onclick="mudarAba('lista')" class="bg-[var(--cor-superficie)] p-5 rounded-2xl shadow-sm border-2 border-transparent hover:border-[var(--cor-primaria)] hover:shadow-md transition-all cursor-pointer group flex flex-col justify-between">
-                    <div class="flex items-start justify-between">
-                        <div class="p-3 bg-[var(--cor-primaria)] text-white rounded-xl group-hover:bg-[var(--cor-escura)] transition-colors">
-                            <i data-lucide="clipboard-list" class="w-6 h-6"></i>
-                        </div>
-                        <span id="card-inicio-pegos-badge" class="text-xs font-bold text-white bg-[var(--cor-primaria)] px-2.5 py-1 rounded-full">0 no carrinho</span>
-                    </div>
-                    <div class="mt-4">
-                        <h3 class="text-lg font-bold text-[var(--cor-escura)]">Lista & Carrinho</h3>
-                        <p id="card-inicio-lista-desc" class="text-sm text-[var(--cor-escura)]/70 mt-0.5">0 itens na lista atual</p>
-                    </div>
-                    <div class="mt-4 pt-3 border-t border-[var(--cor-fundo)] flex items-center text-sm font-bold text-[var(--cor-primaria)]">
-                        <span>Ir para lista de compras</span>
-                        <i data-lucide="arrow-right" class="w-4 h-4 ml-1 group-hover:translate-x-1 transition-transform"></i>
-                    </div>
-                </div>
-
-                <!-- Cartão 3: Total de Produtos e Categorias Cadastradas -->
+                <!-- Cartão 1: Total Cadastrados -->
                 <div onclick="mudarAba('cadastros')" class="bg-[var(--cor-superficie)] p-5 rounded-2xl shadow-sm border-2 border-transparent hover:border-[var(--cor-secundaria)] hover:shadow-md transition-all cursor-pointer group flex flex-col justify-between">
                     <div class="flex items-start justify-between">
                         <div class="p-3 bg-[var(--cor-secundaria)] text-white rounded-xl group-hover:bg-[var(--cor-escura)] transition-colors">
@@ -255,30 +215,69 @@
                         <span id="card-inicio-cadastros-badge" class="text-xs font-bold text-white bg-[var(--cor-secundaria)] px-2.5 py-1 rounded-full">28 itens</span>
                     </div>
                     <div class="mt-4">
-                        <h3 class="text-lg font-bold text-[var(--cor-escura)]">Produtos & Categorias</h3>
-                        <p id="card-inicio-categorias-desc" class="text-sm text-[var(--cor-escura)]/70 mt-0.5">7 categorias personalizadas</p>
+                        <span class="text-xs font-semibold text-[var(--cor-escura)]/65">Total Cadastrados</span>
+                        <h3 id="card-inicio-total-cadastrados" class="text-xl font-extrabold text-[var(--cor-escura)] mt-0.5">28 Produtos</h3>
+                        <p id="card-inicio-categorias-desc" class="text-xs text-[var(--cor-escura)]/70 mt-0.5">7 categorias personalizadas</p>
                     </div>
-                    <div class="mt-4 pt-3 border-t border-[var(--cor-fundo)] flex items-center text-sm font-bold text-[var(--cor-secundaria)]">
+                    <div class="mt-4 pt-3 border-t border-[var(--cor-fundo)] flex items-center text-xs font-bold text-[var(--cor-secundaria)]">
                         <span>Gerenciar catálogo</span>
                         <i data-lucide="arrow-right" class="w-4 h-4 ml-1 group-hover:translate-x-1 transition-transform"></i>
                     </div>
                 </div>
 
-                <!-- Cartão 4: Maior Economia Encontrada -->
-                <div onclick="mudarAba('precos')" class="bg-[var(--cor-superficie)] p-5 rounded-2xl shadow-sm border-2 border-transparent hover:border-[var(--cor-secundaria)] hover:shadow-md transition-all cursor-pointer group flex flex-col justify-between">
+                <!-- Cartão 2: Na Lista -->
+                <div onclick="mudarAba('lista')" class="bg-[var(--cor-superficie)] p-5 rounded-2xl shadow-sm border-2 border-transparent hover:border-[var(--cor-primaria)] hover:shadow-md transition-all cursor-pointer group flex flex-col justify-between">
                     <div class="flex items-start justify-between">
-                        <div class="p-3 bg-[var(--cor-escura)] text-white rounded-xl group-hover:bg-[var(--cor-primaria)] transition-colors">
-                            <i data-lucide="badge-percent" class="w-6 h-6"></i>
+                        <div class="p-3 bg-[var(--cor-primaria)] text-white rounded-xl group-hover:bg-[var(--cor-escura)] transition-colors">
+                            <i data-lucide="clipboard-list" class="w-6 h-6"></i>
                         </div>
-                        <span id="card-inicio-economia-pct" class="text-xs font-bold text-white bg-emerald-600 px-2.5 py-1 rounded-full">Economia</span>
+                        <span id="card-inicio-pendentes-badge" class="text-xs font-bold text-white bg-[var(--cor-escura)] px-2.5 py-1 rounded-full">0 pendentes</span>
                     </div>
                     <div class="mt-4">
-                        <span class="text-xs font-semibold text-[var(--cor-escura)]/65">Maior Economia Encontrada</span>
-                        <h3 id="card-inicio-economia-valor" class="text-xl font-extrabold text-[var(--cor-secundaria)] mt-0.5">R$ 0,00</h3>
-                        <p id="card-inicio-economia-item" class="text-xs text-[var(--cor-escura)]/75 truncate mt-0.5">Compare preços entre mercados</p>
+                        <span class="text-xs font-semibold text-[var(--cor-escura)]/65">Na Lista de Compras</span>
+                        <h3 id="card-inicio-na-lista" class="text-xl font-extrabold text-[var(--cor-escura)] mt-0.5">0 Itens</h3>
+                        <p id="card-inicio-lista-desc" class="text-xs text-[var(--cor-escura)]/70 mt-0.5">Previsão: R$ 0,00</p>
                     </div>
-                    <div class="mt-4 pt-3 border-t border-[var(--cor-fundo)] flex items-center text-sm font-bold text-[var(--cor-escura)]">
-                        <span>Comparar todos os itens</span>
+                    <div class="mt-4 pt-3 border-t border-[var(--cor-fundo)] flex items-center text-xs font-bold text-[var(--cor-primaria)]">
+                        <span>Ir para lista de compras</span>
+                        <i data-lucide="arrow-right" class="w-4 h-4 ml-1 group-hover:translate-x-1 transition-transform"></i>
+                    </div>
+                </div>
+
+                <!-- Cartão 3: No Carrinho -->
+                <div onclick="mudarAba('carrinho')" class="bg-[var(--cor-superficie)] p-5 rounded-2xl shadow-sm border-2 border-transparent hover:border-[var(--cor-primaria)] hover:shadow-md transition-all cursor-pointer group flex flex-col justify-between">
+                    <div class="flex items-start justify-between">
+                        <div class="p-3 bg-[var(--cor-escura)] text-white rounded-xl group-hover:bg-[var(--cor-primaria)] transition-colors">
+                            <i data-lucide="shopping-cart" class="w-6 h-6"></i>
+                        </div>
+                        <span id="card-inicio-pegos-badge" class="text-xs font-bold text-white bg-[var(--cor-primaria)] px-2.5 py-1 rounded-full">0 pegos</span>
+                    </div>
+                    <div class="mt-4">
+                        <span class="text-xs font-semibold text-[var(--cor-escura)]/65">No Carrinho Atual</span>
+                        <h3 id="card-inicio-carrinho-valor" class="text-xl font-extrabold text-[var(--cor-primaria)] mt-0.5">R$ 0,00</h3>
+                        <p id="card-inicio-carrinho-mercado" class="text-xs text-[var(--cor-escura)]/70 truncate mt-0.5">Mercado: Assaí Atacadista</p>
+                    </div>
+                    <div class="mt-4 pt-3 border-t border-[var(--cor-fundo)] flex items-center text-xs font-bold text-[var(--cor-escura)]">
+                        <span>Abrir carrinho e fechar</span>
+                        <i data-lucide="arrow-right" class="w-4 h-4 ml-1 group-hover:translate-x-1 transition-transform"></i>
+                    </div>
+                </div>
+
+                <!-- Cartão 4: Melhores Preços / Melhor Mercado -->
+                <div onclick="mudarAba('precos')" class="bg-[var(--cor-escura)] text-white p-5 rounded-2xl shadow-md border-2 border-[var(--cor-primaria)] hover:bg-[var(--cor-secundaria)] transition-all cursor-pointer group flex flex-col justify-between">
+                    <div class="flex items-start justify-between">
+                        <div class="p-3 bg-[var(--cor-primaria)] text-white rounded-xl">
+                            <i data-lucide="trophy" class="w-6 h-6"></i>
+                        </div>
+                        <span id="card-inicio-economia-pct" class="text-[11px] font-bold uppercase tracking-wider bg-emerald-500 text-white px-2.5 py-1 rounded-full">Melhores Preços</span>
+                    </div>
+                    <div class="mt-4">
+                        <span class="text-xs text-white/75 font-semibold block">Mercado Mais Barato (Lista)</span>
+                        <h3 id="card-inicio-melhor-mercado" class="text-xl font-extrabold text-white mt-0.5 truncate">Assaí Atacadista</h3>
+                        <p id="card-inicio-melhor-mercado-valor" class="text-xs text-emerald-300 font-bold mt-0.5">Estimado: R$ 0,00</p>
+                    </div>
+                    <div class="mt-4 pt-3 border-t border-white/15 flex items-center text-xs font-bold text-white">
+                        <span>Comparar supermercados</span>
                         <i data-lucide="arrow-right" class="w-4 h-4 ml-1 group-hover:translate-x-1 transition-transform"></i>
                     </div>
                 </div>
@@ -343,7 +342,7 @@
                     </div>
                     <div>
                         <span class="text-[11px] uppercase tracking-wider text-white/75 font-bold block">Supermercado Atual da Pesquisa / Compra</span>
-                        <p class="text-xs text-white/85">Os preços atualizados na prateleira serão salvos automaticamente para este mercado.</p>
+                        <p class="text-xs text-white/85">Os preços editados ou pegos na prateleira são salvos automaticamente para este mercado.</p>
                     </div>
                 </div>
                 <div class="flex items-center gap-2 shrink-0">
@@ -443,7 +442,7 @@
         </section>
 
         <!-- =========================================================
-             ABA 3: COMPARATIVO POR SUPERMERCADO & SIMULADOR DE COMPRA
+             ABA 3: COMPARATIVO POR SUPERMERCADO & MELHORES PREÇOS
         ========================================================== -->
         <section id="view-precos" class="view-section hidden fade-in space-y-6">
 
@@ -451,8 +450,8 @@
             <div style="background: linear-gradient(135deg, var(--cor-escura) 0%, var(--cor-secundaria) 55%, var(--cor-primaria) 100%);" class="text-white p-6 rounded-2xl shadow-md flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                 <div>
                     <span class="text-xs font-bold uppercase tracking-wider bg-white/20 text-white px-2.5 py-0.5 rounded-full">Decisão Inteligente</span>
-                    <h2 class="text-2xl font-extrabold mt-2">Comparativo por Supermercado</h2>
-                    <p class="text-sm text-white/85 mt-1">Informe os preços que encontrar em cada mercado e descubra onde sua compra sai mais barata.</p>
+                    <h2 class="text-2xl font-extrabold mt-2">Comparativo Mercados & Melhores Preços</h2>
+                    <p class="text-sm text-white/85 mt-1">Simule o valor total da sua lista atual em cada supermercado e veja o menor preço histórico por item.</p>
                 </div>
                 <div class="flex flex-col sm:items-end gap-2 shrink-0">
                     <button onclick="abrirModalSupermercados()" class="bg-white text-[var(--cor-escura)] hover:bg-[var(--cor-fundo)] font-extrabold text-xs sm:text-sm px-4 py-2.5 rounded-xl shadow flex items-center gap-2 transition-colors">
@@ -631,7 +630,7 @@
                     <div class="bg-[var(--cor-secundaria)] text-white rounded-2xl p-4 flex items-center justify-between shadow-sm">
                         <div>
                             <span class="block text-xs font-bold uppercase text-white/85">Total Final</span>
-                            <span id="carrinho-pagamento-label" class="text-xs text-white/95 font-medium">Via Cartão de Débito</span>
+                            <span id="carrinho-pagamento-label" class="text-xs text-white/95 font-medium">Via Vale-Alimentação</span>
                         </div>
                         <span id="carrinho-total-geral" class="text-2xl font-extrabold text-white">R$ 0,00</span>
                     </div>
@@ -1029,7 +1028,7 @@
             'Assaí Atacadista',
             'Atacadão',
             'Carrefour',
-            'Extra Mercado'
+            'Extra'
         ];
 
         const CATEGORIAS_INICIAIS = [
@@ -1043,40 +1042,40 @@
         ];
 
         const FORMAS_PAGAMENTO = [
-            { id: 'Dinheiro', icone: 'banknote' },
-            { id: 'PIX', icone: 'qr-code' },
+            { id: 'Vale-Alimentação', icone: 'ticket' },
             { id: 'Cartão de Débito', icone: 'credit-card' },
             { id: 'Cartão de Crédito', icone: 'credit-card' },
-            { id: 'Vale Alimentação', icone: 'ticket' }
+            { id: 'Pix', icone: 'qr-code' },
+            { id: 'Dinheiro', icone: 'banknote' }
         ];
 
         const PRODUTOS_INICIAIS = [
             // Verduras e Legumes (4)
             { id: 'p1', nome: 'Tomate Italiano', marca: 'Hortifruti', categoria: 'Verduras e Legumes', preco: 7.49, qtde: 1, unidade: 'kg', precosMercados: { 'Assaí Atacadista': { preco: 6.99, data: '25/11/2026' }, 'Carrefour': { preco: 8.49, data: '26/11/2026' }, 'Atacadão': { preco: 7.29, data: '24/11/2026' } } },
-            { id: 'p2', nome: 'Batata Inglesa', marca: 'Hortifruti', categoria: 'Verduras e Legumes', preco: 5.29, qtde: 2, unidade: 'kg', precosMercados: { 'Atacadão': { preco: 4.89, data: '25/11/2026' }, 'Extra Mercado': { preco: 5.99, data: '27/11/2026' } } },
+            { id: 'p2', nome: 'Batata Inglesa', marca: 'Hortifruti', categoria: 'Verduras e Legumes', preco: 5.29, qtde: 2, unidade: 'kg', precosMercados: { 'Atacadão': { preco: 4.89, data: '25/11/2026' }, 'Extra': { preco: 5.99, data: '27/11/2026' } } },
             { id: 'p3', nome: 'Alface Crespa', marca: 'Horta Verde', categoria: 'Verduras e Legumes', preco: 3.49, qtde: 1, unidade: 'un', precosMercados: { 'Assaí Atacadista': { preco: 2.99, data: '26/11/2026' }, 'Carrefour': { preco: 3.89, data: '26/11/2026' } } },
             { id: 'p4', nome: 'Cebola Branca', marca: 'Hortifruti', categoria: 'Verduras e Legumes', preco: 4.59, qtde: 1, unidade: 'kg', precosMercados: { 'Atacadão': { preco: 4.19, data: '25/11/2026' }, 'Assaí Atacadista': { preco: 4.49, data: '27/11/2026' } } },
 
             // Produtos de Limpeza (4)
             { id: 'p5', nome: 'Detergente Líquido Neutro 500ml', marca: 'Ypê', categoria: 'Produtos de Limpeza', preco: 2.39, qtde: 3, unidade: 'un', precosMercados: { 'Assaí Atacadista': { preco: 2.15, data: '28/11/2026' }, 'Atacadão': { preco: 2.19, data: '27/11/2026' }, 'Carrefour': { preco: 2.69, data: '28/11/2026' } } },
-            { id: 'p6', nome: 'Sabão em Pó 1.6kg', marca: 'Omo', categoria: 'Produtos de Limpeza', preco: 23.90, qtde: 1, unidade: 'cx', precosMercados: { 'Carrefour': { preco: 21.90, data: '26/11/2026' }, 'Assaí Atacadista': { preco: 22.80, data: '28/11/2026' }, 'Extra Mercado': { preco: 25.90, data: '25/11/2026' } } },
+            { id: 'p6', nome: 'Sabão em Pó 1.6kg', marca: 'Omo', categoria: 'Produtos de Limpeza', preco: 23.90, qtde: 1, unidade: 'pct', precosMercados: { 'Carrefour': { preco: 21.90, data: '26/11/2026' }, 'Assaí Atacadista': { preco: 22.80, data: '28/11/2026' }, 'Extra': { preco: 25.90, data: '25/11/2026' } } },
             { id: 'p7', nome: 'Água Sanitária 2L', marca: 'Qboa', categoria: 'Produtos de Limpeza', preco: 6.49, qtde: 1, unidade: 'L', precosMercados: { 'Assaí Atacadista': { preco: 5.89, data: '27/11/2026' }, 'Atacadão': { preco: 6.10, data: '26/11/2026' } } },
             { id: 'p8', nome: 'Amaciante Concentrado 1L', marca: 'Downy', categoria: 'Produtos de Limpeza', preco: 17.90, qtde: 1, unidade: 'L', precosMercados: { 'Atacadão': { preco: 15.90, data: '28/11/2026' }, 'Carrefour': { preco: 18.90, data: '27/11/2026' } } },
 
             // Frios e Laticínios (4)
-            { id: 'p9', nome: 'Queijo Muçarela Fatiado', marca: 'President', categoria: 'Frios e Laticínios', preco: 41.90, qtde: 0.5, unidade: 'kg', precosMercados: { 'Carrefour': { preco: 38.90, data: '28/11/2026' }, 'Assaí Atacadista': { preco: 39.90, data: '27/11/2026' }, 'Extra Mercado': { preco: 44.90, data: '26/11/2026' } } },
+            { id: 'p9', nome: 'Queijo Muçarela Fatiado', marca: 'President', categoria: 'Frios e Laticínios', preco: 41.90, qtde: 0.5, unidade: 'kg', precosMercados: { 'Carrefour': { preco: 38.90, data: '28/11/2026' }, 'Assaí Atacadista': { preco: 39.90, data: '27/11/2026' }, 'Extra': { preco: 44.90, data: '26/11/2026' } } },
             { id: 'p10', nome: 'Presunto Cozido', marca: 'Sadia', categoria: 'Frios e Laticínios', preco: 28.90, qtde: 0.4, unidade: 'kg', precosMercados: { 'Assaí Atacadista': { preco: 26.50, data: '28/11/2026' }, 'Carrefour': { preco: 29.90, data: '27/11/2026' } } },
-            { id: 'p11', nome: 'Leite Integral 1L', marca: 'Italac', categoria: 'Frios e Laticínios', preco: 4.59, qtde: 12, unidade: 'L', precosMercados: { 'Atacadão': { preco: 4.19, data: '29/11/2026' }, 'Assaí Atacadista': { preco: 4.29, data: '28/11/2026' }, 'Extra Mercado': { preco: 4.89, data: '27/11/2026' } } },
+            { id: 'p11', nome: 'Leite Integral 1L', marca: 'Italac', categoria: 'Frios e Laticínios', preco: 4.59, qtde: 12, unidade: 'L', precosMercados: { 'Atacadão': { preco: 4.19, data: '29/11/2026' }, 'Assaí Atacadista': { preco: 4.29, data: '28/11/2026' }, 'Extra': { preco: 4.89, data: '27/11/2026' } } },
             { id: 'p12', nome: 'Manteiga com Sal 200g', marca: 'Aviação', categoria: 'Frios e Laticínios', preco: 12.49, qtde: 1, unidade: 'un', precosMercados: { 'Carrefour': { preco: 10.90, data: '28/11/2026' }, 'Assaí Atacadista': { preco: 11.50, data: '27/11/2026' } } },
 
             // Carnes e Aves (4)
             { id: 'p13', nome: 'Peito de Frango sem Osso', marca: 'Seara', categoria: 'Carnes e Aves', preco: 18.90, qtde: 2, unidade: 'kg', precosMercados: { 'Atacadão': { preco: 16.90, data: '29/11/2026' }, 'Assaí Atacadista': { preco: 17.49, data: '28/11/2026' }, 'Carrefour': { preco: 19.90, data: '27/11/2026' } } },
-            { id: 'p14', nome: 'Carne Moída Patinho', marca: 'Friboi', categoria: 'Carnes e Aves', preco: 35.90, qtde: 1.5, unidade: 'kg', precosMercados: { 'Assaí Atacadista': { preco: 32.90, data: '29/11/2026' }, 'Extra Mercado': { preco: 37.90, data: '28/11/2026' } } },
+            { id: 'p14', nome: 'Carne Moída Patinho', marca: 'Friboi', categoria: 'Carnes e Aves', preco: 35.90, qtde: 1.5, unidade: 'kg', precosMercados: { 'Assaí Atacadista': { preco: 32.90, data: '29/11/2026' }, 'Extra': { preco: 37.90, data: '28/11/2026' } } },
             { id: 'p15', nome: 'Linguiça Toscana', marca: 'Perdigão', categoria: 'Carnes e Aves', preco: 20.90, qtde: 1, unidade: 'kg', precosMercados: { 'Assaí Atacadista': { preco: 18.90, data: '28/11/2026' }, 'Atacadão': { preco: 19.50, data: '27/11/2026' } } },
             { id: 'p16', nome: 'Contra Filé Bovino', marca: 'Swift', categoria: 'Carnes e Aves', preco: 45.90, qtde: 1.2, unidade: 'kg', precosMercados: { 'Atacadão': { preco: 41.90, data: '28/11/2026' }, 'Carrefour': { preco: 46.90, data: '29/11/2026' } } },
 
             // Bebidas (4)
-            { id: 'p17', nome: 'Refrigerante Cola 2L', marca: 'Coca-Cola', categoria: 'Bebidas', preco: 9.29, qtde: 2, unidade: 'L', precosMercados: { 'Atacadão': { preco: 8.39, data: '29/11/2026' }, 'Assaí Atacadista': { preco: 8.49, data: '28/11/2026' }, 'Extra Mercado': { preco: 9.99, data: '27/11/2026' } } },
+            { id: 'p17', nome: 'Refrigerante Cola 2L', marca: 'Coca-Cola', categoria: 'Bebidas', preco: 9.29, qtde: 2, unidade: 'L', precosMercados: { 'Atacadão': { preco: 8.39, data: '29/11/2026' }, 'Assaí Atacadista': { preco: 8.49, data: '28/11/2026' }, 'Extra': { preco: 9.99, data: '27/11/2026' } } },
             { id: 'p18', nome: 'Suco de Laranja Integral 1.5L', marca: 'Natural One', categoria: 'Bebidas', preco: 14.50, qtde: 2, unidade: 'L', precosMercados: { 'Carrefour': { preco: 12.90, data: '28/11/2026' }, 'Assaí Atacadista': { preco: 13.49, data: '27/11/2026' } } },
             { id: 'p19', nome: 'Água Mineral sem Gás 1.5L', marca: 'Crystal', categoria: 'Bebidas', preco: 2.59, qtde: 6, unidade: 'un', precosMercados: { 'Assaí Atacadista': { preco: 2.15, data: '29/11/2026' }, 'Atacadão': { preco: 2.19, data: '28/11/2026' } } },
             { id: 'p20', nome: 'Café Torrado e Moído 500g', marca: 'Pilão', categoria: 'Bebidas', preco: 17.90, qtde: 2, unidade: 'pct', precosMercados: { 'Atacadão': { preco: 15.80, data: '29/11/2026' }, 'Assaí Atacadista': { preco: 16.20, data: '28/11/2026' }, 'Carrefour': { preco: 18.90, data: '27/11/2026' } } },
@@ -1084,27 +1083,26 @@
             // Mercearia (4)
             { id: 'p21', nome: 'Arroz Branco Tipo 1 5kg', marca: 'Camil', categoria: 'Mercearia', preco: 26.90, qtde: 1, unidade: 'pct', precosMercados: { 'Atacadão': { preco: 23.90, data: '29/11/2026' }, 'Assaí Atacadista': { preco: 24.50, data: '28/11/2026' }, 'Carrefour': { preco: 27.90, data: '27/11/2026' } } },
             { id: 'p22', nome: 'Feijão Carioca 1kg', marca: 'Kicaldo', categoria: 'Mercearia', preco: 7.29, qtde: 2, unidade: 'pct', precosMercados: { 'Assaí Atacadista': { preco: 6.19, data: '29/11/2026' }, 'Atacadão': { preco: 6.39, data: '28/11/2026' } } },
-            { id: 'p23', nome: 'Azeite Extra Virgem 500ml', marca: 'Gallo', categoria: 'Mercearia', preco: 38.90, qtde: 1, unidade: 'un', precosMercados: { 'Carrefour': { preco: 34.90, data: '28/11/2026' }, 'Extra Mercado': { preco: 41.90, data: '27/11/2026' } } },
-            { id: 'p24', nome: 'Macarrão Espaguete 500g', marca: 'Barilla', categoria: 'Mercearia', preco: 6.49, qtde: 3, unidade: 'pct', precosMercados: { 'Carrefour': { preco: 5.49, data: '29/11/2026' }, 'Assaí Atacadista': { preco: 5.79, data: '28/11/2026' } } },
+            { id: 'p23', nome: 'Azeite Extra Virgem 500ml', marca: 'Gallo', categoria: 'Mercearia', preco: 38.90, qtde: 1, unidade: 'ml', precosMercados: { 'Carrefour': { preco: 34.90, data: '28/11/2026' }, 'Extra': { preco: 41.90, data: '27/11/2026' } } },
+            { id: 'p24', nome: 'Macarrão Espaguete 500g', marca: 'Barilla', categoria: 'Mercearia', preco: 6.49, qtde: 3, unidade: 'g', precosMercados: { 'Carrefour': { preco: 5.49, data: '29/11/2026' }, 'Assaí Atacadista': { preco: 5.79, data: '28/11/2026' } } },
 
             // Higiene Pessoal (4)
             { id: 'p25', nome: 'Papel Higiênico Folha Dupla 12un', marca: 'Neve', categoria: 'Higiene Pessoal', preco: 21.90, qtde: 1, unidade: 'pct', precosMercados: { 'Assaí Atacadista': { preco: 19.49, data: '29/11/2026' }, 'Atacadão': { preco: 19.90, data: '28/11/2026' }, 'Carrefour': { preco: 23.50, data: '27/11/2026' } } },
-            { id: 'p26', nome: 'Creme Dental Total 12 90g', marca: 'Colgate', categoria: 'Higiene Pessoal', preco: 5.99, qtde: 3, unidade: 'un', precosMercados: { 'Atacadão': { preco: 4.89, data: '29/11/2026' }, 'Assaí Atacadista': { preco: 5.19, data: '28/11/2026' } } },
+            { id: 'p26', nome: 'Creme Dental Total 12 90g', marca: 'Colgate', categoria: 'Higiene Pessoal', preco: 5.99, qtde: 3, unidade: 'g', precosMercados: { 'Atacadão': { preco: 4.89, data: '29/11/2026' }, 'Assaí Atacadista': { preco: 5.19, data: '28/11/2026' } } },
             { id: 'p27', nome: 'Sabonete em Barra 85g', marca: 'Dove', categoria: 'Higiene Pessoal', preco: 4.19, qtde: 6, unidade: 'un', precosMercados: { 'Carrefour': { preco: 3.49, data: '28/11/2026' }, 'Assaí Atacadista': { preco: 3.69, data: '27/11/2026' } } },
-            { id: 'p28', nome: 'Shampoo Hidratação 400ml', marca: 'Pantene', categoria: 'Higiene Pessoal', preco: 18.90, qtde: 1, unidade: 'un', precosMercados: { 'Assaí Atacadista': { preco: 16.50, data: '29/11/2026' }, 'Extra Mercado': { preco: 19.90, data: '28/11/2026' } } }
+            { id: 'p28', nome: 'Shampoo Hidratação 400ml', marca: 'Pantene', categoria: 'Higiene Pessoal', preco: 18.90, qtde: 1, unidade: 'ml', precosMercados: { 'Assaí Atacadista': { preco: 16.50, data: '29/11/2026' }, 'Extra': { preco: 19.90, data: '28/11/2026' } } }
         ];
 
         // =========================================================================
-        // 3. CONFIGURAÇÃO FIREBASE REALTIME DATABASE + FALLBACK LOCAL
+        // 3. INTEGRAÇÃO REST COM FIREBASE REALTIME DATABASE + FALLBACK OFFLINE
         // =========================================================================
         const FIREBASE_DB_URL = "https://lista-de-compras-9b4c9-default-rtdb.firebaseio.com";
         const SESSAO_STORAGE_KEY = "compras_mes_sessao_9b4c9";
         const TEMA_LOCAL_KEY = "compras_mes_tema_9b4c9";
-        let firebaseApp = null;
-        let firebaseDb = null;
         let usuarioAtual = null;
-        let refUsuarioListener = null;
+        let intervaloSync = null;
         let modoAuthAtual = 'login';
+        let salvandoAtivo = false;
 
         let estado = {
             categorias: JSON.parse(JSON.stringify(CATEGORIAS_INICIAIS)),
@@ -1114,12 +1112,31 @@
             listaCompras: [],
             taxas: 0,
             descontos: 0,
-            formaPagamento: 'Cartão de Débito',
+            formaPagamento: 'Vale-Alimentação',
             historicoCompras: [],
             temaId: localStorage.getItem(TEMA_LOCAL_KEY) || 'carmesim',
             abaAtual: 'inicio',
             filtroCategoriaCatalogo: 'Todas'
         };
+
+        async function fbGet(caminho) {
+            const resp = await fetch(`${FIREBASE_DB_URL}/${caminho}.json`, {
+                method: 'GET',
+                headers: { 'Accept': 'application/json' }
+            });
+            if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
+            return await resp.json();
+        }
+
+        async function fbPut(caminho, dados) {
+            const resp = await fetch(`${FIREBASE_DB_URL}/${caminho}.json`, {
+                method: 'PUT',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(dados)
+            });
+            if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
+            return await resp.json();
+        }
 
         // =========================================================================
         // 4. PALETA DE CORES DINÂMICA
@@ -1198,23 +1215,7 @@
             return hashArray.map(b => b.toString(16).padStart(2, '0')).join('');
         }
 
-        function inicializarFirebase() {
-            const firebaseConfig = {
-                databaseURL: FIREBASE_DB_URL,
-                projectId: "lista-de-compras-9b4c9"
-            };
-
-            try {
-                if (!firebase.apps.length) {
-                    firebaseApp = firebase.initializeApp(firebaseConfig);
-                } else {
-                    firebaseApp = firebase.app();
-                }
-                firebaseDb = firebase.database();
-            } catch (erro) {
-                console.error("Erro ao inicializar Firebase (usando fallback local):", erro);
-            }
-
+        function inicializarSistemaAuth() {
             const sessaoSalva = localStorage.getItem(SESSAO_STORAGE_KEY);
             if (sessaoSalva) {
                 try {
@@ -1235,7 +1236,7 @@
             localStorage.setItem(SESSAO_STORAGE_KEY, JSON.stringify(userObj));
             document.getElementById('tela-autenticacao').classList.add('hidden');
             document.getElementById('usuario-logado-email').textContent = userObj.nome || userObj.email;
-            conectarDadosUsuarioFirebase(userObj.uid);
+            carregarDadosUsuarioFirebase(userObj.uid);
         }
 
         function alternarModoAuth(modo) {
@@ -1277,67 +1278,61 @@
                 const senhaHash = await gerarHashSenha(senha);
                 const localContaKey = `conta_local_${uid}`;
 
-                if (firebaseDb) {
-                    const refConta = firebaseDb.ref(`contas_usuarios/${uid}`);
-                    const snap = await refConta.once('value');
-                    const contaExistente = snap.val();
+                let contaExistente = null;
+                let online = true;
 
-                    if (modoAuthAtual === 'cadastro') {
-                        if (contaExistente) {
-                            erroBox.textContent = 'Este e-mail já está cadastrado. Clique na aba "Entrar na Conta".';
-                            erroBox.classList.remove('hidden');
-                            return;
-                        }
+                try {
+                    contaExistente = await fbGet(`contas_usuarios/${uid}`);
+                } catch (errNet) {
+                    online = false;
+                    contaExistente = JSON.parse(localStorage.getItem(localContaKey) || 'null');
+                }
 
-                        const novoUsuario = {
-                            uid,
-                            email,
-                            nome: nome || email.split('@')[0],
-                            senhaHash,
-                            criadoEm: new Date().toISOString()
-                        };
-
-                        await refConta.set(novoUsuario);
-                        localStorage.setItem(localContaKey, JSON.stringify(novoUsuario));
-                        mostrarToast('Conta criada com sucesso! Carregando catálogo...');
-                        entrarNaSessaoUsuario({ uid, email, nome: novoUsuario.nome });
-                    } else {
-                        if (!contaExistente) {
-                            erroBox.textContent = 'Conta não encontrada. Clique em "Criar Nova Conta" acima para se cadastrar.';
-                            erroBox.classList.remove('hidden');
-                            return;
-                        }
-
-                        if (contaExistente.senhaHash !== senhaHash) {
-                            erroBox.textContent = 'Senha incorreta. Tente novamente.';
-                            erroBox.classList.remove('hidden');
-                            return;
-                        }
-
-                        localStorage.setItem(localContaKey, JSON.stringify(contaExistente));
-                        mostrarToast('Bem-vindo de volta!');
-                        entrarNaSessaoUsuario({
-                            uid,
-                            email: contaExistente.email,
-                            nome: contaExistente.nome || email.split('@')[0]
-                        });
-                    }
-                } else {
-                    const salva = JSON.parse(localStorage.getItem(localContaKey) || 'null');
-                    if (modoAuthAtual === 'cadastro') {
-                        const novoUsuario = { uid, email, nome: nome || email.split('@')[0], senhaHash };
-                        localStorage.setItem(localContaKey, JSON.stringify(novoUsuario));
-                        entrarNaSessaoUsuario({ uid, email, nome: novoUsuario.nome });
-                    } else if (salva && salva.senhaHash === senhaHash) {
-                        entrarNaSessaoUsuario({ uid, email: salva.email, nome: salva.nome });
-                    } else {
-                        erroBox.textContent = 'Conta não encontrada offline ou senha incorreta.';
+                if (modoAuthAtual === 'cadastro') {
+                    if (contaExistente) {
+                        erroBox.textContent = 'Este e-mail já está cadastrado. Clique na aba "Entrar na Conta".';
                         erroBox.classList.remove('hidden');
+                        return;
                     }
+
+                    const novoUsuario = {
+                        uid,
+                        email,
+                        nome: nome || email.split('@')[0],
+                        senhaHash,
+                        criadoEm: new Date().toISOString()
+                    };
+
+                    localStorage.setItem(localContaKey, JSON.stringify(novoUsuario));
+                    if (online) {
+                        try { await fbPut(`contas_usuarios/${uid}`, novoUsuario); } catch (e) {}
+                    }
+                    mostrarToast('Conta criada com sucesso! Carregando catálogo...');
+                    entrarNaSessaoUsuario({ uid, email, nome: novoUsuario.nome });
+                } else {
+                    if (!contaExistente) {
+                        erroBox.textContent = 'Conta não encontrada. Clique em "Criar Nova Conta" acima para se cadastrar.';
+                        erroBox.classList.remove('hidden');
+                        return;
+                    }
+
+                    if (contaExistente.senhaHash !== senhaHash) {
+                        erroBox.textContent = 'Senha incorreta. Tente novamente.';
+                        erroBox.classList.remove('hidden');
+                        return;
+                    }
+
+                    localStorage.setItem(localContaKey, JSON.stringify(contaExistente));
+                    mostrarToast('Bem-vindo de volta!');
+                    entrarNaSessaoUsuario({
+                        uid,
+                        email: contaExistente.email,
+                        nome: contaExistente.nome || email.split('@')[0]
+                    });
                 }
             } catch (err) {
-                console.error('Erro na autenticação RTDB:', err);
-                erroBox.textContent = 'Erro ao conectar com o banco Firebase. Verifique sua conexão.';
+                console.error('Erro na autenticação:', err);
+                erroBox.textContent = 'Não foi possível autenticar agora. Tente novamente.';
                 erroBox.classList.remove('hidden');
             } finally {
                 btnSubmit.disabled = false;
@@ -1352,7 +1347,7 @@
                 () => {
                     usuarioAtual = null;
                     localStorage.removeItem(SESSAO_STORAGE_KEY);
-                    desconectarListenerUsuario();
+                    if (intervaloSync) clearInterval(intervaloSync);
                     document.getElementById('auth-senha').value = '';
                     document.getElementById('tela-autenticacao').classList.remove('hidden');
                     mostrarToast('Sessão encerrada.', 'info');
@@ -1361,15 +1356,8 @@
         }
 
         // =========================================================================
-        // 6. SINCRONIZAÇÃO ISOLADA POR USUÁRIO NO FIREBASE + FALLBACK LOCAL
+        // 6. SINCRONIZAÇÃO ISOLADA POR USUÁRIO (/usuarios/{uid}) + BACKUP LOCAL
         // =========================================================================
-        function desconectarListenerUsuario() {
-            if (refUsuarioListener) {
-                refUsuarioListener.off();
-                refUsuarioListener = null;
-            }
-        }
-
         function normalizarProduto(prod) {
             if (!prod.precosMercados || typeof prod.precosMercados !== 'object') {
                 prod.precosMercados = {};
@@ -1401,7 +1389,7 @@
                     : estado.supermercados[0];
                 estado.taxas = Number(dados.taxas || 0);
                 estado.descontos = Number(dados.descontos || 0);
-                estado.formaPagamento = dados.formaPagamento || 'Cartão de Débito';
+                estado.formaPagamento = dados.formaPagamento || 'Vale-Alimentação';
 
                 if (dados.temaId && TEMAS_PALETAS[dados.temaId] && dados.temaId !== estado.temaId) {
                     aplicarTema(dados.temaId, false);
@@ -1416,7 +1404,7 @@
                 estado.historicoCompras = [];
                 estado.taxas = 0;
                 estado.descontos = 0;
-                estado.formaPagamento = 'Cartão de Débito';
+                estado.formaPagamento = 'Vale-Alimentação';
 
                 adicionarProdutoNaLista(estado.produtos[20], false); // Arroz
                 adicionarProdutoNaLista(estado.produtos[4], false);  // Detergente
@@ -1430,8 +1418,8 @@
             renderizarAbaAtual();
         }
 
-        function conectarDadosUsuarioFirebase(uid) {
-            desconectarListenerUsuario();
+        async function carregarDadosUsuarioFirebase(uid) {
+            if (intervaloSync) clearInterval(intervaloSync);
             const dot = document.getElementById('status-nuvem-dot');
             if (dot) dot.className = 'w-2 h-2 rounded-full bg-amber-400 animate-pulse shrink-0';
 
@@ -1442,26 +1430,36 @@
                 } catch (e) {}
             }
 
-            if (!firebaseDb) {
+            try {
+                const dadosNuvem = await fbGet(`usuarios/${uid}`);
+                if (dot) dot.className = 'w-2 h-2 rounded-full bg-emerald-400 shrink-0';
+                if (dadosNuvem) {
+                    localStorage.setItem(`dados_usuario_${uid}`, JSON.stringify(dadosNuvem));
+                }
+                aplicarDadosCarregados(dadosNuvem);
+            } catch (error) {
+                console.warn('Modo offline ativo (usando backup local):', error);
                 if (dot) dot.className = 'w-2 h-2 rounded-full bg-amber-400 shrink-0';
                 if (!backupLocal) aplicarDadosCarregados(null);
-                return;
             }
 
-            refUsuarioListener = firebaseDb.ref(`usuarios/${uid}`);
-
-            refUsuarioListener.on('value', (snapshot) => {
-                if (dot) dot.className = 'w-2 h-2 rounded-full bg-emerald-400 shrink-0';
-                const dados = snapshot.val();
-                if (dados) {
-                    localStorage.setItem(`dados_usuario_${uid}`, JSON.stringify(dados));
+            // Sincronização periódica silenciosa a cada 20s caso mude em outro dispositivo
+            intervaloSync = setInterval(async () => {
+                if (!usuarioAtual || salvandoAtivo) return;
+                try {
+                    const remoto = await fbGet(`usuarios/${usuarioAtual.uid}`);
+                    if (remoto && remoto.perfil && remoto.perfil.atualizadoEm) {
+                        const localAtual = JSON.parse(localStorage.getItem(`dados_usuario_${usuarioAtual.uid}`) || 'null');
+                        if (!localAtual || !localAtual.perfil || remoto.perfil.atualizadoEm > localAtual.perfil.atualizadoEm) {
+                            localStorage.setItem(`dados_usuario_${usuarioAtual.uid}`, JSON.stringify(remoto));
+                            aplicarDadosCarregados(remoto);
+                        }
+                    }
+                    if (dot) dot.className = 'w-2 h-2 rounded-full bg-emerald-400 shrink-0';
+                } catch (e) {
+                    if (dot) dot.className = 'w-2 h-2 rounded-full bg-amber-400 shrink-0';
                 }
-                aplicarDadosCarregados(dados);
-            }, (error) => {
-                console.error('Erro de leitura no Firebase (usando backup local):', error);
-                if (dot) dot.className = 'w-2 h-2 rounded-full bg-amber-400 shrink-0';
-                if (!backupLocal) aplicarDadosCarregados(null);
-            });
+            }, 20000);
         }
 
         function salvarDados() {
@@ -1488,17 +1486,20 @@
 
             localStorage.setItem(`dados_usuario_${usuarioAtual.uid}`, JSON.stringify(payload));
 
-            if (!firebaseDb) return;
-
             const dot = document.getElementById('status-nuvem-dot');
             if (dot) dot.className = 'w-2 h-2 rounded-full bg-amber-400 shrink-0';
 
-            firebaseDb.ref(`usuarios/${usuarioAtual.uid}`).set(payload).then(() => {
-                if (dot) dot.className = 'w-2 h-2 rounded-full bg-emerald-400 shrink-0';
-            }).catch((e) => {
-                console.error('Erro ao salvar no Firebase:', e);
-                if (dot) dot.className = 'w-2 h-2 rounded-full bg-amber-400 shrink-0';
-            });
+            salvandoAtivo = true;
+            fbPut(`usuarios/${usuarioAtual.uid}`, payload)
+                .then(() => {
+                    if (dot) dot.className = 'w-2 h-2 rounded-full bg-emerald-400 shrink-0';
+                })
+                .catch(() => {
+                    if (dot) dot.className = 'w-2 h-2 rounded-full bg-amber-400 shrink-0';
+                })
+                .finally(() => {
+                    salvandoAtivo = false;
+                });
         }
 
         // =========================================================================
@@ -1593,7 +1594,7 @@
                     cat.icone = novoIcone;
                     cat.iconBg = novaCor;
 
-                    // Atualiza automaticamente o nome da categoria em todos os produtos e itens da lista vinculados
+                    // Atualiza automaticamente todos os produtos e itens da lista vinculados
                     if (nomeAntigo !== novoNome) {
                         estado.produtos.forEach(p => {
                             if (p.categoria === nomeAntigo) p.categoria = novoNome;
@@ -1996,12 +1997,19 @@
                 document.getElementById('resumo-lista-estimado').textContent = formatarMoeda(t.totalEstimadoLista);
             }
 
-            const elCardLista = document.getElementById('card-inicio-lista-desc');
-            if (elCardLista) {
-                elCardLista.textContent = `${t.qtdTotalLista} itens (${t.qtdPendentes} pendentes)`;
+            const elTotalCad = document.getElementById('card-inicio-total-cadastrados');
+            if (elTotalCad) {
+                elTotalCad.textContent = `${estado.produtos.length} Produtos`;
                 document.getElementById('card-inicio-cadastros-badge').textContent = `${estado.produtos.length} itens`;
                 document.getElementById('card-inicio-categorias-desc').textContent = `${estado.categorias.length} categorias personalizadas`;
-                document.getElementById('card-inicio-pegos-badge').textContent = `${t.qtdPegos} no carrinho`;
+
+                document.getElementById('card-inicio-na-lista').textContent = `${t.qtdTotalLista} Itens`;
+                document.getElementById('card-inicio-pendentes-badge').textContent = `${t.qtdPendentes} pendentes`;
+                document.getElementById('card-inicio-lista-desc').textContent = `Previsão: ${formatarMoeda(t.totalEstimadoLista)}`;
+
+                document.getElementById('card-inicio-pegos-badge').textContent = `${t.qtdPegos} pegos`;
+                document.getElementById('card-inicio-carrinho-valor').textContent = formatarMoeda(t.totalGeral);
+                document.getElementById('card-inicio-carrinho-mercado').textContent = `Mercado: ${estado.mercadoAtivo}`;
 
                 const simulacao = calcularSimulacaoCompraPorMercado();
                 if (simulacao.length > 0) {
@@ -2012,25 +2020,6 @@
                     document.getElementById('card-inicio-melhor-mercado').textContent = estado.mercadoAtivo;
                     document.getElementById('card-inicio-melhor-mercado-valor').textContent = 'Adicione itens à lista';
                 }
-
-                let maiorEco = { economiaReais: 0, economiaPct: 0, nome: '', melhorMercado: '' };
-                estado.produtos.forEach(p => {
-                    const analise = obterAnalisePrecosProduto(p);
-                    if (analise.economiaReais > maiorEco.economiaReais) {
-                        maiorEco = {
-                            economiaReais: analise.economiaReais,
-                            economiaPct: analise.economiaPct,
-                            nome: p.nome,
-                            melhorMercado: analise.melhorMercado
-                        };
-                    }
-                });
-
-                document.getElementById('card-inicio-economia-valor').textContent = formatarMoeda(maiorEco.economiaReais);
-                document.getElementById('card-inicio-economia-pct').textContent = maiorEco.economiaPct > 0 ? `-${maiorEco.economiaPct}%` : 'Comparador';
-                document.getElementById('card-inicio-economia-item').textContent = maiorEco.nome
-                    ? `${maiorEco.nome} (${maiorEco.melhorMercado})`
-                    : 'Compare preços entre mercados';
             }
         }
 
@@ -2161,8 +2150,8 @@
                             <i data-lucide="plus" class="w-4 h-4"></i>
                         </div>
                         <div>
-                            <span class="font-bold text-sm block">+ Cadastrar novo produto "${termo}" na hora</span>
-                            <span class="text-xs text-white/85">Salvar no catálogo com preço por supermercado</span>
+                            <span class="font-bold text-sm block">+ Cadastrar agora "${termo}"</span>
+                            <span class="text-xs text-white/85">Salvar no catálogo com preço por supermercado e já pôr na lista</span>
                         </div>
                     </div>
                     <i data-lucide="arrow-right" class="w-4 h-4 text-white"></i>
@@ -2330,7 +2319,7 @@
                         <div class="flex items-start gap-3">
                             <button onclick="togglePegoPrateleira('${item.uid}')" title="${item.pego ? 'Devolver para prateleira' : 'Pegar na prateleira e pôr no carrinho'}" class="mt-0.5 px-3 py-2 rounded-xl border-2 font-bold text-xs flex items-center gap-1.5 shrink-0 transition-all active:scale-95 ${btnPegoEstilo}">
                                 <i data-lucide="${item.pego ? 'check-square' : 'square'}" class="w-4 h-4"></i>
-                                <span>${item.pego ? 'No Carrinho' : 'Pegar na Prateleira'}</span>
+                                <span>${item.pego ? 'No Carrinho' : 'Peguei na Prateleira'}</span>
                             </button>
 
                             <div>
@@ -2416,6 +2405,7 @@
                     const ehCampeao = idx === 0;
                     const diferencaParaCampeao = sim.totalEstimado - menorTotal;
                     const economiaSobreMaisCaro = maiorTotal - sim.totalEstimado;
+                    const faltamCotacoes = sim.totalItensLista - sim.itensCotadosNoMercado;
 
                     return `
                         <div class="p-4 rounded-2xl border-2 flex flex-col justify-between transition-all ${ehCampeao ? 'bg-[var(--cor-escura)] text-white border-[var(--cor-primaria)] shadow-md' : 'bg-[var(--cor-fundo)]/40 text-[var(--cor-escura)] border-[var(--cor-escura)]/10'}">
@@ -2436,10 +2426,14 @@
                                 ${ehCampeao && economiaSobreMaisCaro > 0.05 
                                     ? `<span class="block text-[11px] font-bold text-emerald-300 mt-0.5">Economia de até ${formatarMoeda(economiaSobreMaisCaro)}</span>` 
                                     : ''}
+                                ${faltamCotacoes > 0
+                                    ? `<span class="block text-[10px] ${ehCampeao ? 'text-amber-300' : 'text-amber-700'} mt-1">${faltamCotacoes} item(ns) usando preço base</span>`
+                                    : `<span class="block text-[10px] ${ehCampeao ? 'text-emerald-300' : 'text-emerald-700'} mt-1">100% da lista cotada nesta loja</span>`
+                                }
                             </div>
 
                             <div class="pt-2 border-t ${ehCampeao ? 'border-white/15' : 'border-[var(--cor-escura)]/10'} flex items-center justify-between text-[11px]">
-                                <span class="${ehCampeao ? 'text-white/75' : 'text-[var(--cor-escura)]/65'}">${sim.itensCotadosNoMercado}/${sim.totalItensLista} itens cotados</span>
+                                <span class="${ehCampeao ? 'text-white/75' : 'text-[var(--cor-escura)]/65'}">${sim.itensCotadosNoMercado}/${sim.totalItensLista} cotados</span>
                                 <button onclick="selecionarSupermercadoAtivo('${sim.mercado.replace(/'/g, "\\'")}'); mudarAba('lista');" class="font-extrabold underline ${ehCampeao ? 'text-white' : 'text-[var(--cor-secundaria)]'}">
                                     Comprar aqui &rarr;
                                 </button>
@@ -2823,7 +2817,7 @@
                             <i data-lucide="shopping-cart" class="w-7 h-7"></i>
                         </div>
                         <h4 class="font-bold text-[var(--cor-escura)]">Seu carrinho está vazio</h4>
-                        <p class="text-sm text-[var(--cor-escura)]/75">Vá na aba "Lista de Compras" e clique em <strong>Pegar na Prateleira</strong> nos itens que você já colocou no carrinho.</p>
+                        <p class="text-sm text-[var(--cor-escura)]/75">Vá na aba "Lista de Compras" e clique em <strong>Peguei na Prateleira</strong> nos itens que você já colocou no carrinho.</p>
                         <button onclick="mudarAba('lista')" class="mt-2 bg-[var(--cor-primaria)] hover:bg-[var(--cor-secundaria)] text-white text-sm font-bold px-5 py-2.5 rounded-xl transition-colors">
                             Ir para Lista de Compras
                         </button>
@@ -2953,7 +2947,7 @@
         window.addEventListener('DOMContentLoaded', () => {
             aplicarTema(estado.temaId, false);
             atualizarSelectsCategoriasUI();
-            inicializarFirebase();
+            inicializarSistemaAuth();
             mudarAba('inicio');
             lucide.createIcons();
         });
