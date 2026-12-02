@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Compras do Mês - Gestão Inteligente</title>
+    <title>Compras do Mês - Comparativo Inteligente de Supermercados</title>
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
     <!-- Fonte Inter -->
@@ -31,11 +31,9 @@
             transition: background-color 0.25s ease, color 0.25s ease;
         }
 
-        /* Ocultar barras de rolagem mantendo funcionalidade */
         .no-scrollbar::-webkit-scrollbar { display: none; }
         .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
         
-        /* Animações suaves */
         .fade-in { animation: fadeIn 0.2s ease-out; }
         @keyframes fadeIn {
             from { opacity: 0; transform: translateY(6px); }
@@ -48,23 +46,21 @@
         }
     </style>
 </head>
-<body class="pb-24 md:pb-8 bg-[var(--cor-fundo)] text-[var(--cor-escura)]">
+<body class="pb-28 bg-[var(--cor-fundo)] text-[var(--cor-escura)]">
 
     <!-- =========================================================
          TELA DE LOGIN / CADASTRO DE USUÁRIO (100% AUTOMÁTICO NO RTDB)
     ========================================================== -->
     <div id="tela-autenticacao" class="fixed inset-0 z-50 bg-[var(--cor-escura)] flex items-center justify-center p-4 overflow-y-auto">
         <div class="bg-[var(--cor-superficie)] w-full max-w-md rounded-3xl shadow-2xl overflow-hidden border-2 border-[var(--cor-secundaria)] fade-in my-auto">
-            <!-- Topo da Tela de Login -->
             <div style="background: linear-gradient(135deg, var(--cor-escura) 0%, var(--cor-secundaria) 55%, var(--cor-primaria) 100%);" class="p-6 text-center text-white">
                 <div class="w-14 h-14 bg-[var(--cor-primaria)] rounded-2xl flex items-center justify-center mx-auto shadow-lg border border-white/25 mb-3">
                     <i data-lucide="shopping-bag" class="w-8 h-8 text-white"></i>
                 </div>
                 <h1 class="text-2xl font-extrabold tracking-tight">Compras do Mês</h1>
-                <p class="text-xs text-white/85 mt-1">Sincronizado automaticamente • Dados individuais por conta</p>
+                <p class="text-xs text-white/85 mt-1">Comparativo de Supermercados • Dados individuais por conta</p>
             </div>
 
-            <!-- Abas Entrar / Criar Conta -->
             <div class="flex border-b border-[var(--cor-fundo)] bg-[var(--cor-fundo)]/40">
                 <button type="button" id="btn-modo-login" onclick="alternarModoAuth('login')" class="flex-1 py-3.5 text-sm font-extrabold border-b-4 border-[var(--cor-primaria)] text-[var(--cor-escura)] bg-[var(--cor-superficie)] transition-all">
                     Entrar na Conta
@@ -74,7 +70,6 @@
                 </button>
             </div>
 
-            <!-- Formulário de E-mail e Senha -->
             <form id="form-autenticacao" onsubmit="processarAutenticacao(event)" class="p-6 space-y-4">
                 <div id="campo-nome-cadastro" class="hidden">
                     <label class="block text-xs font-bold uppercase text-[var(--cor-escura)] mb-1">Seu Nome *</label>
@@ -100,7 +95,6 @@
                     </div>
                 </div>
 
-                <!-- Alerta de Erro -->
                 <div id="auth-erro-box" class="hidden p-3 rounded-xl bg-red-600/10 border border-red-600 text-xs text-red-700 font-semibold"></div>
 
                 <button type="submit" id="btn-submit-auth" class="w-full bg-[var(--cor-primaria)] hover:bg-[var(--cor-secundaria)] text-white font-extrabold py-3.5 rounded-xl shadow-md transition-all flex items-center justify-center gap-2">
@@ -112,10 +106,10 @@
     </div>
 
     <!-- =========================================================
-         BARRA SUPERIOR FIXA (LOGO, TEMAS, CARRINHO E SAIR)
+         BARRA SUPERIOR FIXA (LOGO, TEMAS, MERCADO ATIVO, CARRINHO E SAIR)
     ========================================================== -->
     <header class="sticky top-0 z-40 bg-[var(--cor-escura)] text-white shadow-lg border-b border-[var(--cor-secundaria)]/50">
-        <div class="max-w-5xl mx-auto px-3 sm:px-4 py-3 flex items-center justify-between gap-2">
+        <div class="max-w-6xl mx-auto px-3 sm:px-4 py-3 flex items-center justify-between gap-2">
             <!-- Logo / Título -->
             <div onclick="mudarAba('inicio')" class="flex items-center gap-2.5 cursor-pointer select-none min-w-0">
                 <div class="bg-[var(--cor-primaria)] p-2 rounded-xl text-white shadow-sm shrink-0">
@@ -125,14 +119,20 @@
                     <h1 class="font-extrabold text-base sm:text-xl leading-tight tracking-tight text-white truncate">Compras do Mês</h1>
                     <div class="flex items-center gap-1.5">
                         <span id="status-nuvem-dot" class="w-2 h-2 rounded-full bg-emerald-400 shrink-0"></span>
-                        <p id="usuario-logado-email" class="text-[11px] text-white/80 truncate max-w-[110px] sm:max-w-[200px]">Conectado</p>
+                        <p id="usuario-logado-email" class="text-[11px] text-white/80 truncate max-w-[100px] sm:max-w-[180px]">Conectado</p>
                     </div>
                 </div>
             </div>
 
-            <!-- Controles Direitos: Seletor de Temas + Carrinho + Sair -->
+            <!-- Controles Direitos: Mercado Ativo + Seletor de Temas + Carrinho + Sair -->
             <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
                 
+                <!-- Botão Mercado Ativo (Acesso Rápido) -->
+                <button type="button" onclick="abrirModalSupermercados()" title="Gerenciar Supermercados" class="hidden sm:flex items-center gap-1.5 px-3 py-2.5 rounded-2xl bg-white/10 hover:bg-[var(--cor-secundaria)] text-white border border-white/15 transition-all">
+                    <i data-lucide="store" class="w-4 h-4 text-[var(--cor-primaria)]"></i>
+                    <span id="header-mercado-ativo" class="text-xs font-bold max-w-[110px] truncate">Assaí Atacadista</span>
+                </button>
+
                 <!-- Botão Seletor de Paleta de Cores -->
                 <div class="relative" id="wrapper-seletor-temas">
                     <button type="button" onclick="toggleMenuTemas(event)" title="Escolher Paleta de Cores" class="flex items-center gap-1.5 px-2.5 sm:px-3 py-2.5 rounded-2xl bg-[var(--cor-secundaria)] hover:bg-[var(--cor-primaria)] text-white border border-white/20 transition-all shadow-sm">
@@ -147,13 +147,13 @@
                             <span class="text-[10px] text-[var(--cor-escura)]/60">Salvo na conta</span>
                         </div>
                         <div id="lista-opcoes-temas" class="space-y-2">
-                            <!-- Gerado via JS com as 4 paletas -->
+                            <!-- Gerado via JS -->
                         </div>
                     </div>
                 </div>
 
                 <!-- Botão do Carrinho + Total em Tempo Real -->
-                <button onclick="abrirCarrinho()" class="flex items-center gap-2 sm:gap-3 bg-[var(--cor-primaria)] hover:bg-[var(--cor-secundaria)] active:scale-95 transition-all px-3 sm:px-3.5 py-2 rounded-2xl shadow-md border border-white/25">
+                <button onclick="mudarAba('carrinho')" class="flex items-center gap-2 sm:gap-3 bg-[var(--cor-primaria)] hover:bg-[var(--cor-secundaria)] active:scale-95 transition-all px-3 sm:px-3.5 py-2 rounded-2xl shadow-md border border-white/25">
                     <div class="relative flex items-center">
                         <i data-lucide="shopping-cart" class="w-5 h-5 sm:w-6 sm:h-6 text-white"></i>
                         <span id="badge-carrinho-count" class="-top-2 -right-2.5 absolute bg-[var(--cor-secundaria)] text-white border border-white text-[11px] font-extrabold px-1.5 py-0.5 rounded-full min-w-[20px] text-center shadow">
@@ -175,60 +175,83 @@
 
         <!-- NAVEGAÇÃO DE ABAS -->
         <nav class="bg-[var(--cor-secundaria)] border-t border-black/20">
-            <div class="max-w-5xl mx-auto px-2 flex justify-between sm:justify-start sm:gap-2 overflow-x-auto no-scrollbar">
-                <button onclick="mudarAba('inicio')" id="tab-inicio" class="tab-btn flex-1 sm:flex-none flex items-center justify-center gap-2 px-4 py-3 text-sm font-semibold border-b-4 transition-colors whitespace-nowrap">
+            <div class="max-w-6xl mx-auto px-2 flex justify-between sm:justify-start sm:gap-1 overflow-x-auto no-scrollbar">
+                <button onclick="mudarAba('inicio')" id="tab-inicio" class="tab-btn flex-1 sm:flex-none flex items-center justify-center gap-1.5 px-3.5 py-3 text-xs sm:text-sm font-semibold border-b-4 transition-colors whitespace-nowrap">
                     <i data-lucide="layout-grid" class="w-4 h-4"></i>
                     <span>Início</span>
                 </button>
-                <button onclick="mudarAba('lista')" id="tab-lista" class="tab-btn flex-1 sm:flex-none flex items-center justify-center gap-2 px-4 py-3 text-sm font-semibold border-b-4 transition-colors whitespace-nowrap">
+                <button onclick="mudarAba('lista')" id="tab-lista" class="tab-btn flex-1 sm:flex-none flex items-center justify-center gap-1.5 px-3.5 py-3 text-xs sm:text-sm font-semibold border-b-4 transition-colors whitespace-nowrap">
                     <i data-lucide="list-checks" class="w-4 h-4"></i>
                     <span>Lista de Compras</span>
-                    <span id="tab-lista-badge" class="bg-[var(--cor-escura)] text-white text-xs px-2 py-0.5 rounded-full">0</span>
+                    <span id="tab-lista-badge" class="bg-[var(--cor-escura)] text-white text-[11px] px-2 py-0.5 rounded-full">0</span>
                 </button>
-                <button onclick="mudarAba('cadastros')" id="tab-cadastros" class="tab-btn flex-1 sm:flex-none flex items-center justify-center gap-2 px-4 py-3 text-sm font-semibold border-b-4 transition-colors whitespace-nowrap">
+                <button onclick="mudarAba('precos')" id="tab-precos" class="tab-btn flex-1 sm:flex-none flex items-center justify-center gap-1.5 px-3.5 py-3 text-xs sm:text-sm font-semibold border-b-4 transition-colors whitespace-nowrap">
+                    <i data-lucide="scale" class="w-4 h-4"></i>
+                    <span>Comparativo Mercados</span>
+                </button>
+                <button onclick="mudarAba('cadastros')" id="tab-cadastros" class="tab-btn flex-1 sm:flex-none flex items-center justify-center gap-1.5 px-3.5 py-3 text-xs sm:text-sm font-semibold border-b-4 transition-colors whitespace-nowrap">
                     <i data-lucide="package" class="w-4 h-4"></i>
                     <span>Cadastros</span>
                 </button>
-                <button onclick="mudarAba('precos')" id="tab-precos" class="tab-btn flex-1 sm:flex-none flex items-center justify-center gap-2 px-4 py-3 text-sm font-semibold border-b-4 transition-colors whitespace-nowrap">
-                    <i data-lucide="trending-down" class="w-4 h-4"></i>
-                    <span>Melhores Preços</span>
+                <button onclick="mudarAba('carrinho')" id="tab-carrinho" class="tab-btn flex-1 sm:flex-none flex items-center justify-center gap-1.5 px-3.5 py-3 text-xs sm:text-sm font-semibold border-b-4 transition-colors whitespace-nowrap">
+                    <i data-lucide="shopping-cart" class="w-4 h-4"></i>
+                    <span>Carrinho</span>
                 </button>
             </div>
         </nav>
     </header>
 
-    <!-- NOTIFICAÇÃO TOAST (Substitui alert) -->
-    <div id="toast-container" class="fixed bottom-5 right-5 left-5 sm:left-auto z-50 flex flex-col gap-2 pointer-events-none"></div>
+    <!-- NOTIFICAÇÃO TOAST -->
+    <div id="toast-container" class="fixed bottom-20 right-5 left-5 sm:left-auto z-50 flex flex-col gap-2 pointer-events-none"></div>
 
     <!-- CONTEÚDO PRINCIPAL -->
-    <main class="max-w-5xl mx-auto px-4 pt-6">
+    <main class="max-w-6xl mx-auto px-4 pt-6">
 
         <!-- =========================================================
-             ABA 1: INÍCIO (PAINEL DE CARTÕES)
+             ABA 1: INÍCIO (PAINEL DE CARTÕES INTELIGENTES)
         ========================================================== -->
         <section id="view-inicio" class="view-section fade-in space-y-6">
             
-            <!-- Cartões Principais de Ação e Resumo -->
+            <!-- 4 Cartões Principais de Resumo -->
             <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-                <!-- Cartão Montar Lista -->
+                <!-- Cartão 1: Supermercado Mais Barato para a Lista Atual -->
+                <div onclick="mudarAba('precos')" class="bg-[var(--cor-escura)] text-white p-5 rounded-2xl shadow-md border-2 border-[var(--cor-primaria)] hover:bg-[var(--cor-secundaria)] transition-all cursor-pointer group flex flex-col justify-between">
+                    <div class="flex items-start justify-between">
+                        <div class="p-3 bg-[var(--cor-primaria)] text-white rounded-xl">
+                            <i data-lucide="trophy" class="w-6 h-6"></i>
+                        </div>
+                        <span class="text-[11px] font-bold uppercase tracking-wider bg-white/15 text-white px-2.5 py-1 rounded-full">Melhor Opção</span>
+                    </div>
+                    <div class="mt-4">
+                        <span class="text-xs text-white/75 font-semibold block">Mercado Mais Barato (Lista)</span>
+                        <h3 id="card-inicio-melhor-mercado" class="text-xl font-extrabold text-white mt-0.5 truncate">Assaí Atacadista</h3>
+                        <p id="card-inicio-melhor-mercado-valor" class="text-xs text-emerald-300 font-bold mt-1">Estimado: R$ 0,00</p>
+                    </div>
+                    <div class="mt-4 pt-3 border-t border-white/15 flex items-center text-xs font-bold text-white">
+                        <span>Ver simulador por mercado</span>
+                        <i data-lucide="arrow-right" class="w-4 h-4 ml-1 group-hover:translate-x-1 transition-transform"></i>
+                    </div>
+                </div>
+
+                <!-- Cartão 2: Itens na Lista / No Carrinho -->
                 <div onclick="mudarAba('lista')" class="bg-[var(--cor-superficie)] p-5 rounded-2xl shadow-sm border-2 border-transparent hover:border-[var(--cor-primaria)] hover:shadow-md transition-all cursor-pointer group flex flex-col justify-between">
                     <div class="flex items-start justify-between">
                         <div class="p-3 bg-[var(--cor-primaria)] text-white rounded-xl group-hover:bg-[var(--cor-escura)] transition-colors">
                             <i data-lucide="clipboard-list" class="w-6 h-6"></i>
                         </div>
-                        <span class="text-xs font-bold uppercase tracking-wider text-white bg-[var(--cor-primaria)] px-2.5 py-1 rounded-full">Ativo</span>
+                        <span id="card-inicio-pegos-badge" class="text-xs font-bold text-white bg-[var(--cor-primaria)] px-2.5 py-1 rounded-full">0 no carrinho</span>
                     </div>
                     <div class="mt-4">
-                        <h3 class="text-lg font-bold text-[var(--cor-escura)]">Montar Lista</h3>
+                        <h3 class="text-lg font-bold text-[var(--cor-escura)]">Lista & Carrinho</h3>
                         <p id="card-inicio-lista-desc" class="text-sm text-[var(--cor-escura)]/70 mt-0.5">0 itens na lista atual</p>
                     </div>
                     <div class="mt-4 pt-3 border-t border-[var(--cor-fundo)] flex items-center text-sm font-bold text-[var(--cor-primaria)]">
-                        <span>Abrir lista de compras</span>
+                        <span>Ir para lista de compras</span>
                         <i data-lucide="arrow-right" class="w-4 h-4 ml-1 group-hover:translate-x-1 transition-transform"></i>
                     </div>
                 </div>
 
-                <!-- Cartão Cadastros -->
+                <!-- Cartão 3: Total de Produtos Cadastrados -->
                 <div onclick="mudarAba('cadastros')" class="bg-[var(--cor-superficie)] p-5 rounded-2xl shadow-sm border-2 border-transparent hover:border-[var(--cor-secundaria)] hover:shadow-md transition-all cursor-pointer group flex flex-col justify-between">
                     <div class="flex items-start justify-between">
                         <div class="p-3 bg-[var(--cor-secundaria)] text-white rounded-xl group-hover:bg-[var(--cor-escura)] transition-colors">
@@ -237,73 +260,68 @@
                         <span id="card-inicio-cadastros-badge" class="text-xs font-bold text-white bg-[var(--cor-secundaria)] px-2.5 py-1 rounded-full">28 itens</span>
                     </div>
                     <div class="mt-4">
-                        <h3 class="text-lg font-bold text-[var(--cor-escura)]">Cadastros</h3>
-                        <p class="text-sm text-[var(--cor-escura)]/70 mt-0.5">Catálogo, marcas e medidas</p>
+                        <h3 class="text-lg font-bold text-[var(--cor-escura)]">Produtos & Preços</h3>
+                        <p class="text-sm text-[var(--cor-escura)]/70 mt-0.5">Cadastrar, editar e cotar</p>
                     </div>
                     <div class="mt-4 pt-3 border-t border-[var(--cor-fundo)] flex items-center text-sm font-bold text-[var(--cor-secundaria)]">
-                        <span>Gerenciar produtos</span>
+                        <span>Gerenciar catálogo</span>
                         <i data-lucide="arrow-right" class="w-4 h-4 ml-1 group-hover:translate-x-1 transition-transform"></i>
                     </div>
                 </div>
 
-                <!-- Cartão Melhores Preços -->
+                <!-- Cartão 4: Maior Economia Encontrada -->
                 <div onclick="mudarAba('precos')" class="bg-[var(--cor-superficie)] p-5 rounded-2xl shadow-sm border-2 border-transparent hover:border-[var(--cor-secundaria)] hover:shadow-md transition-all cursor-pointer group flex flex-col justify-between">
                     <div class="flex items-start justify-between">
                         <div class="p-3 bg-[var(--cor-escura)] text-white rounded-xl group-hover:bg-[var(--cor-primaria)] transition-colors">
                             <i data-lucide="badge-percent" class="w-6 h-6"></i>
                         </div>
-                        <span class="text-xs font-bold text-[var(--cor-escura)] bg-[var(--cor-fundo)] px-2.5 py-1 rounded-full">Comparador</span>
+                        <span id="card-inicio-economia-pct" class="text-xs font-bold text-white bg-emerald-600 px-2.5 py-1 rounded-full">Economia</span>
                     </div>
                     <div class="mt-4">
-                        <h3 class="text-lg font-bold text-[var(--cor-escura)]">Melhores Preços</h3>
-                        <p id="card-inicio-precos-desc" class="text-sm text-[var(--cor-escura)]/70 mt-0.5">Histórico de menor valor</p>
+                        <span class="text-xs font-semibold text-[var(--cor-escura)]/65">Maior Economia Encontrada</span>
+                        <h3 id="card-inicio-economia-valor" class="text-xl font-extrabold text-[var(--cor-secundaria)] mt-0.5">R$ 0,00</h3>
+                        <p id="card-inicio-economia-item" class="text-xs text-[var(--cor-escura)]/75 truncate mt-0.5">Compare preços entre mercados</p>
                     </div>
                     <div class="mt-4 pt-3 border-t border-[var(--cor-fundo)] flex items-center text-sm font-bold text-[var(--cor-escura)]">
-                        <span>Ver comparativo</span>
+                        <span>Comparar todos os itens</span>
                         <i data-lucide="arrow-right" class="w-4 h-4 ml-1 group-hover:translate-x-1 transition-transform"></i>
                     </div>
                 </div>
+            </div>
 
-                <!-- Cartão Resumo do Carrinho -->
-                <div onclick="abrirCarrinho()" class="bg-[var(--cor-escura)] text-white p-5 rounded-2xl shadow-md border-2 border-[var(--cor-secundaria)] hover:bg-[var(--cor-secundaria)] transition-all cursor-pointer group flex flex-col justify-between">
-                    <div class="flex items-start justify-between">
-                        <div class="p-3 bg-[var(--cor-primaria)] text-white rounded-xl">
-                            <i data-lucide="shopping-cart" class="w-6 h-6"></i>
-                        </div>
-                        <span id="card-inicio-pegos-badge" class="text-xs font-bold text-white bg-[var(--cor-primaria)] px-2.5 py-1 rounded-full">0 pegos</span>
+            <!-- Barra de Atalhos Rápidos & Supermercados Cadastrados -->
+            <div class="bg-[var(--cor-superficie)] p-5 sm:p-6 rounded-2xl shadow-sm border border-[var(--cor-escura)]/10">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
+                    <div>
+                        <h2 class="text-lg font-bold text-[var(--cor-escura)]">Supermercados Cadastrados</h2>
+                        <p class="text-sm text-[var(--cor-escura)]/70">Selecione o supermercado onde está pesquisando ou comprando hoje</p>
                     </div>
-                    <div class="mt-4">
-                        <span class="text-xs uppercase tracking-wider text-white/80 font-semibold">Resumo do Carrinho</span>
-                        <h3 id="card-inicio-total" class="text-2xl font-extrabold text-white mt-0.5">R$ 0,00</h3>
-                        <p id="card-inicio-subtotal" class="text-xs text-white/75 mt-0.5">Subtotal: R$ 0,00</p>
-                    </div>
-                    <div class="mt-4 pt-3 border-t border-white/20 flex items-center text-sm font-bold text-white">
-                        <span>Fechar compra / Pagamento</span>
-                        <i data-lucide="chevron-right" class="w-4 h-4 ml-1"></i>
-                    </div>
+                    <button onclick="abrirModalSupermercados()" class="bg-[var(--cor-secundaria)] hover:bg-[var(--cor-primaria)] text-white text-xs sm:text-sm font-bold px-4 py-2.5 rounded-xl flex items-center justify-center gap-2 transition-colors">
+                        <i data-lucide="store" class="w-4 h-4"></i>
+                        <span>+ Novo Supermercado</span>
+                    </button>
+                </div>
+                <div id="grid-mercados-inicio" class="flex flex-wrap gap-2.5">
+                    <!-- Preenchido via JS -->
                 </div>
             </div>
 
             <!-- Acesso Rápido por Categorias -->
             <div class="bg-[var(--cor-superficie)] p-5 sm:p-6 rounded-2xl shadow-sm border border-[var(--cor-escura)]/10">
-                <div class="flex items-center justify-between mb-4">
-                    <div>
-                        <h2 class="text-lg font-bold text-[var(--cor-escura)]">Acesso Rápido por Categorias</h2>
-                        <p class="text-sm text-[var(--cor-escura)]/70">Toque em uma categoria para ver ou adicionar itens cadastrados</p>
-                    </div>
+                <div class="mb-4">
+                    <h2 class="text-lg font-bold text-[var(--cor-escura)]">Categorias do Catálogo</h2>
+                    <p class="text-sm text-[var(--cor-escura)]/70">Toque em uma categoria para filtrar ou cadastrar produtos</p>
                 </div>
-                <div id="grid-categorias-inicio" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-7 gap-3">
+                <div id="grid-categorias-inicio" class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-3">
                     <!-- Preenchido via JS -->
                 </div>
             </div>
 
-            <!-- Últimas Compras Realizadas (Histórico) -->
+            <!-- Últimas Compras Realizadas -->
             <div class="bg-[var(--cor-superficie)] p-5 sm:p-6 rounded-2xl shadow-sm border border-[var(--cor-escura)]/10">
-                <div class="flex items-center justify-between mb-4">
-                    <div>
-                        <h2 class="text-lg font-bold text-[var(--cor-escura)]">Últimas Compras Finalizadas</h2>
-                        <p class="text-sm text-[var(--cor-escura)]/70">Registro das suas idas ao supermercado</p>
-                    </div>
+                <div class="mb-4">
+                    <h2 class="text-lg font-bold text-[var(--cor-escura)]">Últimas Compras Finalizadas</h2>
+                    <p class="text-sm text-[var(--cor-escura)]/70">Histórico das suas compras com valores salvos por supermercado</p>
                 </div>
                 <div id="lista-historico-compras" class="space-y-3">
                     <!-- Preenchido via JS -->
@@ -312,14 +330,35 @@
         </section>
 
         <!-- =========================================================
-             ABA 2: LISTA DE COMPRAS (AUTOCOMPLETE + PEGO NA PRATELEIRA)
+             ABA 2: LISTA DE COMPRAS (MERCADO ATIVO + AUTOCOMPLETE + PRATELEIRA)
         ========================================================== -->
         <section id="view-lista" class="view-section hidden fade-in space-y-5">
             
+            <!-- Seletor do Supermercado Atual da Compra -->
+            <div class="bg-[var(--cor-escura)] text-white p-4 sm:p-5 rounded-2xl shadow-md border-l-4 border-[var(--cor-primaria)] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div class="flex items-center gap-3">
+                    <div class="p-2.5 bg-[var(--cor-primaria)] rounded-xl shrink-0">
+                        <i data-lucide="store" class="w-5 h-5 text-white"></i>
+                    </div>
+                    <div>
+                        <span class="text-[11px] uppercase tracking-wider text-white/75 font-bold block">Supermercado Atual da Pesquisa / Compra</span>
+                        <p class="text-xs text-white/85">Os preços atualizados na prateleira serão salvos automaticamente para este mercado.</p>
+                    </div>
+                </div>
+                <div class="flex items-center gap-2 shrink-0">
+                    <select id="select-mercado-lista" onchange="selecionarSupermercadoAtivo(this.value)" class="bg-[var(--cor-superficie)] text-[var(--cor-escura)] font-extrabold text-sm px-3.5 py-2.5 rounded-xl border-2 border-[var(--cor-secundaria)] outline-none cursor-pointer">
+                        <!-- Preenchido via JS -->
+                    </select>
+                    <button onclick="abrirModalSupermercados()" title="Cadastrar novo supermercado" class="p-2.5 bg-[var(--cor-secundaria)] hover:bg-[var(--cor-primaria)] text-white rounded-xl transition-colors">
+                        <i data-lucide="plus" class="w-5 h-5"></i>
+                    </button>
+                </div>
+            </div>
+
             <!-- Barra de Busca Inteligente e Autocomplete -->
             <div class="bg-[var(--cor-superficie)] p-4 sm:p-5 rounded-2xl shadow-sm border border-[var(--cor-escura)]/10 relative z-30">
                 <label for="input-busca-lista" class="block text-sm font-bold text-[var(--cor-escura)] mb-2">
-                    Adicionar item à lista de compras
+                    Adicionar produto à lista de compras
                 </label>
                 <div class="relative">
                     <div class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-[var(--cor-secundaria)]">
@@ -329,7 +368,7 @@
                         type="text" 
                         id="input-busca-lista" 
                         autocomplete="off"
-                        placeholder="Digite o nome do produto (ex: Arroz, Detergente, Picanha)..." 
+                        placeholder="Digite o nome do item (ex: Arroz, Detergente, Picanha, Leite)..." 
                         class="w-full pl-11 pr-10 py-3.5 bg-[var(--cor-fundo)]/60 border-2 border-[var(--cor-fundo)] focus:border-[var(--cor-primaria)] focus:bg-[var(--cor-superficie)] rounded-xl text-base font-medium text-[var(--cor-escura)] outline-none transition-all"
                     >
                     <button id="btn-limpar-busca" onclick="limparBuscaLista()" class="hidden absolute inset-y-0 right-0 pr-3.5 flex items-center text-[var(--cor-escura)]/60 hover:text-[var(--cor-primaria)]">
@@ -337,9 +376,9 @@
                     </button>
                 </div>
 
-                <!-- Dropdown de Resultados Semelhantes + Opção Cadastrar na Hora -->
+                <!-- Dropdown de Resultados Semelhantes + Cadastro na Hora -->
                 <div id="dropdown-autocomplete" class="hidden mt-2 bg-[var(--cor-superficie)] border-2 border-[var(--cor-secundaria)] rounded-xl shadow-xl overflow-hidden divide-y divide-[var(--cor-fundo)] max-h-80 overflow-y-auto">
-                    <!-- Preenchido dinamicamente -->
+                    <!-- Preenchido via JS -->
                 </div>
             </div>
 
@@ -357,12 +396,12 @@
                     </div>
                     <div class="h-4 w-px bg-[var(--cor-fundo)] hidden sm:block"></div>
                     <div class="hidden sm:block">
-                        <span class="text-[var(--cor-escura)]/70">Previsão Total Lista:</span>
+                        <span class="text-[var(--cor-escura)]/70">Previsão Lista:</span>
                         <strong id="resumo-lista-estimado" class="text-[var(--cor-secundaria)] font-bold ml-1">R$ 0,00</strong>
                     </div>
                 </div>
                 <div class="flex items-center gap-2">
-                    <button onclick="abrirModalCadastroRapido('', true)" class="text-xs sm:text-sm font-bold bg-[var(--cor-secundaria)] hover:bg-[var(--cor-escura)] text-white px-3 py-2 rounded-xl flex items-center gap-1.5 shadow-sm transition-colors">
+                    <button onclick="abrirModalProduto('', true)" class="text-xs sm:text-sm font-bold bg-[var(--cor-secundaria)] hover:bg-[var(--cor-escura)] text-white px-3 py-2 rounded-xl flex items-center gap-1.5 shadow-sm transition-colors">
                         <i data-lucide="plus" class="w-4 h-4 text-white"></i>
                         <span>Novo Item</span>
                     </button>
@@ -380,7 +419,7 @@
                     <span>Falta Pegar na Prateleira</span>
                 </h3>
                 <div id="container-itens-pendentes" class="space-y-2.5">
-                    <!-- Itens não pegos renderizados aqui -->
+                    <!-- Itens pendentes renderizados aqui -->
                 </div>
             </div>
 
@@ -391,8 +430,8 @@
                         <i data-lucide="check-circle-2" class="w-4 h-4 text-[var(--cor-primaria)]"></i>
                         <span>Já Pegos / No Carrinho</span>
                     </h3>
-                    <button onclick="abrirCarrinho()" class="text-xs font-bold text-[var(--cor-secundaria)] hover:text-[var(--cor-primaria)] underline">
-                        Ver resumo e fechar compra &rarr;
+                    <button onclick="mudarAba('carrinho')" class="text-xs font-bold text-[var(--cor-secundaria)] hover:text-[var(--cor-primaria)] underline">
+                        Ir para o Carrinho e Fechar Compra &rarr;
                     </button>
                 </div>
                 <div id="container-itens-pegos" class="space-y-2.5">
@@ -403,25 +442,86 @@
         </section>
 
         <!-- =========================================================
-             ABA 3: CADASTROS (CATÁLOGO DE PRODUTOS)
+             ABA 3: COMPARATIVO POR SUPERMERCADO & SIMULADOR DE COMPRA
+        ========================================================== -->
+        <section id="view-precos" class="view-section hidden fade-in space-y-6">
+            
+            <!-- Cabeçalho + Ação de Cotação Rápida -->
+            <div style="background: linear-gradient(135deg, var(--cor-escura) 0%, var(--cor-secundaria) 55%, var(--cor-primaria) 100%);" class="text-white p-6 rounded-2xl shadow-md flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                <div>
+                    <span class="text-xs font-bold uppercase tracking-wider bg-white/20 text-white px-2.5 py-0.5 rounded-full">Decisão Inteligente</span>
+                    <h2 class="text-2xl font-extrabold mt-2">Comparativo por Supermercado</h2>
+                    <p class="text-sm text-white/85 mt-1">Informe os preços que encontrar em cada mercado e descubra onde sua compra sai mais barata.</p>
+                </div>
+                <div class="flex flex-col sm:items-end gap-2 shrink-0">
+                    <button onclick="abrirModalSupermercados()" class="bg-white text-[var(--cor-escura)] hover:bg-[var(--cor-fundo)] font-extrabold text-xs sm:text-sm px-4 py-2.5 rounded-xl shadow flex items-center gap-2 transition-colors">
+                        <i data-lucide="store" class="w-4 h-4 text-[var(--cor-primaria)]"></i>
+                        <span>Gerenciar Supermercados</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- SIMULADOR DE COMPRA POR SUPERMERCADO (LISTA ATUAL INTEIRA) -->
+            <div class="bg-[var(--cor-superficie)] p-5 sm:p-6 rounded-2xl shadow-sm border-2 border-[var(--cor-secundaria)]/30 space-y-4">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                    <div>
+                        <h3 class="text-lg font-extrabold text-[var(--cor-escura)] flex items-center gap-2">
+                            <i data-lucide="calculator" class="w-5 h-5 text-[var(--cor-primaria)]"></i>
+                            <span>Simulador: Quanto custa sua Lista Atual em cada Mercado?</span>
+                        </h3>
+                        <p id="subtitulo-simulador-lista" class="text-xs sm:text-sm text-[var(--cor-escura)]/70">Comparando todos os itens da sua Lista de Compras atual</p>
+                    </div>
+                </div>
+
+                <div id="grid-simulador-mercados" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
+                    <!-- Cartões de cada supermercado com o valor total simulado -->
+                </div>
+            </div>
+
+            <!-- COMPARATIVO PRODUTO A PRODUTO -->
+            <div class="space-y-4">
+                <div class="bg-[var(--cor-superficie)] p-4 rounded-2xl shadow-sm border border-[var(--cor-escura)]/10 flex flex-col sm:flex-row gap-3">
+                    <div class="relative flex-1">
+                        <i data-lucide="search" class="w-4 h-4 text-[var(--cor-secundaria)] absolute left-3.5 top-3.5"></i>
+                        <input type="text" id="filtro-busca-precos" oninput="renderizarMelhoresPrecos()" placeholder="Buscar produto ou marca para comparar entre supermercados..." class="w-full pl-10 pr-4 py-2.5 bg-[var(--cor-fundo)]/60 border border-[var(--cor-fundo)] focus:bg-[var(--cor-superficie)] rounded-xl text-sm text-[var(--cor-escura)] outline-none focus:border-[var(--cor-primaria)]">
+                    </div>
+                    <select id="filtro-categoria-precos" onchange="renderizarMelhoresPrecos()" class="px-3.5 py-2.5 bg-[var(--cor-fundo)]/60 border border-[var(--cor-fundo)] rounded-xl text-sm font-bold text-[var(--cor-escura)] outline-none focus:border-[var(--cor-secundaria)]">
+                        <option value="Todas">Todas as Categorias</option>
+                    </select>
+                </div>
+
+                <div id="lista-melhores-precos" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <!-- Cards comparativos por produto gerados via JS -->
+                </div>
+            </div>
+        </section>
+
+        <!-- =========================================================
+             ABA 4: CADASTROS (CRIAÇÃO E EDIÇÃO COMPLETA DE PRODUTOS)
         ========================================================== -->
         <section id="view-cadastros" class="view-section hidden fade-in space-y-5">
             <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-[var(--cor-superficie)] p-5 rounded-2xl shadow-sm border border-[var(--cor-escura)]/10">
                 <div>
-                    <h2 class="text-xl font-extrabold text-[var(--cor-escura)]">Catálogo de Produtos</h2>
-                    <p class="text-sm text-[var(--cor-escura)]/70">Cadastre marcas, categorias, unidades e preços de referência</p>
+                    <h2 class="text-xl font-extrabold text-[var(--cor-escura)]">Catálogo & Edição de Produtos</h2>
+                    <p class="text-sm text-[var(--cor-escura)]/70">Cadastre produtos, edite informações e atualize preços por supermercado</p>
                 </div>
-                <button onclick="abrirModalCadastroRapido('')" class="bg-[var(--cor-primaria)] hover:bg-[var(--cor-secundaria)] text-white font-bold px-4 py-3 rounded-xl shadow-sm flex items-center justify-center gap-2 transition-all active:scale-95">
-                    <i data-lucide="plus-circle" class="w-5 h-5"></i>
-                    <span>Cadastrar Produto</span>
-                </button>
+                <div class="flex flex-wrap gap-2">
+                    <button onclick="abrirModalSupermercados()" class="bg-[var(--cor-secundaria)] hover:bg-[var(--cor-escura)] text-white font-bold px-4 py-3 rounded-xl shadow-sm flex items-center justify-center gap-2 transition-all">
+                        <i data-lucide="store" class="w-4 h-4"></i>
+                        <span>Supermercados</span>
+                    </button>
+                    <button onclick="abrirModalProduto('', false)" class="bg-[var(--cor-primaria)] hover:bg-[var(--cor-secundaria)] text-white font-bold px-4 py-3 rounded-xl shadow-sm flex items-center justify-center gap-2 transition-all active:scale-95">
+                        <i data-lucide="plus-circle" class="w-5 h-5"></i>
+                        <span>+ Novo Produto</span>
+                    </button>
+                </div>
             </div>
 
             <!-- Filtros e Busca no Catálogo -->
             <div class="bg-[var(--cor-superficie)] p-4 rounded-2xl shadow-sm border border-[var(--cor-escura)]/10 space-y-3">
                 <div class="relative">
                     <i data-lucide="search" class="w-5 h-5 text-[var(--cor-secundaria)] absolute left-3.5 top-3"></i>
-                    <input type="text" id="filtro-busca-catalogo" oninput="renderizarCatalogo()" placeholder="Buscar por nome ou marca..." class="w-full pl-11 pr-4 py-2.5 bg-[var(--cor-fundo)]/60 border border-[var(--cor-fundo)] focus:bg-[var(--cor-superficie)] rounded-xl text-sm text-[var(--cor-escura)] outline-none focus:border-[var(--cor-secundaria)]">
+                    <input type="text" id="filtro-busca-catalogo" oninput="renderizarCatalogo()" placeholder="Buscar produto por nome ou marca..." class="w-full pl-11 pr-4 py-2.5 bg-[var(--cor-fundo)]/60 border border-[var(--cor-fundo)] focus:bg-[var(--cor-superficie)] rounded-xl text-sm text-[var(--cor-escura)] outline-none focus:border-[var(--cor-secundaria)]">
                 </div>
                 <!-- Chips de Categoria -->
                 <div id="filtro-categorias-chips" class="flex gap-2 overflow-x-auto no-scrollbar pb-1">
@@ -429,154 +529,166 @@
                 </div>
             </div>
 
-            <!-- Lista/Grid de Produtos Cadastrados -->
-            <div id="grid-catalogo-produtos" class="grid grid-cols-1 md:grid-cols-2 gap-3.5">
+            <!-- Grid de Produtos Cadastrados -->
+            <div id="grid-catalogo-produtos" class="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <!-- Preenchido via JS -->
             </div>
         </section>
 
         <!-- =========================================================
-             ABA 4: MELHORES PREÇOS (COMPARATIVO E HISTÓRICO)
+             ABA 5: CARRINHO & FECHAMENTO DA COMPRA
         ========================================================== -->
-        <section id="view-precos" class="view-section hidden fade-in space-y-5">
-            <div style="background: linear-gradient(135deg, var(--cor-escura) 0%, var(--cor-secundaria) 55%, var(--cor-primaria) 100%);" class="text-white p-6 rounded-2xl shadow-md">
-                <div class="flex items-start justify-between gap-4">
+        <section id="view-carrinho" class="view-section hidden fade-in space-y-5">
+            <div class="bg-[var(--cor-escura)] text-white p-5 rounded-2xl shadow-md border-b-2 border-[var(--cor-primaria)] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div class="flex items-center gap-3">
+                    <div class="p-3 bg-[var(--cor-primaria)] rounded-xl">
+                        <i data-lucide="shopping-cart" class="w-6 h-6 text-white"></i>
+                    </div>
                     <div>
-                        <span class="text-xs font-bold uppercase tracking-wider bg-white/20 text-white px-2.5 py-0.5 rounded-full">Inteligência de Economia</span>
-                        <h2 class="text-2xl font-extrabold mt-2">Melhores Preços Registrados</h2>
-                        <p class="text-sm text-white/85 mt-1">Compare o preço atual do cadastro com o menor valor já pago nas suas compras anteriores.</p>
+                        <h2 class="font-extrabold text-xl leading-tight">Carrinho & Fechamento</h2>
+                        <p id="carrinho-subtitulo" class="text-xs text-white/80">0 itens pegos na prateleira</p>
                     </div>
-                    <div class="p-3 bg-white/15 text-white rounded-2xl hidden sm:block">
-                        <i data-lucide="trending-down" class="w-8 h-8"></i>
-                    </div>
+                </div>
+                <div class="flex items-center gap-2">
+                    <span class="text-xs text-white/75">Comprando em:</span>
+                    <select id="select-mercado-carrinho" onchange="selecionarSupermercadoAtivo(this.value)" class="bg-[var(--cor-superficie)] text-[var(--cor-escura)] font-extrabold text-xs sm:text-sm px-3 py-2 rounded-xl border border-[var(--cor-secundaria)] outline-none">
+                        <!-- Preenchido via JS -->
+                    </select>
                 </div>
             </div>
 
-            <div class="bg-[var(--cor-superficie)] p-4 rounded-2xl shadow-sm border border-[var(--cor-escura)]/10">
-                <input type="text" id="filtro-busca-precos" oninput="renderizarMelhoresPrecos()" placeholder="Filtrar produto ou marca para comparar preços..." class="w-full px-4 py-2.5 bg-[var(--cor-fundo)]/60 border border-[var(--cor-fundo)] focus:bg-[var(--cor-superficie)] rounded-xl text-sm text-[var(--cor-escura)] outline-none focus:border-[var(--cor-primaria)]">
-            </div>
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-5">
+                <!-- Coluna Esquerda: Lista de Itens Pegos -->
+                <div class="lg:col-span-2 space-y-3" id="carrinho-lista-itens">
+                    <!-- Itens pegos renderizados aqui -->
+                </div>
 
-            <div id="lista-melhores-precos" class="grid grid-cols-1 md:grid-cols-2 gap-4">
-                <!-- Preenchido via JS -->
+                <!-- Coluna Direita: Resumo Financeiro e Pagamento -->
+                <div class="bg-[var(--cor-superficie)] p-5 rounded-2xl shadow-sm border border-[var(--cor-escura)]/10 space-y-4 h-fit">
+                    <h3 class="font-extrabold text-base text-[var(--cor-escura)] border-b border-[var(--cor-fundo)] pb-2.5">Resumo do Pagamento</h3>
+
+                    <!-- Subtotal -->
+                    <div class="flex items-center justify-between text-sm text-[var(--cor-escura)]/80">
+                        <span>Subtotal dos itens:</span>
+                        <span id="carrinho-subtotal" class="font-bold text-[var(--cor-escura)] text-base">R$ 0,00</span>
+                    </div>
+
+                    <!-- Taxas / Embalagens (+ R$) -->
+                    <div class="flex items-center justify-between gap-3">
+                        <label for="input-taxas-carrinho" class="text-xs sm:text-sm font-medium text-[var(--cor-escura)] flex items-center gap-1.5">
+                            <i data-lucide="plus-circle" class="w-4 h-4 text-[var(--cor-secundaria)]"></i>
+                            <span>Taxas / Sacolas (+ R$):</span>
+                        </label>
+                        <input 
+                            type="number" 
+                            id="input-taxas-carrinho" 
+                            step="0.01" 
+                            min="0"
+                            value="0.00" 
+                            oninput="atualizarValoresCarrinho()"
+                            class="w-28 px-3 py-1.5 bg-[var(--cor-fundo)]/60 border border-[var(--cor-escura)]/20 rounded-xl text-right font-bold text-sm text-[var(--cor-escura)] focus:border-[var(--cor-secundaria)] outline-none"
+                        >
+                    </div>
+
+                    <!-- Descontos (- R$) -->
+                    <div class="flex items-center justify-between gap-3">
+                        <label for="input-descontos-carrinho" class="text-xs sm:text-sm font-medium text-[var(--cor-escura)] flex items-center gap-1.5">
+                            <i data-lucide="minus-circle" class="w-4 h-4 text-emerald-600"></i>
+                            <span>Descontos / Cupons (- R$):</span>
+                        </label>
+                        <input 
+                            type="number" 
+                            id="input-descontos-carrinho" 
+                            step="0.01" 
+                            min="0"
+                            value="0.00" 
+                            oninput="atualizarValoresCarrinho()"
+                            class="w-28 px-3 py-1.5 bg-[var(--cor-fundo)]/60 border border-[var(--cor-escura)]/20 rounded-xl text-right font-bold text-sm text-emerald-700 focus:border-emerald-600 outline-none"
+                        >
+                    </div>
+
+                    <!-- Forma de Pagamento -->
+                    <div>
+                        <label class="block text-xs font-bold uppercase tracking-wider text-[var(--cor-secundaria)] mb-2">
+                            Forma de Pagamento
+                        </label>
+                        <div class="grid grid-cols-2 gap-2" id="grid-formas-pagamento">
+                            <!-- Botões gerados via JS -->
+                        </div>
+                    </div>
+
+                    <!-- Total Geral -->
+                    <div class="bg-[var(--cor-secundaria)] text-white rounded-2xl p-4 flex items-center justify-between shadow-sm">
+                        <div>
+                            <span class="block text-xs font-bold uppercase text-white/85">Total Final</span>
+                            <span id="carrinho-pagamento-label" class="text-xs text-white/95 font-medium">Via Cartão de Débito</span>
+                        </div>
+                        <span id="carrinho-total-geral" class="text-2xl font-extrabold text-white">R$ 0,00</span>
+                    </div>
+
+                    <!-- Botão Finalizar Compra -->
+                    <button onclick="finalizarCompra()" class="w-full bg-[var(--cor-primaria)] hover:bg-[var(--cor-escura)] active:scale-[0.99] text-white font-extrabold py-3.5 px-5 rounded-2xl shadow-lg flex items-center justify-center gap-2 text-sm sm:text-base transition-all">
+                        <i data-lucide="check-circle" class="w-5 h-5"></i>
+                        <span>Finalizar Compra e Atualizar Preços</span>
+                    </button>
+                </div>
             </div>
         </section>
 
     </main>
 
     <!-- =========================================================
-         MODAL / GAVETA DO CARRINHO E FECHAMENTO DA COMPRA
+         BARRA FIXA INFERIOR COM BOTÃO DO CARRINHO E TOTAL AO LADO
     ========================================================== -->
-    <div id="modal-carrinho" class="fixed inset-0 z-50 hidden">
-        <!-- Fundo escuro -->
-        <div onclick="fecharCarrinho()" class="absolute inset-0 bg-black/70 backdrop-blur-xs transition-opacity"></div>
-        
-        <!-- Painel Lateral / Gaveta -->
-        <div class="absolute right-0 top-0 bottom-0 w-full max-w-lg bg-[var(--cor-superficie)] shadow-2xl flex flex-col slide-up">
-            <!-- Cabeçalho do Carrinho -->
-            <div class="bg-[var(--cor-escura)] text-white px-5 py-4 flex items-center justify-between border-b-2 border-[var(--cor-primaria)]">
-                <div class="flex items-center gap-2.5">
-                    <div class="p-2 bg-[var(--cor-primaria)] rounded-xl">
-                        <i data-lucide="shopping-cart" class="w-5 h-5 text-white"></i>
-                    </div>
-                    <div>
-                        <h2 class="font-extrabold text-lg leading-tight">Carrinho & Fechamento</h2>
-                        <p id="carrinho-modal-subtitulo" class="text-xs text-white/80">0 itens pegos na prateleira</p>
-                    </div>
-                </div>
-                <button onclick="fecharCarrinho()" class="p-2 rounded-xl bg-[var(--cor-secundaria)] hover:bg-[var(--cor-primaria)] text-white transition-colors">
-                    <i data-lucide="x" class="w-5 h-5"></i>
+    <div class="fixed bottom-0 left-0 right-0 z-30 bg-[var(--cor-escura)]/95 backdrop-blur-md border-t border-[var(--cor-secundaria)]/60 px-4 py-2.5 shadow-2xl">
+        <div class="max-w-6xl mx-auto flex items-center justify-between gap-3">
+            <div class="flex items-center gap-2 text-white min-w-0">
+                <i data-lucide="store" class="w-4 h-4 text-[var(--cor-primaria)] shrink-0"></i>
+                <span class="text-xs text-white/75 hidden sm:inline">Mercado atual:</span>
+                <button onclick="abrirModalSupermercados()" id="footer-mercado-nome" class="text-xs sm:text-sm font-extrabold text-white underline decoration-[var(--cor-primaria)] truncate">
+                    Assaí Atacadista
                 </button>
             </div>
 
-            <!-- Lista de Itens no Carrinho (Rolável) -->
-            <div id="carrinho-lista-itens" class="flex-1 overflow-y-auto p-4 space-y-2.5 bg-[var(--cor-fundo)]">
-                <!-- Itens pegos listados aqui -->
-            </div>
-
-            <!-- Resumo Financeiro, Taxas, Forma de Pagamento e Total -->
-            <div class="bg-[var(--cor-superficie)] border-t border-[var(--cor-fundo)] p-5 space-y-4 shadow-[0_-4px_20px_rgba(0,0,0,0.08)]">
-                
-                <!-- Subtotal -->
-                <div class="flex items-center justify-between text-sm text-[var(--cor-escura)]/80">
-                    <span>Subtotal dos itens pegos:</span>
-                    <span id="carrinho-subtotal" class="font-bold text-[var(--cor-escura)] text-base">R$ 0,00</span>
+            <div class="flex items-center gap-3">
+                <div class="text-right">
+                    <span class="block text-[10px] uppercase tracking-wider text-white/75 font-semibold">Total no Carrinho</span>
+                    <span id="footer-total-valor" class="font-extrabold text-base sm:text-lg text-white leading-none">R$ 0,00</span>
                 </div>
-
-                <!-- Campo de Taxas / Sacolas / Descontos -->
-                <div class="flex items-center justify-between gap-4">
-                    <label for="input-taxas-carrinho" class="text-sm font-medium text-[var(--cor-escura)] flex items-center gap-1.5">
-                        <i data-lucide="receipt" class="w-4 h-4 text-[var(--cor-secundaria)]"></i>
-                        <span>Taxas / Sacolas / Desconto (R$):</span>
-                    </label>
-                    <div class="relative w-32">
-                        <span class="absolute left-3 top-2 text-sm text-[var(--cor-secundaria)] font-bold">R$</span>
-                        <input 
-                            type="number" 
-                            id="input-taxas-carrinho" 
-                            step="0.01" 
-                            value="0.00" 
-                            oninput="atualizarValoresCarrinho()"
-                            class="w-full pl-9 pr-3 py-1.5 bg-[var(--cor-fundo)]/60 border border-[var(--cor-escura)]/20 rounded-xl text-right font-bold text-[var(--cor-escura)] focus:border-[var(--cor-secundaria)] focus:bg-[var(--cor-superficie)] outline-none"
-                        >
-                    </div>
-                </div>
-
-                <!-- Forma de Pagamento -->
-                <div>
-                    <label class="block text-xs font-bold uppercase tracking-wider text-[var(--cor-secundaria)] mb-1.5">
-                        Forma de Pagamento
-                    </label>
-                    <div class="grid grid-cols-2 sm:grid-cols-3 gap-2" id="grid-formas-pagamento">
-                        <!-- Botões de pagamento gerados via JS -->
-                    </div>
-                </div>
-
-                <!-- Nome do Supermercado (Opcional para Histórico de Preços) -->
-                <div>
-                    <input type="text" id="input-nome-mercado" placeholder="Nome do Supermercado (ex: Atacadão, Carrefour)" class="w-full px-3.5 py-2 bg-[var(--cor-fundo)]/60 border border-[var(--cor-escura)]/20 rounded-xl text-sm text-[var(--cor-escura)] outline-none focus:border-[var(--cor-secundaria)] focus:bg-[var(--cor-superficie)]">
-                </div>
-
-                <!-- Total Geral Destacado -->
-                <div class="bg-[var(--cor-secundaria)] text-white rounded-2xl p-3.5 flex items-center justify-between shadow-sm">
-                    <div>
-                        <span class="block text-xs font-bold uppercase text-white/85">Total a Pagar</span>
-                        <span id="carrinho-pagamento-label" class="text-xs text-white/95 font-medium">Via Cartão de Débito</span>
-                    </div>
-                    <span id="carrinho-total-geral" class="text-2xl sm:text-3xl font-extrabold text-white">R$ 0,00</span>
-                </div>
-
-                <!-- Botão Finalizar Compra -->
-                <button onclick="finalizarCompra()" class="w-full bg-[var(--cor-primaria)] hover:bg-[var(--cor-escura)] active:scale-[0.99] text-white font-extrabold py-3.5 px-6 rounded-2xl shadow-lg flex items-center justify-center gap-2 text-base transition-all">
-                    <i data-lucide="check-circle" class="w-5 h-5"></i>
-                    <span>Finalizar Compra e Salvar Preços</span>
+                <button onclick="mudarAba('carrinho')" class="bg-[var(--cor-primaria)] hover:bg-[var(--cor-secundaria)] text-white font-extrabold text-xs sm:text-sm px-4 py-2.5 rounded-xl shadow flex items-center gap-2 transition-all active:scale-95">
+                    <i data-lucide="shopping-cart" class="w-4 h-4"></i>
+                    <span>Carrinho (<span id="footer-carrinho-count">0</span>)</span>
                 </button>
             </div>
         </div>
     </div>
 
     <!-- =========================================================
-         MODAL DE CADASTRO RÁPIDO / EDIÇÃO DE PRODUTO
+         MODAL 1: CADASTRO E EDIÇÃO COMPLETA DE PRODUTO + PREÇOS POR MERCADO
     ========================================================== -->
-    <div id="modal-produto" class="fixed inset-0 z-50 hidden flex items-center justify-center p-4">
+    <div id="modal-produto" class="fixed inset-0 z-50 hidden flex items-center justify-center p-4 overflow-y-auto">
         <div onclick="fecharModalProduto()" class="absolute inset-0 bg-black/70 backdrop-blur-xs"></div>
-        <div class="relative bg-[var(--cor-superficie)] w-full max-w-md rounded-2xl shadow-2xl overflow-hidden fade-in border-2 border-[var(--cor-secundaria)]">
+        <div class="relative bg-[var(--cor-superficie)] w-full max-w-lg rounded-3xl shadow-2xl overflow-hidden fade-in border-2 border-[var(--cor-secundaria)] my-auto">
             <div class="bg-[var(--cor-secundaria)] text-white px-5 py-4 flex items-center justify-between">
-                <h3 id="modal-produto-titulo" class="font-bold text-lg">Cadastrar Novo Produto</h3>
-                <button onclick="fecharModalProduto()" class="text-white/80 hover:text-white">
+                <div class="flex items-center gap-2">
+                    <i data-lucide="package-plus" class="w-5 h-5"></i>
+                    <h3 id="modal-produto-titulo" class="font-extrabold text-lg">Cadastrar Novo Produto</h3>
+                </div>
+                <button onclick="fecharModalProduto()" class="text-white/80 hover:text-white p-1">
                     <i data-lucide="x" class="w-5 h-5"></i>
                 </button>
             </div>
             
-            <form id="form-produto" onsubmit="salvarProdutoFormulario(event)" class="p-5 space-y-4">
+            <form id="form-produto" onsubmit="salvarProdutoFormulario(event)" class="p-5 space-y-4 max-h-[82vh] overflow-y-auto">
                 <input type="hidden" id="prod-id">
                 <input type="hidden" id="prod-adicionar-lista" value="false">
 
                 <div>
                     <label class="block text-xs font-bold uppercase text-[var(--cor-escura)] mb-1">Nome do Produto *</label>
-                    <input type="text" id="prod-nome" required placeholder="Ex: Arroz Branco Tipo 1" class="w-full px-3.5 py-2.5 bg-[var(--cor-fundo)]/60 border border-[var(--cor-escura)]/20 focus:bg-[var(--cor-superficie)] rounded-xl font-medium text-[var(--cor-escura)] outline-none focus:border-[var(--cor-primaria)]">
+                    <input type="text" id="prod-nome" required placeholder="Ex: Arroz Branco Tipo 1 5kg" class="w-full px-3.5 py-2.5 bg-[var(--cor-fundo)]/60 border border-[var(--cor-escura)]/20 focus:bg-[var(--cor-superficie)] rounded-xl font-medium text-[var(--cor-escura)] outline-none focus:border-[var(--cor-primaria)]">
                 </div>
 
-                <div class="grid grid-cols-2 gap-3">
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                     <div>
                         <label class="block text-xs font-bold uppercase text-[var(--cor-escura)] mb-1">Marca *</label>
                         <input type="text" id="prod-marca" required placeholder="Ex: Camil, Sadia, Ypê" class="w-full px-3.5 py-2.5 bg-[var(--cor-fundo)]/60 border border-[var(--cor-escura)]/20 focus:bg-[var(--cor-superficie)] rounded-xl font-medium text-[var(--cor-escura)] outline-none focus:border-[var(--cor-primaria)]">
@@ -584,20 +696,20 @@
                     <div>
                         <label class="block text-xs font-bold uppercase text-[var(--cor-escura)] mb-1">Categoria *</label>
                         <select id="prod-categoria" class="w-full px-3 py-2.5 bg-[var(--cor-fundo)]/60 border border-[var(--cor-escura)]/20 focus:bg-[var(--cor-superficie)] rounded-xl font-medium text-[var(--cor-escura)] outline-none focus:border-[var(--cor-primaria)]">
-                            <option value="Hortifruti / Verduras">Hortifruti / Verduras</option>
-                            <option value="Limpeza">Limpeza</option>
+                            <option value="Verduras e Legumes">Verduras e Legumes</option>
+                            <option value="Produtos de Limpeza">Produtos de Limpeza</option>
                             <option value="Frios e Laticínios">Frios e Laticínios</option>
                             <option value="Carnes e Aves">Carnes e Aves</option>
                             <option value="Bebidas">Bebidas</option>
                             <option value="Mercearia">Mercearia</option>
-                            <option value="Higiene">Higiene</option>
+                            <option value="Higiene Pessoal">Higiene Pessoal</option>
                         </select>
                     </div>
                 </div>
 
                 <div class="grid grid-cols-3 gap-3">
                     <div>
-                        <label class="block text-xs font-bold uppercase text-[var(--cor-escura)] mb-1">Preço (R$) *</label>
+                        <label class="block text-xs font-bold uppercase text-[var(--cor-escura)] mb-1">Preço Base (R$) *</label>
                         <input type="number" id="prod-preco" step="0.01" min="0" required placeholder="0.00" class="w-full px-3 py-2.5 bg-[var(--cor-fundo)]/60 border border-[var(--cor-escura)]/20 focus:bg-[var(--cor-superficie)] rounded-xl font-bold text-[var(--cor-primaria)] outline-none focus:border-[var(--cor-primaria)]">
                     </div>
                     <div>
@@ -614,7 +726,25 @@
                             <option value="ml">Mililitros (ml)</option>
                             <option value="pct">Pacote (pct)</option>
                             <option value="cx">Caixa (cx)</option>
+                            <option value="dz">Dúzia (dz)</option>
                         </select>
+                    </div>
+                </div>
+
+                <!-- Seção: Preços por Supermercado dentro da Edição/Cadastro -->
+                <div class="pt-2 border-t border-[var(--cor-fundo)] space-y-2.5">
+                    <div class="flex items-center justify-between">
+                        <label class="text-xs font-extrabold uppercase text-[var(--cor-secundaria)] flex items-center gap-1.5">
+                            <i data-lucide="store" class="w-3.5 h-3.5"></i>
+                            <span>Preços por Supermercado (R$)</span>
+                        </label>
+                        <button type="button" onclick="abrirModalSupermercados()" class="text-[11px] font-bold text-[var(--cor-primaria)] hover:underline">
+                            + Novo Mercado
+                        </button>
+                    </div>
+                    <p class="text-[11px] text-[var(--cor-escura)]/65">Preencha os preços que você já pesquisou em cada supermercado (deixe em branco se não souber):</p>
+                    <div id="modal-produto-lista-mercados" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 max-h-44 overflow-y-auto pr-1">
+                        <!-- Inputs de preço por mercado gerados via JS -->
                     </div>
                 </div>
 
@@ -631,7 +761,101 @@
     </div>
 
     <!-- =========================================================
-         MODAL DE CONFIRMAÇÃO PERSONALIZADO (Substitui confirm())
+         MODAL 2: INFORMAR / ATUALIZAR PREÇO RÁPIDO NO MERCADO
+    ========================================================== -->
+    <div id="modal-cotacao-rapida" class="fixed inset-0 z-50 hidden flex items-center justify-center p-4">
+        <div onclick="fecharModalCotacaoRapida()" class="absolute inset-0 bg-black/70 backdrop-blur-xs"></div>
+        <div class="relative bg-[var(--cor-superficie)] w-full max-w-md rounded-3xl shadow-2xl overflow-hidden fade-in border-2 border-[var(--cor-primaria)]">
+            <div class="bg-[var(--cor-escura)] text-white px-5 py-4 flex items-center justify-between">
+                <div class="flex items-center gap-2">
+                    <i data-lucide="tag" class="w-5 h-5 text-[var(--cor-primaria)]"></i>
+                    <h3 class="font-extrabold text-base sm:text-lg">Informar Preço no Supermercado</h3>
+                </div>
+                <button onclick="fecharModalCotacaoRapida()" class="text-white/80 hover:text-white">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+
+            <form onsubmit="salvarCotacaoRapida(event)" class="p-5 space-y-4">
+                <input type="hidden" id="cotacao-prod-id">
+                <input type="hidden" id="cotacao-item-lista-uid">
+
+                <div class="bg-[var(--cor-fundo)]/70 p-3.5 rounded-2xl">
+                    <span class="text-[11px] font-bold uppercase text-[var(--cor-secundaria)] block">Produto</span>
+                    <h4 id="cotacao-prod-nome" class="font-extrabold text-base text-[var(--cor-escura)]">Nome do Produto</h4>
+                    <span id="cotacao-prod-detalhes" class="text-xs text-[var(--cor-escura)]/70">Marca • Medida</span>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-bold uppercase text-[var(--cor-escura)] mb-1">Qual Supermercado? *</label>
+                    <div class="flex gap-2">
+                        <select id="cotacao-mercado-select" class="flex-1 px-3.5 py-2.5 bg-[var(--cor-fundo)]/60 border border-[var(--cor-escura)]/20 rounded-xl font-bold text-sm text-[var(--cor-escura)] outline-none focus:border-[var(--cor-secundaria)]">
+                            <!-- Preenchido via JS -->
+                        </select>
+                        <button type="button" onclick="abrirModalSupermercados()" title="Adicionar novo mercado" class="px-3 py-2.5 bg-[var(--cor-secundaria)] text-white rounded-xl font-bold text-xs">
+                            + Novo
+                        </button>
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-bold uppercase text-[var(--cor-escura)] mb-1">Preço Encontrado (R$) *</label>
+                    <div class="relative">
+                        <span class="absolute left-3.5 top-3 font-extrabold text-[var(--cor-secundaria)]">R$</span>
+                        <input type="number" id="cotacao-preco-input" step="0.01" min="0.01" required placeholder="0.00" class="w-full pl-11 pr-4 py-3 bg-[var(--cor-fundo)]/60 border-2 border-[var(--cor-primaria)]/40 focus:border-[var(--cor-primaria)] focus:bg-[var(--cor-superficie)] rounded-xl text-lg font-extrabold text-[var(--cor-primaria)] outline-none">
+                    </div>
+                </div>
+
+                <div class="flex items-center gap-2">
+                    <input type="checkbox" id="cotacao-atualizar-base" checked class="w-4 h-4 accent-[var(--cor-primaria)] rounded">
+                    <label for="cotacao-atualizar-base" class="text-xs font-medium text-[var(--cor-escura)]">Definir também como preço atual do produto</label>
+                </div>
+
+                <div class="pt-2 flex gap-2.5">
+                    <button type="button" onclick="fecharModalCotacaoRapida()" class="flex-1 py-3 rounded-xl border border-[var(--cor-escura)]/30 font-semibold text-[var(--cor-escura)] hover:bg-[var(--cor-fundo)]">
+                        Cancelar
+                    </button>
+                    <button type="submit" class="flex-1 py-3 rounded-xl bg-[var(--cor-primaria)] hover:bg-[var(--cor-secundaria)] text-white font-extrabold shadow-md transition-colors">
+                        Salvar Preço
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- =========================================================
+         MODAL 3: GERENCIAR SUPERMERCADOS (CADASTRAR / SELECIONAR / EXCLUIR)
+    ========================================================== -->
+    <div id="modal-supermercados" class="fixed inset-0 z-50 hidden flex items-center justify-center p-4">
+        <div onclick="fecharModalSupermercados()" class="absolute inset-0 bg-black/70 backdrop-blur-xs"></div>
+        <div class="relative bg-[var(--cor-superficie)] w-full max-w-md rounded-3xl shadow-2xl overflow-hidden fade-in border-2 border-[var(--cor-secundaria)]">
+            <div class="bg-[var(--cor-escura)] text-white px-5 py-4 flex items-center justify-between">
+                <div class="flex items-center gap-2">
+                    <i data-lucide="store" class="w-5 h-5 text-[var(--cor-primaria)]"></i>
+                    <h3 class="font-extrabold text-lg">Supermercados</h3>
+                </div>
+                <button onclick="fecharModalSupermercados()" class="text-white/80 hover:text-white">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+
+            <div class="p-5 space-y-4">
+                <form onsubmit="adicionarNovoSupermercado(event)" class="flex gap-2">
+                    <input type="text" id="input-novo-supermercado" required placeholder="Nome do mercado (ex: Atacadão, Extra)..." class="flex-1 px-3.5 py-2.5 bg-[var(--cor-fundo)]/60 border border-[var(--cor-escura)]/20 rounded-xl text-sm font-medium text-[var(--cor-escura)] outline-none focus:border-[var(--cor-primaria)]">
+                    <button type="submit" class="bg-[var(--cor-primaria)] hover:bg-[var(--cor-secundaria)] text-white font-bold px-4 py-2.5 rounded-xl text-sm transition-colors shrink-0">
+                        Adicionar
+                    </button>
+                </form>
+
+                <div class="space-y-2 max-h-64 overflow-y-auto" id="lista-gerenciar-supermercados">
+                    <!-- Lista de mercados renderizada via JS -->
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- =========================================================
+         MODAL 4: CONFIRMAÇÃO PERSONALIZADO
     ========================================================== -->
     <div id="modal-confirmacao" class="fixed inset-0 z-50 hidden flex items-center justify-center p-4">
         <div onclick="fecharModalConfirmacao()" class="absolute inset-0 bg-black/70 backdrop-blur-xs"></div>
@@ -705,16 +929,23 @@
         };
 
         // =========================================================================
-        // 2. DADOS BASE: CATEGORIAS, FORMAS DE PAGAMENTO E CATÁLOGO INICIAL
+        // 2. DADOS BASE: SUPERMERCADOS, CATEGORIAS, FORMAS DE PAGAMENTO E 28 ITENS
         // =========================================================================
+        const SUPERMERCADOS_INICIAIS = [
+            'Assaí Atacadista',
+            'Atacadão',
+            'Carrefour',
+            'Extra Mercado'
+        ];
+
         const CATEGORIAS_INFO = [
-            { nome: 'Hortifruti / Verduras', icone: 'carrot', iconBg: 'bg-[var(--cor-secundaria)] text-white' },
-            { nome: 'Limpeza', icone: 'sparkles', iconBg: 'bg-[var(--cor-escura)] text-white' },
+            { nome: 'Verduras e Legumes', icone: 'carrot', iconBg: 'bg-[var(--cor-secundaria)] text-white' },
+            { nome: 'Produtos de Limpeza', icone: 'sparkles', iconBg: 'bg-[var(--cor-escura)] text-white' },
             { nome: 'Frios e Laticínios', icone: 'milk', iconBg: 'bg-[var(--cor-primaria)] text-white' },
             { nome: 'Carnes e Aves', icone: 'beef', iconBg: 'bg-[var(--cor-primaria)] text-white' },
             { nome: 'Bebidas', icone: 'cup-soda', iconBg: 'bg-[var(--cor-secundaria)] text-white' },
             { nome: 'Mercearia', icone: 'wheat', iconBg: 'bg-[var(--cor-escura)] text-white' },
-            { nome: 'Higiene', icone: 'bath', iconBg: 'bg-[var(--cor-secundaria)] text-white' }
+            { nome: 'Higiene Pessoal', icone: 'bath', iconBg: 'bg-[var(--cor-secundaria)] text-white' }
         ];
 
         const FORMAS_PAGAMENTO = [
@@ -726,47 +957,47 @@
         ];
 
         const PRODUTOS_INICIAIS = [
-            // Hortifruti / Verduras
-            { id: 'p1', nome: 'Tomate Italiano', marca: 'Hortifruti', categoria: 'Hortifruti / Verduras', preco: 7.99, ultimoPreco: 7.99, qtde: 1, unidade: 'kg', melhorPreco: 6.49, mercadoMelhorPreco: 'Feira Livre', dataMelhorPreco: '15/10/2026' },
-            { id: 'p2', nome: 'Batata Inglesa', marca: 'Hortifruti', categoria: 'Hortifruti / Verduras', preco: 5.49, ultimoPreco: 5.49, qtde: 2, unidade: 'kg', melhorPreco: 4.99, mercadoMelhorPreco: 'Atacadão', dataMelhorPreco: '22/10/2026' },
-            { id: 'p3', nome: 'Alface Crespa', marca: 'Horta Verde', categoria: 'Hortifruti / Verduras', preco: 3.50, ultimoPreco: 3.50, qtde: 1, unidade: 'un', melhorPreco: 2.99, mercadoMelhorPreco: 'Sacolão', dataMelhorPreco: '02/11/2026' },
-            { id: 'p4', nome: 'Cebola Branca', marca: 'Hortifruti', categoria: 'Hortifruti / Verduras', preco: 4.89, ultimoPreco: 4.89, qtde: 1, unidade: 'kg', melhorPreco: 4.20, mercadoMelhorPreco: 'Atacadão', dataMelhorPreco: '10/11/2026' },
-            
-            // Limpeza
-            { id: 'p5', nome: 'Detergente Líquido Neutro', marca: 'Ypê', categoria: 'Limpeza', preco: 2.49, ultimoPreco: 2.49, qtde: 3, unidade: 'un', melhorPreco: 2.19, mercadoMelhorPreco: 'Assaí', dataMelhorPreco: '18/10/2026' },
-            { id: 'p6', nome: 'Sabão em Pó 1.6kg', marca: 'Omo', categoria: 'Limpeza', preco: 24.90, ultimoPreco: 24.90, qtde: 1, unidade: 'cx', melhorPreco: 21.90, mercadoMelhorPreco: 'Carrefour', dataMelhorPreco: '05/11/2026' },
-            { id: 'p7', nome: 'Água Sanitária 2L', marca: 'Qboa', categoria: 'Limpeza', preco: 6.90, ultimoPreco: 6.90, qtde: 1, unidade: 'L', melhorPreco: 5.99, mercadoMelhorPreco: 'Assaí', dataMelhorPreco: '12/11/2026' },
-            { id: 'p8', nome: 'Amaciante Concentrado 1L', marca: 'Downy', categoria: 'Limpeza', preco: 18.50, ultimoPreco: 18.50, qtde: 1, unidade: 'L', melhorPreco: 15.90, mercadoMelhorPreco: 'Atacadão', dataMelhorPreco: '20/10/2026' },
+            // Verduras e Legumes (4)
+            { id: 'p1', nome: 'Tomate Italiano', marca: 'Hortifruti', categoria: 'Verduras e Legumes', preco: 7.49, qtde: 1, unidade: 'kg', precosMercados: { 'Assaí Atacadista': { preco: 6.99, data: '25/11/2026' }, 'Carrefour': { preco: 8.49, data: '26/11/2026' }, 'Atacadão': { preco: 7.29, data: '24/11/2026' } } },
+            { id: 'p2', nome: 'Batata Inglesa', marca: 'Hortifruti', categoria: 'Verduras e Legumes', preco: 5.29, qtde: 2, unidade: 'kg', precosMercados: { 'Atacadão': { preco: 4.89, data: '25/11/2026' }, 'Extra Mercado': { preco: 5.99, data: '27/11/2026' } } },
+            { id: 'p3', nome: 'Alface Crespa', marca: 'Horta Verde', categoria: 'Verduras e Legumes', preco: 3.49, qtde: 1, unidade: 'un', precosMercados: { 'Assaí Atacadista': { preco: 2.99, data: '26/11/2026' }, 'Carrefour': { preco: 3.89, data: '26/11/2026' } } },
+            { id: 'p4', nome: 'Cebola Branca', marca: 'Hortifruti', categoria: 'Verduras e Legumes', preco: 4.59, qtde: 1, unidade: 'kg', precosMercados: { 'Atacadão': { preco: 4.19, data: '25/11/2026' }, 'Assaí Atacadista': { preco: 4.49, data: '27/11/2026' } } },
 
-            // Frios e Laticínios
-            { id: 'p9', nome: 'Queijo Muçarela Fatiado', marca: 'President', categoria: 'Frios e Laticínios', preco: 42.90, ultimoPreco: 42.90, qtde: 0.5, unidade: 'kg', melhorPreco: 38.90, mercadoMelhorPreco: 'Carrefour', dataMelhorPreco: '08/11/2026' },
-            { id: 'p10', nome: 'Presunto Cozido', marca: 'Sadia', categoria: 'Frios e Laticínios', preco: 29.90, ultimoPreco: 29.90, qtde: 0.4, unidade: 'kg', melhorPreco: 26.50, mercadoMelhorPreco: 'Assaí', dataMelhorPreco: '14/10/2026' },
-            { id: 'p11', nome: 'Leite Integral 1L', marca: 'Italac', categoria: 'Frios e Laticínios', preco: 4.79, ultimoPreco: 4.79, qtde: 12, unidade: 'L', melhorPreco: 4.29, mercadoMelhorPreco: 'Atacadão', dataMelhorPreco: '01/11/2026' },
-            { id: 'p12', nome: 'Manteiga com Sal 200g', marca: 'Aviação', categoria: 'Frios e Laticínios', preco: 12.90, ultimoPreco: 12.90, qtde: 1, unidade: 'un', melhorPreco: 10.90, mercadoMelhorPreco: 'Pão de Açúcar', dataMelhorPreco: '28/10/2026' },
+            // Produtos de Limpeza (4)
+            { id: 'p5', nome: 'Detergente Líquido Neutro 500ml', marca: 'Ypê', categoria: 'Produtos de Limpeza', preco: 2.39, qtde: 3, unidade: 'un', precosMercados: { 'Assaí Atacadista': { preco: 2.15, data: '28/11/2026' }, 'Atacadão': { preco: 2.19, data: '27/11/2026' }, 'Carrefour': { preco: 2.69, data: '28/11/2026' } } },
+            { id: 'p6', nome: 'Sabão em Pó 1.6kg', marca: 'Omo', categoria: 'Produtos de Limpeza', preco: 23.90, qtde: 1, unidade: 'cx', precosMercados: { 'Carrefour': { preco: 21.90, data: '26/11/2026' }, 'Assaí Atacadista': { preco: 22.80, data: '28/11/2026' }, 'Extra Mercado': { preco: 25.90, data: '25/11/2026' } } },
+            { id: 'p7', nome: 'Água Sanitária 2L', marca: 'Qboa', categoria: 'Produtos de Limpeza', preco: 6.49, qtde: 1, unidade: 'L', precosMercados: { 'Assaí Atacadista': { preco: 5.89, data: '27/11/2026' }, 'Atacadão': { preco: 6.10, data: '26/11/2026' } } },
+            { id: 'p8', nome: 'Amaciante Concentrado 1L', marca: 'Downy', categoria: 'Produtos de Limpeza', preco: 17.90, qtde: 1, unidade: 'L', precosMercados: { 'Atacadão': { preco: 15.90, data: '28/11/2026' }, 'Carrefour': { preco: 18.90, data: '27/11/2026' } } },
 
-            // Carnes e Aves
-            { id: 'p13', nome: 'Peito de Frango sem Osso', marca: 'Seara', categoria: 'Carnes e Aves', preco: 19.90, ultimoPreco: 19.90, qtde: 2, unidade: 'kg', melhorPreco: 16.90, mercadoMelhorPreco: 'Atacadão', dataMelhorPreco: '03/11/2026' },
-            { id: 'p14', nome: 'Carne Moída Patinho', marca: 'Friboi', categoria: 'Carnes e Aves', preco: 36.90, ultimoPreco: 36.90, qtde: 1.5, unidade: 'kg', melhorPreco: 32.90, mercadoMelhorPreco: 'Açougue Central', dataMelhorPreco: '19/10/2026' },
-            { id: 'p15', nome: 'Linguiça Toscana', marca: 'Perdigão', categoria: 'Carnes e Aves', preco: 21.50, ultimoPreco: 21.50, qtde: 1, unidade: 'kg', melhorPreco: 18.90, mercadoMelhorPreco: 'Assaí', dataMelhorPreco: '11/11/2026' },
-            { id: 'p16', nome: 'Contra Filé Bovino', marca: 'Swift', categoria: 'Carnes e Aves', preco: 46.90, ultimoPreco: 46.90, qtde: 1.2, unidade: 'kg', melhorPreco: 41.90, mercadoMelhorPreco: 'Swift', dataMelhorPreco: '25/10/2026' },
+            // Frios e Laticínios (4)
+            { id: 'p9', nome: 'Queijo Muçarela Fatiado', marca: 'President', categoria: 'Frios e Laticínios', preco: 41.90, qtde: 0.5, unidade: 'kg', precosMercados: { 'Carrefour': { preco: 38.90, data: '28/11/2026' }, 'Assaí Atacadista': { preco: 39.90, data: '27/11/2026' }, 'Extra Mercado': { preco: 44.90, data: '26/11/2026' } } },
+            { id: 'p10', nome: 'Presunto Cozido', marca: 'Sadia', categoria: 'Frios e Laticínios', preco: 28.90, qtde: 0.4, unidade: 'kg', precosMercados: { 'Assaí Atacadista': { preco: 26.50, data: '28/11/2026' }, 'Carrefour': { preco: 29.90, data: '27/11/2026' } } },
+            { id: 'p11', nome: 'Leite Integral 1L', marca: 'Italac', categoria: 'Frios e Laticínios', preco: 4.59, qtde: 12, unidade: 'L', precosMercados: { 'Atacadão': { preco: 4.19, data: '29/11/2026' }, 'Assaí Atacadista': { preco: 4.29, data: '28/11/2026' }, 'Extra Mercado': { preco: 4.89, data: '27/11/2026' } } },
+            { id: 'p12', nome: 'Manteiga com Sal 200g', marca: 'Aviação', categoria: 'Frios e Laticínios', preco: 12.49, qtde: 1, unidade: 'un', precosMercados: { 'Carrefour': { preco: 10.90, data: '28/11/2026' }, 'Assaí Atacadista': { preco: 11.50, data: '27/11/2026' } } },
 
-            // Bebidas
-            { id: 'p17', nome: 'Refrigerante Cola 2L', marca: 'Coca-Cola', categoria: 'Bebidas', preco: 9.49, ultimoPreco: 9.49, qtde: 2, unidade: 'L', melhorPreco: 8.49, mercadoMelhorPreco: 'Atacadão', dataMelhorPreco: '07/11/2026' },
-            { id: 'p18', nome: 'Suco de Laranja Integral 1.5L', marca: 'Natural One', categoria: 'Bebidas', preco: 14.90, ultimoPreco: 14.90, qtde: 2, unidade: 'L', melhorPreco: 12.90, mercadoMelhorPreco: 'Carrefour', dataMelhorPreco: '16/10/2026' },
-            { id: 'p19', nome: 'Água Mineral sem Gás 1.5L', marca: 'Crystal', categoria: 'Bebidas', preco: 2.79, ultimoPreco: 2.79, qtde: 6, unidade: 'un', melhorPreco: 2.19, mercadoMelhorPreco: 'Assaí', dataMelhorPreco: '09/11/2026' },
-            { id: 'p20', nome: 'Café Torrado e Moído 500g', marca: 'Pilão', categoria: 'Bebidas', preco: 18.90, ultimoPreco: 18.90, qtde: 2, unidade: 'pct', melhorPreco: 15.90, mercadoMelhorPreco: 'Atacadão', dataMelhorPreco: '29/10/2026' },
+            // Carnes e Aves (4)
+            { id: 'p13', nome: 'Peito de Frango sem Osso', marca: 'Seara', categoria: 'Carnes e Aves', preco: 18.90, qtde: 2, unidade: 'kg', precosMercados: { 'Atacadão': { preco: 16.90, data: '29/11/2026' }, 'Assaí Atacadista': { preco: 17.49, data: '28/11/2026' }, 'Carrefour': { preco: 19.90, data: '27/11/2026' } } },
+            { id: 'p14', nome: 'Carne Moída Patinho', marca: 'Friboi', categoria: 'Carnes e Aves', preco: 35.90, qtde: 1.5, unidade: 'kg', precosMercados: { 'Assaí Atacadista': { preco: 32.90, data: '29/11/2026' }, 'Extra Mercado': { preco: 37.90, data: '28/11/2026' } } },
+            { id: 'p15', nome: 'Linguiça Toscana', marca: 'Perdigão', categoria: 'Carnes e Aves', preco: 20.90, qtde: 1, unidade: 'kg', precosMercados: { 'Assaí Atacadista': { preco: 18.90, data: '28/11/2026' }, 'Atacadão': { preco: 19.50, data: '27/11/2026' } } },
+            { id: 'p16', nome: 'Contra Filé Bovino', marca: 'Swift', categoria: 'Carnes e Aves', preco: 45.90, qtde: 1.2, unidade: 'kg', precosMercados: { 'Atacadão': { preco: 41.90, data: '28/11/2026' }, 'Carrefour': { preco: 46.90, data: '29/11/2026' } } },
 
-            // Mercearia
-            { id: 'p21', nome: 'Arroz Branco Tipo 1 5kg', marca: 'Camil', categoria: 'Mercearia', preco: 27.90, ultimoPreco: 27.90, qtde: 1, unidade: 'pct', melhorPreco: 23.90, mercadoMelhorPreco: 'Atacadão', dataMelhorPreco: '04/11/2026' },
-            { id: 'p22', nome: 'Feijão Carioca 1kg', marca: 'Kicaldo', categoria: 'Mercearia', preco: 7.49, ultimoPreco: 7.49, qtde: 2, unidade: 'pct', melhorPreco: 6.29, mercadoMelhorPreco: 'Assaí', dataMelhorPreco: '21/10/2026' },
-            { id: 'p23', nome: 'Azeite Extra Virgem 500ml', marca: 'Gallo', categoria: 'Mercearia', preco: 39.90, ultimoPreco: 39.90, qtde: 1, unidade: 'un', melhorPreco: 34.90, mercadoMelhorPreco: 'Carrefour', dataMelhorPreco: '13/11/2026' },
-            { id: 'p24', nome: 'Macarrão Espaguete 500g', marca: 'Barilla', categoria: 'Mercearia', preco: 6.89, ultimoPreco: 6.89, qtde: 3, unidade: 'pct', melhorPreco: 5.49, mercadoMelhorPreco: 'Carrefour', dataMelhorPreco: '17/10/2026' },
+            // Bebidas (4)
+            { id: 'p17', nome: 'Refrigerante Cola 2L', marca: 'Coca-Cola', categoria: 'Bebidas', preco: 9.29, qtde: 2, unidade: 'L', precosMercados: { 'Atacadão': { preco: 8.39, data: '29/11/2026' }, 'Assaí Atacadista': { preco: 8.49, data: '28/11/2026' }, 'Extra Mercado': { preco: 9.99, data: '27/11/2026' } } },
+            { id: 'p18', nome: 'Suco de Laranja Integral 1.5L', marca: 'Natural One', categoria: 'Bebidas', preco: 14.50, qtde: 2, unidade: 'L', precosMercados: { 'Carrefour': { preco: 12.90, data: '28/11/2026' }, 'Assaí Atacadista': { preco: 13.49, data: '27/11/2026' } } },
+            { id: 'p19', nome: 'Água Mineral sem Gás 1.5L', marca: 'Crystal', categoria: 'Bebidas', preco: 2.59, qtde: 6, unidade: 'un', precosMercados: { 'Assaí Atacadista': { preco: 2.15, data: '29/11/2026' }, 'Atacadão': { preco: 2.19, data: '28/11/2026' } } },
+            { id: 'p20', nome: 'Café Torrado e Moído 500g', marca: 'Pilão', categoria: 'Bebidas', preco: 17.90, qtde: 2, unidade: 'pct', precosMercados: { 'Atacadão': { preco: 15.80, data: '29/11/2026' }, 'Assaí Atacadista': { preco: 16.20, data: '28/11/2026' }, 'Carrefour': { preco: 18.90, data: '27/11/2026' } } },
 
-            // Higiene
-            { id: 'p25', nome: 'Papel Higiênico Folha Dupla 12un', marca: 'Neve', categoria: 'Higiene', preco: 22.90, ultimoPreco: 22.90, qtde: 1, unidade: 'pct', melhorPreco: 19.49, mercadoMelhorPreco: 'Assaí', dataMelhorPreco: '06/11/2026' },
-            { id: 'p26', nome: 'Creme Dental Total 12 90g', marca: 'Colgate', categoria: 'Higiene', preco: 6.49, ultimoPreco: 6.49, qtde: 3, unidade: 'un', melhorPreco: 4.99, mercadoMelhorPreco: 'Atacadão', dataMelhorPreco: '24/10/2026' },
-            { id: 'p27', nome: 'Sabonete em Barra 85g', marca: 'Dove', categoria: 'Higiene', preco: 4.29, ultimoPreco: 4.29, qtde: 6, unidade: 'un', melhorPreco: 3.49, mercadoMelhorPreco: 'Carrefour', dataMelhorPreco: '14/11/2026' },
-            { id: 'p28', nome: 'Shampoo Hidratação 400ml', marca: 'Pantene', categoria: 'Higiene', preco: 19.90, ultimoPreco: 19.90, qtde: 1, unidade: 'un', melhorPreco: 16.90, mercadoMelhorPreco: 'Assaí', dataMelhorPreco: '30/10/2026' }
+            // Mercearia (4)
+            { id: 'p21', nome: 'Arroz Branco Tipo 1 5kg', marca: 'Camil', categoria: 'Mercearia', preco: 26.90, qtde: 1, unidade: 'pct', precosMercados: { 'Atacadão': { preco: 23.90, data: '29/11/2026' }, 'Assaí Atacadista': { preco: 24.50, data: '28/11/2026' }, 'Carrefour': { preco: 27.90, data: '27/11/2026' } } },
+            { id: 'p22', nome: 'Feijão Carioca 1kg', marca: 'Kicaldo', categoria: 'Mercearia', preco: 7.29, qtde: 2, unidade: 'pct', precosMercados: { 'Assaí Atacadista': { preco: 6.19, data: '29/11/2026' }, 'Atacadão': { preco: 6.39, data: '28/11/2026' } } },
+            { id: 'p23', nome: 'Azeite Extra Virgem 500ml', marca: 'Gallo', categoria: 'Mercearia', preco: 38.90, qtde: 1, unidade: 'un', precosMercados: { 'Carrefour': { preco: 34.90, data: '28/11/2026' }, 'Extra Mercado': { preco: 41.90, data: '27/11/2026' } } },
+            { id: 'p24', nome: 'Macarrão Espaguete 500g', marca: 'Barilla', categoria: 'Mercearia', preco: 6.49, qtde: 3, unidade: 'pct', precosMercados: { 'Carrefour': { preco: 5.49, data: '29/11/2026' }, 'Assaí Atacadista': { preco: 5.79, data: '28/11/2026' } } },
+
+            // Higiene Pessoal (4)
+            { id: 'p25', nome: 'Papel Higiênico Folha Dupla 12un', marca: 'Neve', categoria: 'Higiene Pessoal', preco: 21.90, qtde: 1, unidade: 'pct', precosMercados: { 'Assaí Atacadista': { preco: 19.49, data: '29/11/2026' }, 'Atacadão': { preco: 19.90, data: '28/11/2026' }, 'Carrefour': { preco: 23.50, data: '27/11/2026' } } },
+            { id: 'p26', nome: 'Creme Dental Total 12 90g', marca: 'Colgate', categoria: 'Higiene Pessoal', preco: 5.99, qtde: 3, unidade: 'un', precosMercados: { 'Atacadão': { preco: 4.89, data: '29/11/2026' }, 'Assaí Atacadista': { preco: 5.19, data: '28/11/2026' } } },
+            { id: 'p27', nome: 'Sabonete em Barra 85g', marca: 'Dove', categoria: 'Higiene Pessoal', preco: 4.19, qtde: 6, unidade: 'un', precosMercados: { 'Carrefour': { preco: 3.49, data: '28/11/2026' }, 'Assaí Atacadista': { preco: 3.69, data: '27/11/2026' } } },
+            { id: 'p28', nome: 'Shampoo Hidratação 400ml', marca: 'Pantene', categoria: 'Higiene Pessoal', preco: 18.90, qtde: 1, unidade: 'un', precosMercados: { 'Assaí Atacadista': { preco: 16.50, data: '29/11/2026' }, 'Extra Mercado': { preco: 19.90, data: '28/11/2026' } } }
         ];
 
         // =========================================================================
@@ -782,9 +1013,12 @@
         let modoAuthAtual = 'login';
 
         let estado = {
+            supermercados: [...SUPERMERCADOS_INICIAIS],
+            mercadoAtivo: SUPERMERCADOS_INICIAIS[0],
             produtos: [],
             listaCompras: [],
             taxas: 0,
+            descontos: 0,
             formaPagamento: 'Cartão de Débito',
             historicoCompras: [],
             temaId: localStorage.getItem(TEMA_LOCAL_KEY) || 'carmesim',
@@ -792,7 +1026,9 @@
             filtroCategoriaCatalogo: 'Todas'
         };
 
-        // Aplicar Paleta de Cores Dinamicamente
+        // =========================================================================
+        // 4. PALETA DE CORES DINÂMICA
+        // =========================================================================
         function aplicarTema(temaId, salvar = true) {
             const tema = TEMAS_PALETAS[temaId] || TEMAS_PALETAS.carmesim;
             estado.temaId = tema.id;
@@ -831,8 +1067,7 @@
 
         function toggleMenuTemas(e) {
             e.stopPropagation();
-            const menu = document.getElementById('dropdown-temas');
-            menu.classList.toggle('hidden');
+            document.getElementById('dropdown-temas').classList.toggle('hidden');
         }
 
         function selecionarTema(temaId) {
@@ -841,7 +1076,6 @@
             mostrarToast(`Tema "${TEMAS_PALETAS[temaId].nome}" aplicado!`);
         }
 
-        // Fechar dropdowns ao clicar fora
         document.addEventListener('click', (e) => {
             if (!e.target.closest('#wrapper-seletor-temas')) {
                 const menuTemas = document.getElementById('dropdown-temas');
@@ -853,13 +1087,14 @@
             }
         });
 
-        // Gera identificador único seguro a partir do e-mail para separar cada usuário no RTDB
+        // =========================================================================
+        // 5. AUTENTICAÇÃO AUTOMÁTICA POR E-MAIL E SENHA NO RTDB
+        // =========================================================================
         function gerarUserIdPorEmail(email) {
             return 'user_' + btoa(unescape(encodeURIComponent(email.toLowerCase().trim())))
                 .replace(/[^a-zA-Z0-9]/g, '');
         }
 
-        // Gera hash SHA-256 da senha
         async function gerarHashSenha(senha) {
             const encoder = new TextEncoder();
             const data = encoder.encode('salt_9b4c9_' + senha);
@@ -885,7 +1120,6 @@
                 console.error("Erro ao inicializar Firebase (usando fallback local):", erro);
             }
 
-            // Restaura sessão automaticamente se o usuário já estiver logado neste aparelho
             const sessaoSalva = localStorage.getItem(SESSAO_STORAGE_KEY);
             if (sessaoSalva) {
                 try {
@@ -970,7 +1204,7 @@
 
                         await refConta.set(novoUsuario);
                         localStorage.setItem(localContaKey, JSON.stringify(novoUsuario));
-                        mostrarToast('Conta criada com sucesso! Preparando seus dados...');
+                        mostrarToast('Conta criada com sucesso! Carregando catálogo...');
                         entrarNaSessaoUsuario({ uid, email, nome: novoUsuario.nome });
                     } else {
                         if (!contaExistente) {
@@ -994,7 +1228,6 @@
                         });
                     }
                 } else {
-                    // Fallback offline/local caso Firebase esteja indisponível
                     const salva = JSON.parse(localStorage.getItem(localContaKey) || 'null');
                     if (modoAuthAtual === 'cadastro') {
                         const novoUsuario = { uid, email, nome: nome || email.split('@')[0], senhaHash };
@@ -1020,7 +1253,7 @@
         function sairDaConta() {
             abrirModalConfirmacao(
                 'Sair da Conta',
-                'Deseja encerrar sua sessão atual? Seus dados já estão salvos na nuvem.',
+                'Deseja encerrar sua sessão atual? Todos os dados já estão salvos na nuvem.',
                 () => {
                     usuarioAtual = null;
                     localStorage.removeItem(SESSAO_STORAGE_KEY);
@@ -1033,8 +1266,7 @@
         }
 
         // =========================================================================
-        // 4. SINCRONIZAÇÃO ISOLADA POR USUÁRIO NO FIREBASE + FALLBACK LOCAL
-        // Caminho: /usuarios/{uid}/...
+        // 6. SINCRONIZAÇÃO ISOLADA POR USUÁRIO NO FIREBASE + FALLBACK LOCAL
         // =========================================================================
         function desconectarListenerUsuario() {
             if (refUsuarioListener) {
@@ -1043,22 +1275,41 @@
             }
         }
 
+        function normalizarProduto(prod) {
+            if (!prod.precosMercados || typeof prod.precosMercados !== 'object') {
+                prod.precosMercados = {};
+            }
+            return prod;
+        }
+
         function aplicarDadosCarregados(dados) {
             if (dados) {
-                estado.produtos = Array.isArray(dados.produtos) ? dados.produtos : Object.values(dados.produtos || {});
+                const prodsBrutos = Array.isArray(dados.produtos) ? dados.produtos : Object.values(dados.produtos || {});
+                estado.produtos = prodsBrutos.map(normalizarProduto);
                 estado.listaCompras = Array.isArray(dados.listaCompras) ? dados.listaCompras : Object.values(dados.listaCompras || {});
                 estado.historicoCompras = Array.isArray(dados.historicoCompras) ? dados.historicoCompras : Object.values(dados.historicoCompras || {});
+                estado.supermercados = Array.isArray(dados.supermercados) && dados.supermercados.length > 0
+                    ? dados.supermercados
+                    : [...SUPERMERCADOS_INICIAIS];
+                estado.mercadoAtivo = dados.mercadoAtivo && estado.supermercados.includes(dados.mercadoAtivo)
+                    ? dados.mercadoAtivo
+                    : estado.supermercados[0];
                 estado.taxas = Number(dados.taxas || 0);
+                estado.descontos = Number(dados.descontos || 0);
                 estado.formaPagamento = dados.formaPagamento || 'Cartão de Débito';
+
                 if (dados.temaId && TEMAS_PALETAS[dados.temaId] && dados.temaId !== estado.temaId) {
                     aplicarTema(dados.temaId, false);
                 }
             } else {
-                // Primeiro acesso deste usuário: cria catálogo inicial exclusivo para ele
-                estado.produtos = JSON.parse(JSON.stringify(PRODUTOS_INICIAIS));
+                // Primeiro acesso: cria catálogo inicial completo e 3 itens exemplo na lista
+                estado.supermercados = [...SUPERMERCADOS_INICIAIS];
+                estado.mercadoAtivo = SUPERMERCADOS_INICIAIS[0];
+                estado.produtos = JSON.parse(JSON.stringify(PRODUTOS_INICIAIS)).map(normalizarProduto);
                 estado.listaCompras = [];
                 estado.historicoCompras = [];
                 estado.taxas = 0;
+                estado.descontos = 0;
                 estado.formaPagamento = 'Cartão de Débito';
 
                 adicionarProdutoNaLista(estado.produtos[20], false); // Arroz
@@ -1067,11 +1318,9 @@
                 salvarDados();
             }
 
+            atualizarSeletoresSupermercadoUI();
             atualizarCabecalhoETotais();
-            if (estado.abaAtual === 'inicio') renderizarInicio();
-            if (estado.abaAtual === 'lista') renderizarListaCompras();
-            if (estado.abaAtual === 'cadastros') renderizarCatalogo();
-            if (estado.abaAtual === 'precos') renderizarMelhoresPrecos();
+            renderizarAbaAtual();
         }
 
         function conectarDadosUsuarioFirebase(uid) {
@@ -1079,7 +1328,6 @@
             const dot = document.getElementById('status-nuvem-dot');
             if (dot) dot.className = 'w-2 h-2 rounded-full bg-amber-400 animate-pulse shrink-0';
 
-            // Carrega backup local imediatamente para resposta instantânea
             const backupLocal = localStorage.getItem(`dados_usuario_${uid}`);
             if (backupLocal) {
                 try {
@@ -1120,14 +1368,16 @@
                     atualizadoEm: new Date().toISOString()
                 },
                 temaId: estado.temaId,
+                supermercados: estado.supermercados,
+                mercadoAtivo: estado.mercadoAtivo,
                 produtos: estado.produtos,
                 listaCompras: estado.listaCompras,
                 historicoCompras: estado.historicoCompras,
                 taxas: estado.taxas,
+                descontos: estado.descontos,
                 formaPagamento: estado.formaPagamento
             };
 
-            // Salva sempre no fallback local
             localStorage.setItem(`dados_usuario_${usuarioAtual.uid}`, JSON.stringify(payload));
 
             if (!firebaseDb) return;
@@ -1144,7 +1394,199 @@
         }
 
         // =========================================================================
-        // 5. UTILITÁRIOS DE FORMATAÇÃO E NOTIFICAÇÃO
+        // 7. GESTÃO DE SUPERMERCADOS & INTELIGÊNCIA DE MELHORES PREÇOS
+        // =========================================================================
+        function dataAtualFormatada() {
+            return new Date().toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit', year: 'numeric' });
+        }
+
+        function obterAnalisePrecosProduto(prod) {
+            const entradas = Object.entries(prod.precosMercados || {}).filter(([_, info]) => info && Number(info.preco) > 0);
+            if (entradas.length === 0) {
+                return {
+                    melhorPreco: prod.preco,
+                    melhorMercado: 'Preço Base',
+                    melhorData: '',
+                    maiorPreco: prod.preco,
+                    economiaReais: 0,
+                    economiaPct: 0,
+                    listaMercadosOrdenada: []
+                };
+            }
+
+            const ordenados = entradas
+                .map(([mercado, info]) => ({ mercado, preco: Number(info.preco), data: info.data || '' }))
+                .sort((a, b) => a.preco - b.preco);
+
+            const menor = ordenados[0];
+            const maior = ordenados[ordenados.length - 1];
+            const economiaReais = Math.max(0, maior.preco - menor.preco);
+            const economiaPct = maior.preco > 0 ? Math.round((economiaReais / maior.preco) * 100) : 0;
+
+            return {
+                melhorPreco: menor.preco,
+                melhorMercado: menor.mercado,
+                melhorData: menor.data,
+                maiorPreco: maior.preco,
+                economiaReais,
+                economiaPct,
+                listaMercadosOrdenada: ordenados
+            };
+        }
+
+        function calcularSimulacaoCompraPorMercado() {
+            const itensAlvo = estado.listaCompras.length > 0 ? estado.listaCompras : [];
+            if (itensAlvo.length === 0) return [];
+
+            return estado.supermercados.map(mercado => {
+                let totalEstimado = 0;
+                let itensCotadosNoMercado = 0;
+
+                itensAlvo.forEach(item => {
+                    const prod = estado.produtos.find(p => p.id === item.produtoId);
+                    const cotacaoMercado = prod && prod.precosMercados && prod.precosMercados[mercado];
+                    if (cotacaoMercado && Number(cotacaoMercado.preco) > 0) {
+                        totalEstimado += Number(cotacaoMercado.preco) * item.qtde;
+                        itensCotadosNoMercado++;
+                    } else {
+                        // Usa o preço atual/base do item quando ainda não há cotação específica naquele mercado
+                        totalEstimado += item.preco * item.qtde;
+                    }
+                });
+
+                return {
+                    mercado,
+                    totalEstimado,
+                    itensCotadosNoMercado,
+                    totalItensLista: itensAlvo.length
+                };
+            }).sort((a, b) => a.totalEstimado - b.totalEstimado);
+        }
+
+        function registrarPrecoProdutoNoMercado(produtoId, mercado, preco, atualizarBase = true) {
+            const prod = estado.produtos.find(p => p.id === produtoId);
+            const valor = Number(preco);
+            if (!prod || !mercado || isNaN(valor) || valor <= 0) return;
+
+            if (!prod.precosMercados) prod.precosMercados = {};
+            prod.precosMercados[mercado] = {
+                preco: valor,
+                data: dataAtualFormatada()
+            };
+
+            if (atualizarBase) {
+                prod.preco = valor;
+            }
+        }
+
+        function selecionarSupermercadoAtivo(nomeMercado) {
+            if (!nomeMercado || !estado.supermercados.includes(nomeMercado)) return;
+            estado.mercadoAtivo = nomeMercado;
+            atualizarSeletoresSupermercadoUI();
+            salvarDados();
+            renderizarAbaAtual();
+            mostrarToast(`Mercado ativo alterado para: ${nomeMercado}`, 'info');
+        }
+
+        function atualizarSeletoresSupermercadoUI() {
+            const headerEl = document.getElementById('header-mercado-ativo');
+            const footerEl = document.getElementById('footer-mercado-nome');
+            if (headerEl) headerEl.textContent = estado.mercadoAtivo;
+            if (footerEl) footerEl.textContent = estado.mercadoAtivo;
+
+            const optionsHTML = estado.supermercados.map(m => 
+                `<option value="${m}" ${m === estado.mercadoAtivo ? 'selected' : ''}>${m}</option>`
+            ).join('');
+
+            const selLista = document.getElementById('select-mercado-lista');
+            const selCarrinho = document.getElementById('select-mercado-carrinho');
+            if (selLista) selLista.innerHTML = optionsHTML;
+            if (selCarrinho) selCarrinho.innerHTML = optionsHTML;
+        }
+
+        function abrirModalSupermercados() {
+            renderizarListaGerenciarSupermercados();
+            document.getElementById('modal-supermercados').classList.remove('hidden');
+            setTimeout(() => document.getElementById('input-novo-supermercado').focus(), 100);
+        }
+
+        function fecharModalSupermercados() {
+            document.getElementById('modal-supermercados').classList.add('hidden');
+        }
+
+        function adicionarNovoSupermercado(e) {
+            e.preventDefault();
+            const input = document.getElementById('input-novo-supermercado');
+            const nome = input.value.trim();
+            if (!nome) return;
+
+            const jaExiste = estado.supermercados.find(m => m.toLowerCase() === nome.toLowerCase());
+            if (jaExiste) {
+                estado.mercadoAtivo = jaExiste;
+                mostrarToast(`"${jaExiste}" já estava cadastrado e foi selecionado!`);
+            } else {
+                estado.supermercados.push(nome);
+                estado.mercadoAtivo = nome;
+                mostrarToast(`Supermercado "${nome}" cadastrado!`);
+            }
+
+            input.value = '';
+            atualizarSeletoresSupermercadoUI();
+            renderizarListaGerenciarSupermercados();
+            salvarDados();
+            renderizarAbaAtual();
+
+            // Se o modal de cotação rápida ou de produto estiver aberto, atualiza também
+            if (!document.getElementById('modal-cotacao-rapida').classList.contains('hidden')) {
+                preencherSelectCotacaoRapida(nome);
+            }
+            if (!document.getElementById('modal-produto').classList.contains('hidden')) {
+                const prodId = document.getElementById('prod-id').value;
+                const prod = estado.produtos.find(p => p.id === prodId);
+                renderizarCamposMercadosModalProduto(prod ? prod.precosMercados : {});
+            }
+        }
+
+        function excluirSupermercado(nomeMercado) {
+            if (estado.supermercados.length <= 1) {
+                mostrarToast('Mantenha pelo menos 1 supermercado cadastrado.', 'info');
+                return;
+            }
+            estado.supermercados = estado.supermercados.filter(m => m !== nomeMercado);
+            if (estado.mercadoAtivo === nomeMercado) {
+                estado.mercadoAtivo = estado.supermercados[0];
+            }
+            atualizarSeletoresSupermercadoUI();
+            renderizarListaGerenciarSupermercados();
+            salvarDados();
+            renderizarAbaAtual();
+            mostrarToast(`Supermercado "${nomeMercado}" removido.`, 'info');
+        }
+
+        function renderizarListaGerenciarSupermercados() {
+            const container = document.getElementById('lista-gerenciar-supermercados');
+            if (!container) return;
+
+            container.innerHTML = estado.supermercados.map(m => {
+                const ativo = m === estado.mercadoAtivo;
+                return `
+                    <div class="flex items-center justify-between p-3 rounded-xl border ${ativo ? 'border-[var(--cor-primaria)] bg-[var(--cor-fundo)]/70' : 'border-[var(--cor-fundo)] bg-[var(--cor-superficie)]'}">
+                        <button type="button" onclick="selecionarSupermercadoAtivo('${m.replace(/'/g, "\\'")}'); fecharModalSupermercados();" class="flex items-center gap-2.5 text-left flex-1">
+                            <i data-lucide="store" class="w-4 h-4 ${ativo ? 'text-[var(--cor-primaria)]' : 'text-[var(--cor-secundaria)]'}"></i>
+                            <span class="font-bold text-sm text-[var(--cor-escura)]">${m}</span>
+                            ${ativo ? '<span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-[var(--cor-primaria)] text-white">Ativo</span>' : ''}
+                        </button>
+                        <button type="button" onclick="excluirSupermercado('${m.replace(/'/g, "\\'")}')" class="p-1.5 text-[var(--cor-escura)]/45 hover:text-[var(--cor-primaria)] rounded-lg" title="Remover supermercado">
+                            <i data-lucide="trash-2" class="w-4 h-4"></i>
+                        </button>
+                    </div>
+                `;
+            }).join('');
+            lucide.createIcons();
+        }
+
+        // =========================================================================
+        // 8. UTILITÁRIOS DE FORMATAÇÃO E NOTIFICAÇÃO
         // =========================================================================
         function formatarMoeda(valor) {
             return Number(valor || 0).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
@@ -1168,8 +1610,16 @@
         }
 
         // =========================================================================
-        // 6. NAVEGAÇÃO ENTRE ABAS
+        // 9. NAVEGAÇÃO ENTRE ABAS
         // =========================================================================
+        function renderizarAbaAtual() {
+            if (estado.abaAtual === 'inicio') renderizarInicio();
+            if (estado.abaAtual === 'lista') renderizarListaCompras();
+            if (estado.abaAtual === 'cadastros') renderizarCatalogo();
+            if (estado.abaAtual === 'precos') renderizarMelhoresPrecos();
+            if (estado.abaAtual === 'carrinho') renderizarAbaCarrinho();
+        }
+
         function mudarAba(nomeAba) {
             estado.abaAtual = nomeAba;
             
@@ -1186,11 +1636,7 @@
                 btnAtivo.classList.add('border-[var(--cor-primaria)]', 'text-white', 'bg-[var(--cor-escura)]');
             }
 
-            if (nomeAba === 'inicio') renderizarInicio();
-            if (nomeAba === 'lista') renderizarListaCompras();
-            if (nomeAba === 'cadastros') renderizarCatalogo();
-            if (nomeAba === 'precos') renderizarMelhoresPrecos();
-
+            renderizarAbaAtual();
             window.scrollTo({ top: 0, behavior: 'smooth' });
         }
 
@@ -1200,13 +1646,14 @@
         }
 
         // =========================================================================
-        // 7. ATUALIZAÇÃO DE TOTAIS EM TEMPO REAL (HEADER + CARTÕES)
+        // 10. ATUALIZAÇÃO DE TOTAIS EM TEMPO REAL
         // =========================================================================
         function calcularTotais() {
             const itensPegos = estado.listaCompras.filter(item => item.pego);
             const subtotalCarrinho = itensPegos.reduce((acc, item) => acc + (item.preco * item.qtde), 0);
             const taxas = parseFloat(estado.taxas) || 0;
-            const totalGeral = Math.max(0, subtotalCarrinho + taxas);
+            const descontos = parseFloat(estado.descontos) || 0;
+            const totalGeral = Math.max(0, subtotalCarrinho + taxas - descontos);
             const totalEstimadoLista = estado.listaCompras.reduce((acc, item) => acc + (item.preco * item.qtde), 0);
 
             return {
@@ -1215,6 +1662,7 @@
                 qtdPendentes: estado.listaCompras.length - itensPegos.length,
                 subtotalCarrinho,
                 taxas,
+                descontos,
                 totalGeral,
                 totalEstimadoLista
             };
@@ -1225,6 +1673,8 @@
 
             document.getElementById('badge-carrinho-count').textContent = t.qtdPegos;
             document.getElementById('header-total-valor').textContent = formatarMoeda(t.totalGeral);
+            document.getElementById('footer-carrinho-count').textContent = t.qtdPegos;
+            document.getElementById('footer-total-valor').textContent = formatarMoeda(t.totalGeral);
             document.getElementById('tab-lista-badge').textContent = t.qtdTotalLista;
 
             const elPend = document.getElementById('resumo-lista-pendentes');
@@ -1238,18 +1688,61 @@
             if (elCardLista) {
                 elCardLista.textContent = `${t.qtdTotalLista} itens (${t.qtdPendentes} pendentes)`;
                 document.getElementById('card-inicio-cadastros-badge').textContent = `${estado.produtos.length} itens`;
-                document.getElementById('card-inicio-pegos-badge').textContent = `${t.qtdPegos} pegos`;
-                document.getElementById('card-inicio-total').textContent = formatarMoeda(t.totalGeral);
-                document.getElementById('card-inicio-subtotal').textContent = `Subtotal: ${formatarMoeda(t.subtotalCarrinho)}`;
+                document.getElementById('card-inicio-pegos-badge').textContent = `${t.qtdPegos} no carrinho`;
+
+                // Simulação do mercado mais barato para a lista atual
+                const simulacao = calcularSimulacaoCompraPorMercado();
+                if (simulacao.length > 0) {
+                    const campeao = simulacao[0];
+                    document.getElementById('card-inicio-melhor-mercado').textContent = campeao.mercado;
+                    document.getElementById('card-inicio-melhor-mercado-valor').textContent = `Lista estimada: ${formatarMoeda(campeao.totalEstimado)}`;
+                } else {
+                    document.getElementById('card-inicio-melhor-mercado').textContent = estado.mercadoAtivo;
+                    document.getElementById('card-inicio-melhor-mercado-valor').textContent = 'Adicione itens à lista';
+                }
+
+                // Maior economia encontrada entre os produtos cadastrados
+                let maiorEco = { economiaReais: 0, economiaPct: 0, nome: '', melhorMercado: '' };
+                estado.produtos.forEach(p => {
+                    const analise = obterAnalisePrecosProduto(p);
+                    if (analise.economiaReais > maiorEco.economiaReais) {
+                        maiorEco = {
+                            economiaReais: analise.economiaReais,
+                            economiaPct: analise.economiaPct,
+                            nome: p.nome,
+                            melhorMercado: analise.melhorMercado
+                        };
+                    }
+                });
+
+                document.getElementById('card-inicio-economia-valor').textContent = formatarMoeda(maiorEco.economiaReais);
+                document.getElementById('card-inicio-economia-pct').textContent = maiorEco.economiaPct > 0 ? `-${maiorEco.economiaPct}%` : 'Comparador';
+                document.getElementById('card-inicio-economia-item').textContent = maiorEco.nome
+                    ? `${maiorEco.nome} (${maiorEco.melhorMercado})`
+                    : 'Compare preços entre mercados';
             }
         }
 
         // =========================================================================
-        // 8. ABA 1: INÍCIO (PAINEL DE CARTÕES)
+        // 11. ABA 1: INÍCIO
         // =========================================================================
         function renderizarInicio() {
             atualizarCabecalhoETotais();
 
+            // Renderizar chips de supermercados
+            const gridMercados = document.getElementById('grid-mercados-inicio');
+            gridMercados.innerHTML = estado.supermercados.map(m => {
+                const ativo = m === estado.mercadoAtivo;
+                return `
+                    <button onclick="selecionarSupermercadoAtivo('${m.replace(/'/g, "\\'")}')" class="px-4 py-2.5 rounded-xl border-2 text-xs sm:text-sm font-bold flex items-center gap-2 transition-all ${ativo ? 'bg-[var(--cor-primaria)] text-white border-[var(--cor-primaria)] shadow-sm' : 'bg-[var(--cor-fundo)]/60 text-[var(--cor-escura)] border-transparent hover:border-[var(--cor-secundaria)]'}">
+                        <i data-lucide="store" class="w-4 h-4"></i>
+                        <span>${m}</span>
+                        ${ativo ? '<span class="text-[10px] bg-white/25 px-1.5 py-0.5 rounded-md">Ativo</span>' : ''}
+                    </button>
+                `;
+            }).join('');
+
+            // Renderizar categorias
             const gridCat = document.getElementById('grid-categorias-inicio');
             gridCat.innerHTML = CATEGORIAS_INFO.map(cat => {
                 const count = estado.produtos.filter(p => p.categoria === cat.nome).length;
@@ -1266,6 +1759,7 @@
                 `;
             }).join('');
 
+            // Renderizar histórico de compras
             const histContainer = document.getElementById('lista-historico-compras');
             if (estado.historicoCompras.length === 0) {
                 histContainer.innerHTML = `
@@ -1281,7 +1775,7 @@
                                 <i data-lucide="receipt" class="w-5 h-5"></i>
                             </div>
                             <div>
-                                <h4 class="font-bold text-sm text-[var(--cor-escura)]">${compra.mercado || 'Compra Supermercado'}</h4>
+                                <h4 class="font-bold text-sm text-[var(--cor-escura)]">${compra.mercado || 'Supermercado'}</h4>
                                 <p class="text-xs text-[var(--cor-escura)]/70">${compra.data} • ${compra.qtdItens} itens • ${compra.formaPagamento}</p>
                             </div>
                         </div>
@@ -1296,7 +1790,7 @@
         }
 
         // =========================================================================
-        // 9. ABA 2: LISTA DE COMPRAS & AUTOCOMPLETE INTELIGENTE
+        // 12. ABA 2: LISTA DE COMPRAS & AUTOCOMPLETE INTELIGENTE
         // =========================================================================
         const inputBuscaLista = document.getElementById('input-busca-lista');
         const dropdownAuto = document.getElementById('dropdown-autocomplete');
@@ -1329,17 +1823,23 @@
             let html = '';
 
             semelhantes.slice(0, 7).forEach(prod => {
+                const analise = obterAnalisePrecosProduto(prod);
+                const precoNoAtivo = prod.precosMercados && prod.precosMercados[estado.mercadoAtivo]
+                    ? prod.precosMercados[estado.mercadoAtivo].preco
+                    : prod.preco;
+
                 html += `
                     <div onclick="selecionarItemAutocomplete('${prod.id}')" class="p-3.5 hover:bg-[var(--cor-fundo)]/60 cursor-pointer flex items-center justify-between gap-3 transition-colors">
                         <div>
-                            <div class="flex items-center gap-2">
+                            <div class="flex flex-wrap items-center gap-1.5">
                                 <span class="font-bold text-[var(--cor-escura)] text-sm sm:text-base">${prod.nome}</span>
                                 <span class="text-xs font-semibold px-2 py-0.5 rounded-md bg-[var(--cor-fundo)] text-[var(--cor-escura)]">${prod.marca}</span>
                             </div>
-                            <span class="text-xs text-[var(--cor-escura)]/70">${prod.categoria} • Padrão: ${prod.qtde} ${prod.unidade}</span>
+                            <span class="text-xs text-[var(--cor-escura)]/70 block">${prod.categoria} • Padrão: ${prod.qtde} ${prod.unidade}</span>
+                            <span class="text-[11px] font-bold text-emerald-700">Menor preço: ${formatarMoeda(analise.melhorPreco)} (${analise.melhorMercado})</span>
                         </div>
                         <div class="text-right shrink-0">
-                            <span class="block font-extrabold text-[var(--cor-primaria)] text-sm sm:text-base">${formatarMoeda(prod.preco)}</span>
+                            <span class="block font-extrabold text-[var(--cor-primaria)] text-sm sm:text-base">${formatarMoeda(precoNoAtivo)}</span>
                             <span class="text-[11px] font-bold text-[var(--cor-secundaria)]">+ Adicionar</span>
                         </div>
                     </div>
@@ -1347,14 +1847,14 @@
             });
 
             html += `
-                <div onclick="abrirModalCadastroRapido('${termo.replace(/'/g, "\\'")}', true)" class="p-3.5 bg-[var(--cor-secundaria)] hover:bg-[var(--cor-escura)] cursor-pointer flex items-center justify-between text-white transition-colors">
+                <div onclick="abrirModalProduto('${termo.replace(/'/g, "\\'")}', true)" class="p-3.5 bg-[var(--cor-secundaria)] hover:bg-[var(--cor-escura)] cursor-pointer flex items-center justify-between text-white transition-colors">
                     <div class="flex items-center gap-2.5">
                         <div class="p-1.5 bg-[var(--cor-primaria)] text-white rounded-lg">
                             <i data-lucide="plus" class="w-4 h-4"></i>
                         </div>
                         <div>
-                            <span class="font-bold text-sm block">Cadastrar "${termo}" agora</span>
-                            <span class="text-xs text-white/85">Salvar no catálogo e incluir na lista</span>
+                            <span class="font-bold text-sm block">+ Cadastrar novo produto "${termo}" na hora</span>
+                            <span class="text-xs text-white/85">Salvar no catálogo com preço por supermercado</span>
                         </div>
                     </div>
                     <i data-lucide="arrow-right" class="w-4 h-4 text-white"></i>
@@ -1375,6 +1875,11 @@
         }
 
         function adicionarProdutoNaLista(prod, notificar = true) {
+            // Usa o preço específico do supermercado ativo se existir, senão usa o preço base
+            const precoInicial = prod.precosMercados && prod.precosMercados[estado.mercadoAtivo]
+                ? Number(prod.precosMercados[estado.mercadoAtivo].preco)
+                : Number(prod.preco);
+
             const existente = estado.listaCompras.find(i => i.produtoId === prod.id && !i.pego);
             if (existente) {
                 existente.qtde = Number((existente.qtde + prod.qtde).toFixed(2));
@@ -1386,7 +1891,7 @@
                     nome: prod.nome,
                     marca: prod.marca,
                     categoria: prod.categoria,
-                    preco: prod.preco,
+                    preco: precoInicial,
                     qtde: prod.qtde,
                     unidade: prod.unidade,
                     pego: false
@@ -1402,13 +1907,17 @@
             if (!item) return;
 
             item.pego = !item.pego;
-            sincronizarPrecoProduto(item.produtoId, item.preco);
+
+            // Ao pegar na prateleira, atualiza automaticamente o preço deste produto no supermercado ativo
+            if (item.pego && item.preco > 0) {
+                registrarPrecoProdutoNoMercado(item.produtoId, estado.mercadoAtivo, item.preco, true);
+            }
 
             salvarDados();
             renderizarListaCompras();
 
             if (item.pego) {
-                mostrarToast(`"${item.nome}" colocado no carrinho!`);
+                mostrarToast(`"${item.nome}" no carrinho (${estado.mercadoAtivo}: ${formatarMoeda(item.preco)})!`);
             }
         }
 
@@ -1428,24 +1937,13 @@
 
             item[campo] = num;
 
+            // Se alterar o preço na lista, já atualiza a cotação do supermercado ativo
             if (campo === 'preco' && num > 0) {
-                sincronizarPrecoProduto(item.produtoId, num);
+                registrarPrecoProdutoNoMercado(item.produtoId, estado.mercadoAtivo, num, true);
             }
 
             salvarDados();
             renderizarListaCompras();
-        }
-
-        function sincronizarPrecoProduto(produtoId, novoPreco) {
-            const prod = estado.produtos.find(p => p.id === produtoId);
-            if (prod && novoPreco > 0) {
-                prod.ultimoPreco = prod.preco;
-                prod.preco = novoPreco;
-                if (!prod.melhorPreco || novoPreco <= prod.melhorPreco) {
-                    prod.melhorPreco = novoPreco;
-                    prod.dataMelhorPreco = new Date().toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit', year: 'numeric' });
-                }
-            }
         }
 
         function removerItemLista(uid) {
@@ -1459,10 +1957,11 @@
             if (estado.listaCompras.length === 0) return;
             abrirModalConfirmacao(
                 'Limpar Lista de Compras',
-                'Isso removerá todos os itens da lista atual (seus cadastros de produtos serão mantidos).',
+                'Isso removerá todos os itens da lista atual (seus produtos e preços por mercado serão mantidos).',
                 () => {
                     estado.listaCompras = [];
                     estado.taxas = 0;
+                    estado.descontos = 0;
                     salvarDados();
                     renderizarListaCompras();
                     mostrarToast('Lista limpa com sucesso!');
@@ -1506,26 +2005,29 @@
 
         function criarCardItemListaHTML(item) {
             const subtotal = item.preco * item.qtde;
+            const prod = estado.produtos.find(p => p.id === item.produtoId);
+            const analise = prod ? obterAnalisePrecosProduto(prod) : null;
+
             const estiloCard = item.pego 
-                ? 'bg-[var(--cor-superficie)] border-2 border-[var(--cor-secundaria)] opacity-90' 
+                ? 'bg-[var(--cor-superficie)] border-2 border-[var(--cor-secundaria)] opacity-95' 
                 : 'bg-[var(--cor-superficie)] border border-[var(--cor-escura)]/10 shadow-xs hover:border-[var(--cor-secundaria)]';
 
             const btnPegoEstilo = item.pego
                 ? 'bg-[var(--cor-secundaria)] text-white border-[var(--cor-secundaria)] shadow-xs'
                 : 'bg-[var(--cor-superficie)] hover:bg-[var(--cor-primaria)] text-[var(--cor-escura)] hover:text-white border-[var(--cor-escura)]/30 hover:border-[var(--cor-primaria)]';
 
-            const unidades = ['un', 'kg', 'g', 'L', 'ml', 'pct', 'cx'];
+            const unidades = ['un', 'kg', 'g', 'L', 'ml', 'pct', 'cx', 'dz'];
             const optionsUnidade = unidades.map(u => `<option value="${u}" ${item.unidade === u ? 'selected' : ''}>${u}</option>`).join('');
 
             return `
                 <div class="p-3.5 sm:p-4 rounded-2xl transition-all ${estiloCard}">
-                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                    <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
                         
-                        <!-- Info do Produto + Botão Pego na Prateleira -->
+                        <!-- Info do Produto + Botão Pegar na Prateleira -->
                         <div class="flex items-start gap-3">
-                            <button onclick="togglePegoPrateleira('${item.uid}')" title="${item.pego ? 'Devolver para prateleira' : 'Marcar como pego na prateleira'}" class="mt-0.5 px-3 py-2 rounded-xl border-2 font-bold text-xs flex items-center gap-1.5 shrink-0 transition-all active:scale-95 ${btnPegoEstilo}">
+                            <button onclick="togglePegoPrateleira('${item.uid}')" title="${item.pego ? 'Devolver para prateleira' : 'Pegar na prateleira e pôr no carrinho'}" class="mt-0.5 px-3 py-2 rounded-xl border-2 font-bold text-xs flex items-center gap-1.5 shrink-0 transition-all active:scale-95 ${btnPegoEstilo}">
                                 <i data-lucide="${item.pego ? 'check-square' : 'square'}" class="w-4 h-4"></i>
-                                <span>${item.pego ? 'No Carrinho' : 'Pegar'}</span>
+                                <span>${item.pego ? 'No Carrinho' : 'Pegar na Prateleira'}</span>
                             </button>
 
                             <div>
@@ -1533,14 +2035,17 @@
                                     <h4 class="font-bold text-base ${item.pego ? 'line-through text-[var(--cor-escura)]/55' : 'text-[var(--cor-escura)]'}">${item.nome}</h4>
                                     <span class="text-[11px] font-semibold px-2 py-0.5 rounded-md bg-[var(--cor-fundo)] text-[var(--cor-escura)]">${item.marca}</span>
                                 </div>
-                                <span class="text-xs text-[var(--cor-secundaria)] font-medium">${item.categoria}</span>
+                                <div class="flex flex-wrap items-center gap-2 mt-0.5">
+                                    <span class="text-xs text-[var(--cor-secundaria)] font-medium">${item.categoria}</span>
+                                    ${analise ? `<span class="text-[11px] font-bold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-md">Menor: ${formatarMoeda(analise.melhorPreco)} (${analise.melhorMercado})</span>` : ''}
+                                </div>
                             </div>
                         </div>
 
-                        <!-- Controles Rápidos: Qtde, Unidade, Preço Unitário e Subtotal -->
-                        <div class="flex items-center justify-between sm:justify-end gap-2 sm:gap-3 pt-2 sm:pt-0 border-t sm:border-t-0 border-[var(--cor-fundo)]">
+                        <!-- Controles Rápidos: Qtde, Unidade, Preço, Cotar Mercado e Subtotal -->
+                        <div class="flex flex-wrap items-center justify-between lg:justify-end gap-2 sm:gap-2.5 pt-2 lg:pt-0 border-t lg:border-t-0 border-[var(--cor-fundo)]">
                             
-                            <!-- Campo Qtde e Unidade -->
+                            <!-- Qtde e Unidade -->
                             <div class="flex items-center bg-[var(--cor-fundo)]/70 border border-[var(--cor-escura)]/20 rounded-xl px-2 py-1">
                                 <input 
                                     type="number" 
@@ -1557,8 +2062,8 @@
 
                             <span class="text-[var(--cor-escura)]/50 text-xs font-bold">x</span>
 
-                            <!-- Campo Preço Unitário Editável na Hora -->
-                            <div class="flex items-center bg-[var(--cor-fundo)]/70 border border-[var(--cor-escura)]/20 rounded-xl px-2 py-1">
+                            <!-- Preço na Prateleira (Edição direta) -->
+                            <div class="flex items-center bg-[var(--cor-fundo)]/70 border border-[var(--cor-escura)]/20 rounded-xl px-2 py-1" title="Preço em ${estado.mercadoAtivo}">
                                 <span class="text-xs font-semibold text-[var(--cor-secundaria)] mr-1">R$</span>
                                 <input 
                                     type="number" 
@@ -1570,8 +2075,13 @@
                                 >
                             </div>
 
-                            <!-- Subtotal do Item -->
-                            <div class="text-right min-w-[76px]">
+                            <!-- Botão Informar Preço em Outro Mercado -->
+                            <button onclick="abrirModalCotacaoRapida('${item.produtoId}', '${item.uid}')" title="Informar preço em outro supermercado" class="p-2 rounded-xl bg-[var(--cor-secundaria)]/10 hover:bg-[var(--cor-secundaria)] text-[var(--cor-secundaria)] hover:text-white transition-colors">
+                                <i data-lucide="tag" class="w-4 h-4"></i>
+                            </button>
+
+                            <!-- Subtotal -->
+                            <div class="text-right min-w-[74px]">
                                 <span class="block text-[10px] text-[var(--cor-escura)]/60 uppercase font-semibold">Subtotal</span>
                                 <span class="font-extrabold text-sm sm:text-base ${item.pego ? 'text-[var(--cor-secundaria)]' : 'text-[var(--cor-primaria)]'}">${formatarMoeda(subtotal)}</span>
                             </div>
@@ -1587,133 +2097,202 @@
         }
 
         // =========================================================================
-        // 10. CARRINHO E FECHAMENTO DA COMPRA
+        // 13. ABA 3: COMPARATIVO POR SUPERMERCADO & SIMULADOR DE COMPRA
         // =========================================================================
-        function abrirCarrinho() {
-            renderizarModalCarrinho();
-            document.getElementById('modal-carrinho').classList.remove('hidden');
-        }
+        function renderizarMelhoresPrecos() {
+            // 1. Renderizar Simulador de Compra Total por Supermercado
+            const gridSimulador = document.getElementById('grid-simulador-mercados');
+            const subtituloSim = document.getElementById('subtitulo-simulador-lista');
+            const simulacao = calcularSimulacaoCompraPorMercado();
 
-        function fecharCarrinho() {
-            document.getElementById('modal-carrinho').classList.add('hidden');
-        }
-
-        function renderizarModalCarrinho() {
-            const itensPegos = estado.listaCompras.filter(i => i.pego);
-            document.getElementById('carrinho-modal-subtitulo').textContent = `${itensPegos.length} ${itensPegos.length === 1 ? 'item pego' : 'itens pegos'} na prateleira`;
-
-            const container = document.getElementById('carrinho-lista-itens');
-            if (itensPegos.length === 0) {
-                container.innerHTML = `
-                    <div class="text-center py-12 px-4 space-y-3">
-                        <div class="w-14 h-14 bg-[var(--cor-superficie)] text-[var(--cor-secundaria)] rounded-full flex items-center justify-center mx-auto shadow-xs">
-                            <i data-lucide="shopping-cart" class="w-7 h-7"></i>
-                        </div>
-                        <h4 class="font-bold text-[var(--cor-escura)]">Seu carrinho está vazio</h4>
-                        <p class="text-sm text-[var(--cor-escura)]/75">Vá na aba "Lista de Compras" e clique em <strong>Pegar</strong> nos itens conforme for colocando no carrinho.</p>
-                        <button onclick="fecharCarrinho(); mudarAba('lista');" class="mt-2 bg-[var(--cor-primaria)] hover:bg-[var(--cor-secundaria)] text-white text-sm font-bold px-4 py-2.5 rounded-xl transition-colors">
-                            Ir para Lista de Compras
-                        </button>
+            if (simulacao.length === 0) {
+                subtituloSim.textContent = 'Adicione itens na Lista de Compras para simular o custo total por mercado';
+                gridSimulador.innerHTML = `
+                    <div class="col-span-full text-center py-6 bg-[var(--cor-fundo)]/50 rounded-xl text-sm text-[var(--cor-escura)]/70">
+                        Sua lista de compras está vazia no momento. Adicione produtos na aba "Lista de Compras" para comparar os supermercados!
                     </div>
                 `;
             } else {
-                container.innerHTML = itensPegos.map(item => `
-                    <div class="bg-[var(--cor-superficie)] p-3 rounded-xl border border-[var(--cor-escura)]/10 flex items-center justify-between gap-3">
-                        <div>
-                            <h4 class="font-bold text-sm text-[var(--cor-escura)]">${item.nome} <span class="text-xs font-normal text-[var(--cor-secundaria)]">(${item.marca})</span></h4>
-                            <p class="text-xs text-[var(--cor-escura)]/70">${item.qtde} ${item.unidade} x ${formatarMoeda(item.preco)}</p>
+                subtituloSim.textContent = `Simulação baseada nos ${estado.listaCompras.length} itens da sua Lista de Compras atual`;
+                const menorTotal = simulacao[0].totalEstimado;
+                const maiorTotal = simulacao[simulacao.length - 1].totalEstimado;
+
+                gridSimulador.innerHTML = simulacao.map((sim, idx) => {
+                    const ehCampeao = idx === 0;
+                    const diferencaParaCampeao = sim.totalEstimado - menorTotal;
+                    const economiaSobreMaisCaro = maiorTotal - sim.totalEstimado;
+
+                    return `
+                        <div class="p-4 rounded-2xl border-2 flex flex-col justify-between transition-all ${ehCampeao ? 'bg-[var(--cor-escura)] text-white border-[var(--cor-primaria)] shadow-md' : 'bg-[var(--cor-fundo)]/40 text-[var(--cor-escura)] border-[var(--cor-escura)]/10'}">
+                            <div class="flex items-start justify-between gap-2">
+                                <div class="flex items-center gap-2">
+                                    <i data-lucide="store" class="w-4 h-4 ${ehCampeao ? 'text-[var(--cor-primaria)]' : 'text-[var(--cor-secundaria)]'}"></i>
+                                    <h4 class="font-extrabold text-sm">${sim.mercado}</h4>
+                                </div>
+                                ${ehCampeao 
+                                    ? '<span class="text-[10px] font-extrabold uppercase px-2 py-0.5 rounded-full bg-emerald-500 text-white shrink-0">Mais Barato</span>'
+                                    : `<span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-[var(--cor-primaria)]/15 text-[var(--cor-primaria)] shrink-0">+${formatarMoeda(diferencaParaCampeao)}</span>`
+                                }
+                            </div>
+
+                            <div class="my-3">
+                                <span class="block text-[11px] ${ehCampeao ? 'text-white/70' : 'text-[var(--cor-escura)]/65'}">Total Estimado da Lista</span>
+                                <strong class="text-2xl font-extrabold ${ehCampeao ? 'text-white' : 'text-[var(--cor-escura)]'}">${formatarMoeda(sim.totalEstimado)}</strong>
+                                ${ehCampeao && economiaSobreMaisCaro > 0.05 
+                                    ? `<span class="block text-[11px] font-bold text-emerald-300 mt-0.5">Economia de até ${formatarMoeda(economiaSobreMaisCaro)}</span>` 
+                                    : ''}
+                            </div>
+
+                            <div class="pt-2 border-t ${ehCampeao ? 'border-white/15' : 'border-[var(--cor-escura)]/10'} flex items-center justify-between text-[11px]">
+                                <span class="${ehCampeao ? 'text-white/75' : 'text-[var(--cor-escura)]/65'}">${sim.itensCotadosNoMercado}/${sim.totalItensLista} itens cotados</span>
+                                <button onclick="selecionarSupermercadoAtivo('${sim.mercado.replace(/'/g, "\\'")}'); mudarAba('lista');" class="font-extrabold underline ${ehCampeao ? 'text-white' : 'text-[var(--cor-secundaria)]'}">
+                                    Comprar aqui &rarr;
+                                </button>
+                            </div>
                         </div>
-                        <div class="flex items-center gap-3">
-                            <span class="font-extrabold text-sm text-[var(--cor-primaria)]">${formatarMoeda(item.qtde * item.preco)}</span>
-                            <button onclick="togglePegoPrateleira('${item.uid}'); renderizarModalCarrinho();" title="Devolver item" class="text-[var(--cor-escura)]/50 hover:text-[var(--cor-primaria)] p-1">
-                                <i data-lucide="undo-2" class="w-4 h-4"></i>
-                            </button>
-                        </div>
-                    </div>
-                `).join('');
+                    `;
+                }).join('');
             }
 
-            const gridPag = document.getElementById('grid-formas-pagamento');
-            gridPag.innerHTML = FORMAS_PAGAMENTO.map(fp => {
-                const ativo = estado.formaPagamento === fp.id;
-                return `
-                    <button type="button" onclick="selecionarFormaPagamento('${fp.id}')" class="px-2.5 py-2 rounded-xl border text-xs font-bold flex items-center justify-center gap-1.5 transition-all ${ativo ? 'bg-[var(--cor-escura)] text-white border-[var(--cor-escura)] shadow-xs' : 'bg-[var(--cor-fundo)]/70 text-[var(--cor-escura)] border-[var(--cor-escura)]/20 hover:bg-[var(--cor-fundo)]'}">
-                        <i data-lucide="${fp.icone}" class="w-3.5 h-3.5 ${ativo ? 'text-[var(--cor-primaria)]' : 'text-[var(--cor-secundaria)]'}"></i>
-                        <span class="truncate">${fp.id}</span>
-                    </button>
-                `;
-            }).join('');
+            // 2. Preencher select de categorias do comparativo
+            const selCatPrecos = document.getElementById('filtro-categoria-precos');
+            const catAtualFiltro = selCatPrecos.value || 'Todas';
+            selCatPrecos.innerHTML = `<option value="Todas">Todas as Categorias</option>` + 
+                CATEGORIAS_INFO.map(c => `<option value="${c.nome}" ${c.nome === catAtualFiltro ? 'selected' : ''}>${c.nome}</option>`).join('');
 
-            document.getElementById('input-taxas-carrinho').value = Number(estado.taxas || 0).toFixed(2);
-            atualizarValoresCarrinho();
-            lucide.createIcons();
-        }
+            // 3. Renderizar Comparativo Produto a Produto
+            const termo = (document.getElementById('filtro-busca-precos').value || '').toLowerCase();
+            const listaFiltrada = estado.produtos.filter(p => {
+                const matchTxt = p.nome.toLowerCase().includes(termo) || p.marca.toLowerCase().includes(termo);
+                const matchCat = catAtualFiltro === 'Todas' || p.categoria === catAtualFiltro;
+                return matchTxt && matchCat;
+            });
 
-        function selecionarFormaPagamento(forma) {
-            estado.formaPagamento = forma;
-            salvarDados();
-            renderizarModalCarrinho();
-        }
-
-        function atualizarValoresCarrinho() {
-            const inputTaxas = document.getElementById('input-taxas-carrinho');
-            estado.taxas = parseFloat(inputTaxas.value) || 0;
-            salvarDados();
-
-            const t = calcularTotais();
-            document.getElementById('carrinho-subtotal').textContent = formatarMoeda(t.subtotalCarrinho);
-            document.getElementById('carrinho-total-geral').textContent = formatarMoeda(t.totalGeral);
-            document.getElementById('carrinho-pagamento-label').textContent = `Pagamento via ${estado.formaPagamento}`;
-        }
-
-        function finalizarCompra() {
-            const itensPegos = estado.listaCompras.filter(i => i.pego);
-            if (itensPegos.length === 0) {
-                mostrarToast('Pegue pelo menos 1 item na prateleira antes de finalizar!', 'info');
+            const container = document.getElementById('lista-melhores-precos');
+            if (listaFiltrada.length === 0) {
+                container.innerHTML = `<div class="col-span-full text-center py-10 text-[var(--cor-escura)]/70">Nenhum produto encontrado para comparar.</div>`;
                 return;
             }
 
-            const t = calcularTotais();
-            const mercado = document.getElementById('input-nome-mercado').value.trim() || 'Supermercado';
-            const dataHoje = new Date().toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit', year: 'numeric' });
+            container.innerHTML = listaFiltrada.map(prod => {
+                const analise = obterAnalisePrecosProduto(prod);
 
-            // Atualiza histórico de melhores preços e último preço pago
-            itensPegos.forEach(item => {
-                const prod = estado.produtos.find(p => p.id === item.produtoId);
-                if (prod) {
-                    prod.ultimoPreco = prod.preco;
-                    prod.preco = item.preco;
-                    if (!prod.melhorPreco || item.preco <= prod.melhorPreco) {
-                        prod.melhorPreco = item.preco;
-                        prod.mercadoMelhorPreco = mercado;
-                        prod.dataMelhorPreco = dataHoje;
-                    }
-                }
-            });
+                const linhasMercados = analise.listaMercadosOrdenada.length > 0
+                    ? analise.listaMercadosOrdenada.map((itemM, i) => {
+                        const ehMenor = i === 0;
+                        return `
+                            <div class="flex items-center justify-between px-3 py-2 rounded-xl text-xs ${ehMenor ? 'bg-emerald-50 border border-emerald-300 text-emerald-950 font-bold' : 'bg-[var(--cor-fundo)]/50 text-[var(--cor-escura)]'}">
+                                <div class="flex items-center gap-1.5 min-w-0">
+                                    ${ehMenor ? '<i data-lucide="trophy" class="w-3.5 h-3.5 text-emerald-600 shrink-0"></i>' : '<i data-lucide="store" class="w-3.5 h-3.5 text-[var(--cor-secundaria)] shrink-0"></i>'}
+                                    <span class="truncate">${itemM.mercado}</span>
+                                    ${itemM.data ? `<span class="text-[10px] opacity-65 shrink-0">(${itemM.data})</span>` : ''}
+                                </div>
+                                <span class="font-extrabold shrink-0 ml-2">${formatarMoeda(itemM.preco)}</span>
+                            </div>
+                        `;
+                    }).join('')
+                    : `<div class="text-xs text-[var(--cor-escura)]/65 bg-[var(--cor-fundo)]/50 p-2.5 rounded-xl">Nenhum preço por mercado registrado ainda. Preço base: <strong>${formatarMoeda(prod.preco)}</strong>.</div>`;
 
-            estado.historicoCompras.unshift({
-                id: 'compra_' + Date.now(),
-                data: dataHoje,
-                mercado,
-                qtdItens: itensPegos.length,
-                subtotal: t.subtotalCarrinho,
-                taxas: t.taxas,
-                total: t.totalGeral,
-                formaPagamento: estado.formaPagamento
-            });
+                return `
+                    <div class="bg-[var(--cor-superficie)] p-4 sm:p-5 rounded-2xl border border-[var(--cor-escura)]/10 shadow-xs flex flex-col justify-between gap-3">
+                        <div class="flex items-start justify-between gap-2">
+                            <div>
+                                <span class="text-[11px] font-bold uppercase tracking-wider text-[var(--cor-secundaria)]">${prod.categoria}</span>
+                                <h4 class="font-extrabold text-[var(--cor-escura)] text-base">${prod.nome}</h4>
+                                <span class="text-xs font-semibold text-[var(--cor-escura)]/70">Marca: ${prod.marca} • Medida: ${prod.qtde} ${prod.unidade}</span>
+                            </div>
+                            ${analise.economiaReais > 0.01 
+                                ? `<span class="bg-emerald-600 text-white text-[11px] font-extrabold px-2.5 py-1 rounded-full shrink-0">Economize ${formatarMoeda(analise.economiaReais)} (-${analise.economiaPct}%)</span>`
+                                : `<span class="bg-[var(--cor-secundaria)]/15 text-[var(--cor-secundaria)] text-[11px] font-bold px-2.5 py-1 rounded-full shrink-0">${analise.melhorMercado}</span>`
+                            }
+                        </div>
 
-            estado.listaCompras = estado.listaCompras.filter(i => !i.pego);
-            estado.taxas = 0;
-            document.getElementById('input-nome-mercado').value = '';
+                        <!-- Ranking de Preços nos Supermercados -->
+                        <div class="space-y-1.5">
+                            ${linhasMercados}
+                        </div>
 
-            salvarDados();
-            fecharCarrinho();
-            mudarAba('inicio');
-            mostrarToast(`Compra de ${formatarMoeda(t.totalGeral)} finalizada e preços salvos!`);
+                        <!-- Botões de Ação Rápida -->
+                        <div class="pt-2.5 border-t border-[var(--cor-fundo)] flex items-center justify-between gap-2">
+                            <button onclick="abrirModalCotacaoRapida('${prod.id}')" class="flex-1 py-2 px-3 rounded-xl bg-[var(--cor-secundaria)] hover:bg-[var(--cor-escura)] text-white text-xs font-bold flex items-center justify-center gap-1.5 transition-colors">
+                                <i data-lucide="tag" class="w-3.5 h-3.5"></i>
+                                <span>Informar Preço no Mercado</span>
+                            </button>
+                            <button onclick="editarProdutoModal('${prod.id}')" class="p-2 rounded-xl bg-[var(--cor-fundo)] hover:bg-[var(--cor-secundaria)] hover:text-white text-[var(--cor-escura)] transition-colors" title="Editar produto">
+                                <i data-lucide="pencil" class="w-4 h-4"></i>
+                            </button>
+                            <button onclick="adicionarProdutoNaListaById('${prod.id}')" class="py-2 px-3 rounded-xl bg-[var(--cor-primaria)] hover:bg-[var(--cor-escura)] text-white text-xs font-bold flex items-center gap-1 transition-colors">
+                                <i data-lucide="plus" class="w-3.5 h-3.5"></i>
+                                <span>Lista</span>
+                            </button>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+
+            lucide.createIcons();
         }
 
         // =========================================================================
-        // 11. ABA 3: CADASTROS (CATÁLOGO DE PRODUTOS) & CADASTRO RÁPIDO
+        // 14. MODAL DE COTAÇÃO RÁPIDA (INFORMAR PREÇO NO MERCADO)
+        // =========================================================================
+        function preencherSelectCotacaoRapida(mercadoSelecionado) {
+            const sel = document.getElementById('cotacao-mercado-select');
+            sel.innerHTML = estado.supermercados.map(m => 
+                `<option value="${m}" ${m === (mercadoSelecionado || estado.mercadoAtivo) ? 'selected' : ''}>${m}</option>`
+            ).join('');
+        }
+
+        function abrirModalCotacaoRapida(produtoId, itemListaUid = '') {
+            const prod = estado.produtos.find(p => p.id === produtoId);
+            if (!prod) return;
+
+            document.getElementById('cotacao-prod-id').value = prod.id;
+            document.getElementById('cotacao-item-lista-uid').value = itemListaUid;
+            document.getElementById('cotacao-prod-nome').textContent = prod.nome;
+            document.getElementById('cotacao-prod-detalhes').textContent = `${prod.marca} • ${prod.categoria} (${prod.qtde} ${prod.unidade})`;
+
+            preencherSelectCotacaoRapida(estado.mercadoAtivo);
+
+            const precoAtualMercado = prod.precosMercados && prod.precosMercados[estado.mercadoAtivo]
+                ? prod.precosMercados[estado.mercadoAtivo].preco
+                : prod.preco;
+
+            document.getElementById('cotacao-preco-input').value = Number(precoAtualMercado).toFixed(2);
+            document.getElementById('modal-cotacao-rapida').classList.remove('hidden');
+            setTimeout(() => document.getElementById('cotacao-preco-input').focus(), 100);
+        }
+
+        function fecharModalCotacaoRapida() {
+            document.getElementById('modal-cotacao-rapida').classList.add('hidden');
+        }
+
+        function salvarCotacaoRapida(e) {
+            e.preventDefault();
+            const prodId = document.getElementById('cotacao-prod-id').value;
+            const itemListaUid = document.getElementById('cotacao-item-lista-uid').value;
+            const mercado = document.getElementById('cotacao-mercado-select').value;
+            const preco = parseFloat(document.getElementById('cotacao-preco-input').value);
+            const atualizarBase = document.getElementById('cotacao-atualizar-base').checked;
+
+            if (!prodId || !mercado || isNaN(preco) || preco <= 0) return;
+
+            registrarPrecoProdutoNoMercado(prodId, mercado, preco, atualizarBase);
+
+            // Se foi aberto a partir de um item da lista e o mercado selecionado for o ativo, atualiza também na lista
+            if (itemListaUid && mercado === estado.mercadoAtivo) {
+                const itemLista = estado.listaCompras.find(i => i.uid === itemListaUid);
+                if (itemLista) itemLista.preco = preco;
+            }
+
+            salvarDados();
+            fecharModalCotacaoRapida();
+            renderizarAbaAtual();
+            mostrarToast(`Preço de ${formatarMoeda(preco)} salvo para ${mercado}!`);
+        }
+
+        // =========================================================================
+        // 15. ABA 4: CADASTROS (CRIAÇÃO E EDIÇÃO COMPLETA DE PRODUTOS)
         // =========================================================================
         function renderizarCatalogo() {
             const chipsContainer = document.getElementById('filtro-categorias-chips');
@@ -1738,33 +2317,49 @@
             if (filtrados.length === 0) {
                 grid.innerHTML = `<div class="col-span-full text-center py-10 text-[var(--cor-escura)]/70">Nenhum produto encontrado com esses filtros.</div>`;
             } else {
-                grid.innerHTML = filtrados.map(prod => `
-                    <div class="bg-[var(--cor-superficie)] p-4 rounded-2xl border border-[var(--cor-escura)]/10 shadow-xs flex items-center justify-between gap-3 hover:border-[var(--cor-secundaria)] transition-colors">
-                        <div class="space-y-1">
-                            <div class="flex flex-wrap items-center gap-1.5">
-                                <h4 class="font-bold text-[var(--cor-escura)] text-base">${prod.nome}</h4>
-                                <span class="text-xs font-semibold px-2 py-0.5 rounded-md bg-[var(--cor-secundaria)]/15 text-[var(--cor-secundaria)]">${prod.marca}</span>
-                            </div>
-                            <p class="text-xs text-[var(--cor-escura)]/70">${prod.categoria} • Padrão: ${prod.qtde} ${prod.unidade}</p>
-                            <p class="text-sm font-extrabold text-[var(--cor-primaria)]">${formatarMoeda(prod.preco)} <span class="text-xs font-normal text-[var(--cor-escura)]/60">/ ${prod.unidade}</span></p>
-                        </div>
+                grid.innerHTML = filtrados.map(prod => {
+                    const analise = obterAnalisePrecosProduto(prod);
+                    const qtdMercados = analise.listaMercadosOrdenada.length;
 
-                        <div class="flex flex-col sm:flex-row items-end sm:items-center gap-1.5 shrink-0">
-                            <button onclick="adicionarProdutoNaListaById('${prod.id}')" class="px-3 py-2 bg-[var(--cor-primaria)] hover:bg-[var(--cor-secundaria)] text-white rounded-xl text-xs font-bold flex items-center gap-1 transition-colors" title="Adicionar à lista">
-                                <i data-lucide="plus" class="w-4 h-4"></i>
-                                <span>Lista</span>
-                            </button>
-                            <div class="flex items-center gap-1">
-                                <button onclick="editarProdutoModal('${prod.id}')" class="p-2 text-[var(--cor-escura)]/70 hover:text-[var(--cor-secundaria)] hover:bg-[var(--cor-fundo)] rounded-xl" title="Editar">
-                                    <i data-lucide="pencil" class="w-4 h-4"></i>
+                    return `
+                        <div class="bg-[var(--cor-superficie)] p-4 rounded-2xl border border-[var(--cor-escura)]/10 shadow-xs flex flex-col justify-between gap-3 hover:border-[var(--cor-secundaria)] transition-colors">
+                            <div class="flex items-start justify-between gap-3">
+                                <div class="space-y-1">
+                                    <div class="flex flex-wrap items-center gap-1.5">
+                                        <h4 class="font-bold text-[var(--cor-escura)] text-base">${prod.nome}</h4>
+                                        <span class="text-xs font-semibold px-2 py-0.5 rounded-md bg-[var(--cor-secundaria)]/15 text-[var(--cor-secundaria)]">${prod.marca}</span>
+                                    </div>
+                                    <p class="text-xs text-[var(--cor-escura)]/70">${prod.categoria} • Padrão: ${prod.qtde} ${prod.unidade}</p>
+                                    <div class="flex flex-wrap items-center gap-2 pt-0.5">
+                                        <span class="text-sm font-extrabold text-[var(--cor-primaria)]">${formatarMoeda(prod.preco)} <span class="text-xs font-normal text-[var(--cor-escura)]/60">/ ${prod.unidade}</span></span>
+                                        ${qtdMercados > 0 ? `<span class="text-[11px] font-bold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-md">Menor: ${formatarMoeda(analise.melhorPreco)} (${analise.melhorMercado})</span>` : ''}
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="flex items-center justify-between gap-2 pt-2.5 border-t border-[var(--cor-fundo)]">
+                                <button onclick="abrirModalCotacaoRapida('${prod.id}')" class="px-3 py-2 bg-[var(--cor-secundaria)]/10 hover:bg-[var(--cor-secundaria)] text-[var(--cor-secundaria)] hover:text-white rounded-xl text-xs font-bold flex items-center gap-1.5 transition-colors">
+                                    <i data-lucide="tag" class="w-3.5 h-3.5"></i>
+                                    <span>Cotar Preço (${qtdMercados})</span>
                                 </button>
-                                <button onclick="excluirProduto('${prod.id}')" class="p-2 text-[var(--cor-escura)]/70 hover:text-[var(--cor-primaria)] hover:bg-[var(--cor-fundo)] rounded-xl" title="Excluir">
-                                    <i data-lucide="trash-2" class="w-4 h-4"></i>
-                                </button>
+
+                                <div class="flex items-center gap-1.5">
+                                    <button onclick="editarProdutoModal('${prod.id}')" class="px-3 py-2 bg-[var(--cor-fundo)] hover:bg-[var(--cor-escura)] text-[var(--cor-escura)] hover:text-white rounded-xl text-xs font-bold flex items-center gap-1 transition-colors" title="Editar produto">
+                                        <i data-lucide="pencil" class="w-3.5 h-3.5"></i>
+                                        <span>Editar</span>
+                                    </button>
+                                    <button onclick="adicionarProdutoNaListaById('${prod.id}')" class="px-3 py-2 bg-[var(--cor-primaria)] hover:bg-[var(--cor-secundaria)] text-white rounded-xl text-xs font-bold flex items-center gap-1 transition-colors" title="Adicionar à lista">
+                                        <i data-lucide="plus" class="w-4 h-4"></i>
+                                        <span>Lista</span>
+                                    </button>
+                                    <button onclick="excluirProduto('${prod.id}')" class="p-2 text-[var(--cor-escura)]/55 hover:text-[var(--cor-primaria)] hover:bg-[var(--cor-fundo)] rounded-xl" title="Excluir produto">
+                                        <i data-lucide="trash-2" class="w-4 h-4"></i>
+                                    </button>
+                                </div>
                             </div>
                         </div>
-                    </div>
-                `).join('');
+                    `;
+                }).join('');
             }
             lucide.createIcons();
         }
@@ -1779,7 +2374,32 @@
             if (prod) adicionarProdutoNaLista(prod, true);
         }
 
-        function abrirModalCadastroRapido(nomeInicial = '', adicionarNaListaDepois = false) {
+        function renderizarCamposMercadosModalProduto(precosMercadosExistentes = {}) {
+            const container = document.getElementById('modal-produto-lista-mercados');
+            container.innerHTML = estado.supermercados.map((mercado, idx) => {
+                const info = precosMercadosExistentes[mercado];
+                const valor = info && Number(info.preco) > 0 ? Number(info.preco).toFixed(2) : '';
+                return `
+                    <div class="bg-[var(--cor-fundo)]/60 p-2.5 rounded-xl border border-[var(--cor-escura)]/15 flex items-center justify-between gap-2">
+                        <span class="text-xs font-bold text-[var(--cor-escura)] truncate" title="${mercado}">${mercado}</span>
+                        <div class="relative w-24 shrink-0">
+                            <span class="absolute left-2 top-1.5 text-xs font-bold text-[var(--cor-secundaria)]">R$</span>
+                            <input 
+                                type="number" 
+                                step="0.01" 
+                                min="0"
+                                data-mercado-input="${mercado}"
+                                value="${valor}"
+                                placeholder="0.00"
+                                class="w-full pl-7 pr-2 py-1 bg-[var(--cor-superficie)] border border-[var(--cor-escura)]/20 rounded-lg text-right text-xs font-extrabold text-[var(--cor-escura)] outline-none focus:border-[var(--cor-primaria)]"
+                            >
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function abrirModalProduto(nomeInicial = '', adicionarNaListaDepois = false) {
             document.getElementById('modal-produto-titulo').textContent = 'Cadastrar Novo Produto';
             document.getElementById('prod-id').value = '';
             document.getElementById('prod-nome').value = nomeInicial;
@@ -1790,8 +2410,10 @@
             document.getElementById('prod-unidade').value = 'un';
             document.getElementById('prod-adicionar-lista').value = adicionarNaListaDepois ? 'true' : 'false';
 
+            renderizarCamposMercadosModalProduto({});
             dropdownAuto.classList.add('hidden');
             document.getElementById('modal-produto').classList.remove('hidden');
+            lucide.createIcons();
             setTimeout(() => document.getElementById('prod-nome').focus(), 100);
         }
 
@@ -1799,17 +2421,19 @@
             const prod = estado.produtos.find(p => p.id === id);
             if (!prod) return;
 
-            document.getElementById('modal-produto-titulo').textContent = 'Editar Produto';
+            document.getElementById('modal-produto-titulo').textContent = 'Editar Produto & Preços';
             document.getElementById('prod-id').value = prod.id;
             document.getElementById('prod-nome').value = prod.nome;
             document.getElementById('prod-marca').value = prod.marca;
             document.getElementById('prod-categoria').value = prod.categoria;
-            document.getElementById('prod-preco').value = prod.preco;
+            document.getElementById('prod-preco').value = Number(prod.preco).toFixed(2);
             document.getElementById('prod-qtde').value = prod.qtde;
             document.getElementById('prod-unidade').value = prod.unidade;
             document.getElementById('prod-adicionar-lista').value = 'false';
 
+            renderizarCamposMercadosModalProduto(prod.precosMercados || {});
             document.getElementById('modal-produto').classList.remove('hidden');
+            lucide.createIcons();
         }
 
         function fecharModalProduto() {
@@ -1826,22 +2450,33 @@
             const qtde = parseFloat(document.getElementById('prod-qtde').value) || 1;
             const unidade = document.getElementById('prod-unidade').value;
             const addLista = document.getElementById('prod-adicionar-lista').value === 'true';
-            const dataHoje = new Date().toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit', year: 'numeric' });
+            const dataHoje = dataAtualFormatada();
+
+            // Coleta os preços informados por supermercado
+            const novosPrecosMercados = {};
+            document.querySelectorAll('[data-mercado-input]').forEach(inp => {
+                const mercado = inp.getAttribute('data-mercado-input');
+                const val = parseFloat(inp.value);
+                if (!isNaN(val) && val > 0) {
+                    novosPrecosMercados[mercado] = { preco: val, data: dataHoje };
+                }
+            });
+
+            // Se nenhum mercado foi preenchido manualmente mas há preço base, registra no mercado ativo
+            if (Object.keys(novosPrecosMercados).length === 0 && preco > 0) {
+                novosPrecosMercados[estado.mercadoAtivo] = { preco, data: dataHoje };
+            }
 
             if (id) {
                 const prod = estado.produtos.find(p => p.id === id);
                 if (prod) {
-                    prod.ultimoPreco = prod.preco;
                     prod.nome = nome;
                     prod.marca = marca;
                     prod.categoria = categoria;
                     prod.preco = preco;
                     prod.qtde = qtde;
                     prod.unidade = unidade;
-                    if (!prod.melhorPreco || preco <= prod.melhorPreco) {
-                        prod.melhorPreco = preco;
-                        prod.dataMelhorPreco = dataHoje;
-                    }
+                    prod.precosMercados = { ...(prod.precosMercados || {}), ...novosPrecosMercados };
                 }
                 mostrarToast('Produto atualizado com sucesso!');
             } else {
@@ -1851,12 +2486,9 @@
                     marca,
                     categoria,
                     preco,
-                    ultimoPreco: preco,
                     qtde,
                     unidade,
-                    melhorPreco: preco,
-                    mercadoMelhorPreco: 'Cadastro Atual',
-                    dataMelhorPreco: dataHoje
+                    precosMercados: novosPrecosMercados
                 };
                 estado.produtos.unshift(novoProd);
                 mostrarToast(`"${nome}" cadastrado no catálogo!`);
@@ -1869,8 +2501,7 @@
 
             salvarDados();
             fecharModalProduto();
-            if (estado.abaAtual === 'cadastros') renderizarCatalogo();
-            if (estado.abaAtual === 'lista') renderizarListaCompras();
+            renderizarAbaAtual();
         }
 
         function excluirProduto(id) {
@@ -1887,58 +2518,125 @@
         }
 
         // =========================================================================
-        // 12. ABA 4: MELHORES PREÇOS
+        // 16. ABA 5: CARRINHO & FECHAMENTO DA COMPRA
         // =========================================================================
-        function renderizarMelhoresPrecos() {
-            const termo = (document.getElementById('filtro-busca-precos').value || '').toLowerCase();
-            const lista = estado.produtos.filter(p => 
-                p.nome.toLowerCase().includes(termo) || p.marca.toLowerCase().includes(termo)
-            );
+        function renderizarAbaCarrinho() {
+            const itensPegos = estado.listaCompras.filter(i => i.pego);
+            document.getElementById('carrinho-subtitulo').textContent = `${itensPegos.length} ${itensPegos.length === 1 ? 'item pego' : 'itens pegos'} na prateleira`;
 
-            const container = document.getElementById('lista-melhores-precos');
-            container.innerHTML = lista.map(prod => {
-                const melhor = prod.melhorPreco || prod.preco;
-                const diferenca = prod.preco - melhor;
-                const estaNoMelhor = diferenca <= 0.01;
-                const dataReg = prod.dataMelhorPreco ? ` • ${prod.dataMelhorPreco}` : '';
-
-                return `
-                    <div class="bg-[var(--cor-superficie)] p-4 rounded-2xl border border-[var(--cor-escura)]/10 shadow-xs flex flex-col justify-between gap-3">
-                        <div class="flex items-start justify-between gap-2">
-                            <div>
-                                <span class="text-[11px] font-bold uppercase tracking-wider text-[var(--cor-secundaria)]">${prod.categoria}</span>
-                                <h4 class="font-bold text-[var(--cor-escura)] text-base">${prod.nome}</h4>
-                                <span class="text-xs font-semibold text-[var(--cor-escura)]/70">Marca: ${prod.marca} (${prod.unidade})</span>
-                            </div>
-                            ${estaNoMelhor 
-                                ? `<span class="bg-[var(--cor-secundaria)] text-white text-[11px] font-extrabold px-2.5 py-1 rounded-full flex items-center gap-1 shrink-0"><i data-lucide="award" class="w-3.5 h-3.5"></i> Melhor Preço!</span>`
-                                : `<span class="bg-[var(--cor-primaria)] text-white text-[11px] font-extrabold px-2.5 py-1 rounded-full shrink-0">+${formatarMoeda(diferenca)} acima</span>`
-                            }
+            const container = document.getElementById('carrinho-lista-itens');
+            if (itensPegos.length === 0) {
+                container.innerHTML = `
+                    <div class="bg-[var(--cor-superficie)] text-center py-12 px-4 rounded-2xl border border-dashed border-[var(--cor-secundaria)]/40 space-y-3">
+                        <div class="w-14 h-14 bg-[var(--cor-fundo)] text-[var(--cor-secundaria)] rounded-full flex items-center justify-center mx-auto">
+                            <i data-lucide="shopping-cart" class="w-7 h-7"></i>
                         </div>
-
-                        <div class="grid grid-cols-2 gap-2 pt-2 border-t border-[var(--cor-fundo)]">
-                            <div class="bg-[var(--cor-secundaria)]/10 p-2.5 rounded-xl border border-[var(--cor-secundaria)]/30">
-                                <span class="block text-[10px] font-bold uppercase text-[var(--cor-secundaria)]">Menor Preço Pago</span>
-                                <strong class="text-lg font-extrabold text-[var(--cor-secundaria)]">${formatarMoeda(melhor)}</strong>
-                                <span class="block text-[10px] text-[var(--cor-escura)]/75 truncate">${prod.mercadoMelhorPreco || 'Registrado'}${dataReg}</span>
+                        <h4 class="font-bold text-[var(--cor-escura)]">Seu carrinho está vazio</h4>
+                        <p class="text-sm text-[var(--cor-escura)]/75">Vá na aba "Lista de Compras" e clique em <strong>Pegar na Prateleira</strong> nos itens que você já colocou no carrinho.</p>
+                        <button onclick="mudarAba('lista')" class="mt-2 bg-[var(--cor-primaria)] hover:bg-[var(--cor-secundaria)] text-white text-sm font-bold px-5 py-2.5 rounded-xl transition-colors">
+                            Ir para Lista de Compras
+                        </button>
+                    </div>
+                `;
+            } else {
+                container.innerHTML = itensPegos.map(item => `
+                    <div class="bg-[var(--cor-superficie)] p-4 rounded-2xl border border-[var(--cor-escura)]/10 shadow-xs flex flex-wrap items-center justify-between gap-3">
+                        <div>
+                            <h4 class="font-bold text-sm sm:text-base text-[var(--cor-escura)]">${item.nome} <span class="text-xs font-semibold text-[var(--cor-secundaria)]">(${item.marca})</span></h4>
+                            <span class="text-xs text-[var(--cor-escura)]/65">${item.categoria}</span>
+                        </div>
+                        <div class="flex items-center gap-2.5">
+                            <div class="flex items-center bg-[var(--cor-fundo)]/70 border border-[var(--cor-escura)]/20 rounded-xl px-2 py-1">
+                                <input type="number" step="0.01" min="0.01" value="${item.qtde}" onchange="atualizarItemLista('${item.uid}', 'qtde', this.value); renderizarAbaCarrinho();" class="w-12 bg-transparent text-center font-bold text-xs text-[var(--cor-escura)] outline-none">
+                                <span class="text-xs font-bold text-[var(--cor-secundaria)]">${item.unidade}</span>
                             </div>
-                            <div class="bg-[var(--cor-fundo)]/60 p-2.5 rounded-xl border border-[var(--cor-escura)]/10">
-                                <span class="block text-[10px] font-bold uppercase text-[var(--cor-escura)]/70">Último / Atual</span>
-                                <strong class="text-lg font-extrabold text-[var(--cor-escura)]">${formatarMoeda(prod.preco)}</strong>
-                                <button onclick="adicionarProdutoNaListaById('${prod.id}')" class="mt-0.5 text-[11px] font-bold text-[var(--cor-primaria)] hover:underline flex items-center gap-0.5">
-                                    <i data-lucide="plus" class="w-3 h-3"></i> Por na lista
-                                </button>
+                            <span class="text-xs font-bold text-[var(--cor-escura)]/50">x</span>
+                            <div class="flex items-center bg-[var(--cor-fundo)]/70 border border-[var(--cor-escura)]/20 rounded-xl px-2 py-1">
+                                <span class="text-xs font-semibold text-[var(--cor-secundaria)] mr-1">R$</span>
+                                <input type="number" step="0.01" min="0" value="${item.preco.toFixed(2)}" onchange="atualizarItemLista('${item.uid}', 'preco', this.value); renderizarAbaCarrinho();" class="w-16 bg-transparent text-right font-bold text-xs text-[var(--cor-escura)] outline-none">
                             </div>
+                            <span class="font-extrabold text-sm sm:text-base text-[var(--cor-primaria)] min-w-[72px] text-right">${formatarMoeda(item.qtde * item.preco)}</span>
+                            <button onclick="togglePegoPrateleira('${item.uid}'); renderizarAbaCarrinho();" title="Devolver para prateleira" class="text-[var(--cor-escura)]/50 hover:text-[var(--cor-primaria)] p-1.5 rounded-lg hover:bg-[var(--cor-fundo)]">
+                                <i data-lucide="undo-2" class="w-4 h-4"></i>
+                            </button>
                         </div>
                     </div>
+                `).join('');
+            }
+
+            const gridPag = document.getElementById('grid-formas-pagamento');
+            gridPag.innerHTML = FORMAS_PAGAMENTO.map(fp => {
+                const ativo = estado.formaPagamento === fp.id;
+                return `
+                    <button type="button" onclick="selecionarFormaPagamento('${fp.id}')" class="px-2.5 py-2.5 rounded-xl border text-xs font-bold flex items-center justify-center gap-1.5 transition-all ${ativo ? 'bg-[var(--cor-escura)] text-white border-[var(--cor-escura)] shadow-xs' : 'bg-[var(--cor-fundo)]/70 text-[var(--cor-escura)] border-[var(--cor-escura)]/20 hover:bg-[var(--cor-fundo)]'}">
+                        <i data-lucide="${fp.icone}" class="w-3.5 h-3.5 ${ativo ? 'text-[var(--cor-primaria)]' : 'text-[var(--cor-secundaria)]'}"></i>
+                        <span class="truncate">${fp.id}</span>
+                    </button>
                 `;
             }).join('');
 
+            document.getElementById('input-taxas-carrinho').value = Number(estado.taxas || 0).toFixed(2);
+            document.getElementById('input-descontos-carrinho').value = Number(estado.descontos || 0).toFixed(2);
+            atualizarValoresCarrinho();
             lucide.createIcons();
         }
 
+        function selecionarFormaPagamento(forma) {
+            estado.formaPagamento = forma;
+            salvarDados();
+            renderizarAbaCarrinho();
+        }
+
+        function atualizarValoresCarrinho() {
+            estado.taxas = parseFloat(document.getElementById('input-taxas-carrinho').value) || 0;
+            estado.descontos = parseFloat(document.getElementById('input-descontos-carrinho').value) || 0;
+            salvarDados();
+
+            const t = calcularTotais();
+            document.getElementById('carrinho-subtotal').textContent = formatarMoeda(t.subtotalCarrinho);
+            document.getElementById('carrinho-total-geral').textContent = formatarMoeda(t.totalGeral);
+            document.getElementById('carrinho-pagamento-label').textContent = `Via ${estado.formaPagamento}`;
+        }
+
+        function finalizarCompra() {
+            const itensPegos = estado.listaCompras.filter(i => i.pego);
+            if (itensPegos.length === 0) {
+                mostrarToast('Pegue pelo menos 1 item na prateleira antes de finalizar!', 'info');
+                return;
+            }
+
+            const t = calcularTotais();
+            const mercado = estado.mercadoAtivo;
+            const dataHoje = dataAtualFormatada();
+
+            // Registra e atualiza o preço de todos os itens pegos para o supermercado ativo
+            itensPegos.forEach(item => {
+                registrarPrecoProdutoNoMercado(item.produtoId, mercado, item.preco, true);
+            });
+
+            estado.historicoCompras.unshift({
+                id: 'compra_' + Date.now(),
+                data: dataHoje,
+                mercado,
+                qtdItens: itensPegos.length,
+                subtotal: t.subtotalCarrinho,
+                taxas: t.taxas,
+                descontos: t.descontos,
+                total: t.totalGeral,
+                formaPagamento: estado.formaPagamento
+            });
+
+            estado.listaCompras = estado.listaCompras.filter(i => !i.pego);
+            estado.taxas = 0;
+            estado.descontos = 0;
+
+            salvarDados();
+            mudarAba('inicio');
+            mostrarToast(`Compra de ${formatarMoeda(t.totalGeral)} em ${mercado} finalizada e preços atualizados!`);
+        }
+
         // =========================================================================
-        // 13. MODAL DE CONFIRMAÇÃO GENÉRICO
+        // 17. MODAL DE CONFIRMAÇÃO GENÉRICO
         // =========================================================================
         let callbackConfirmacao = null;
 
@@ -1960,7 +2658,7 @@
         });
 
         // =========================================================================
-        // 14. INICIALIZAÇÃO DO SISTEMA
+        // 18. INICIALIZAÇÃO DO SISTEMA
         // =========================================================================
         window.addEventListener('DOMContentLoaded', () => {
             aplicarTema(estado.temaId, false);
