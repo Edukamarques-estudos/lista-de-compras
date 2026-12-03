@@ -330,7 +330,7 @@
         </section>
 
         <!-- =========================================================
-             ABA 2: LISTA DE COMPRAS (MERCADO ATIVO + AUTOCOMPLETE + PRATELEIRA)
+             ABA 2: LISTA DE COMPRAS (MERCADO ATIVO + AUTOCOMPLETE + COPIAR + PRATELEIRA)
         ========================================================== -->
         <section id="view-lista" class="view-section hidden fade-in space-y-5">
 
@@ -342,7 +342,7 @@
                     </div>
                     <div>
                         <span class="text-[11px] uppercase tracking-wider text-white/75 font-bold block">Supermercado Atual da Pesquisa / Compra</span>
-                        <p class="text-xs text-white/85">Os preços editados ou pegos na prateleira são salvos automaticamente para este mercado.</p>
+                        <p class="text-xs text-white/85">Os preços informados na lista ou pegos na prateleira ficam salvos exclusivamente neste mercado.</p>
                     </div>
                 </div>
                 <div class="flex items-center gap-2 shrink-0">
@@ -376,8 +376,8 @@
                     </button>
                 </div>
 
-                <!-- Dropdown de Resultados Semelhantes + Cadastro na Hora -->
-                <div id="dropdown-autocomplete" class="hidden mt-2 bg-[var(--cor-superficie)] border-2 border-[var(--cor-secundaria)] rounded-xl shadow-xl overflow-hidden divide-y divide-[var(--cor-fundo)] max-h-80 overflow-y-auto">
+                <!-- Dropdown de Resultados Semelhantes + Botão Copiar + Cadastro na Hora -->
+                <div id="dropdown-autocomplete" class="hidden mt-2 bg-[var(--cor-superficie)] border-2 border-[var(--cor-secundaria)] rounded-xl shadow-xl overflow-hidden divide-y divide-[var(--cor-fundo)] max-h-96 overflow-y-auto">
                     <!-- Preenchido via JS -->
                 </div>
             </div>
@@ -451,7 +451,7 @@
                 <div>
                     <span class="text-xs font-bold uppercase tracking-wider bg-white/20 text-white px-2.5 py-0.5 rounded-full">Decisão Inteligente</span>
                     <h2 class="text-2xl font-extrabold mt-2">Comparativo Mercados & Melhores Preços</h2>
-                    <p class="text-sm text-white/85 mt-1">Simule o valor total da sua lista atual em cada supermercado e veja o menor preço histórico por item.</p>
+                    <p class="text-sm text-white/85 mt-1">Simule o valor total da sua lista atual em cada supermercado e veja o menor preço registrado por item.</p>
                 </div>
                 <div class="flex flex-col sm:items-end gap-2 shrink-0">
                     <button onclick="abrirModalSupermercados()" class="bg-white text-[var(--cor-escura)] hover:bg-[var(--cor-fundo)] font-extrabold text-xs sm:text-sm px-4 py-2.5 rounded-xl shadow flex items-center gap-2 transition-colors">
@@ -673,7 +673,7 @@
     </div>
 
     <!-- =========================================================
-         MODAL 1: CADASTRO E EDIÇÃO COMPLETA DE PRODUTO + PREÇOS POR MERCADO
+         MODAL 1: CADASTRO, CÓPIA E EDIÇÃO DE PRODUTO (SEM PREÇO BASE)
     ========================================================== -->
     <div id="modal-produto" class="fixed inset-0 z-50 hidden flex items-center justify-center p-4 overflow-y-auto">
         <div onclick="fecharModalProduto()" class="absolute inset-0 bg-black/70 backdrop-blur-xs"></div>
@@ -691,6 +691,12 @@
             <form id="form-produto" onsubmit="salvarProdutoFormulario(event)" class="p-5 space-y-4 max-h-[82vh] overflow-y-auto">
                 <input type="hidden" id="prod-id">
                 <input type="hidden" id="prod-adicionar-lista" value="false">
+
+                <!-- Banner informativo quando o usuário está copiando um item similar -->
+                <div id="banner-copia-produto" class="hidden p-3 rounded-xl bg-[var(--cor-secundaria)]/10 border border-[var(--cor-secundaria)]/30 text-xs text-[var(--cor-escura)] flex items-center gap-2">
+                    <i data-lucide="copy" class="w-4 h-4 text-[var(--cor-secundaria)] shrink-0"></i>
+                    <span>Dados copiados! Altere apenas o que mudou (ex.: marca, sabor ou peso) e salve como um novo produto.</span>
+                </div>
 
                 <div>
                     <label class="block text-xs font-bold uppercase text-[var(--cor-escura)] mb-1">Nome do Produto *</label>
@@ -715,17 +721,13 @@
                     </div>
                 </div>
 
-                <div class="grid grid-cols-3 gap-3">
-                    <div>
-                        <label class="block text-xs font-bold uppercase text-[var(--cor-escura)] mb-1">Preço Base (R$) *</label>
-                        <input type="number" id="prod-preco" step="0.01" min="0" required placeholder="0.00" class="w-full px-3 py-2.5 bg-[var(--cor-fundo)]/60 border border-[var(--cor-escura)]/20 focus:bg-[var(--cor-superficie)] rounded-xl font-bold text-[var(--cor-primaria)] outline-none focus:border-[var(--cor-primaria)]">
-                    </div>
+                <div class="grid grid-cols-2 gap-3">
                     <div>
                         <label class="block text-xs font-bold uppercase text-[var(--cor-escura)] mb-1">Qtde Padrão *</label>
                         <input type="number" id="prod-qtde" step="0.01" min="0.01" value="1" required class="w-full px-3 py-2.5 bg-[var(--cor-fundo)]/60 border border-[var(--cor-escura)]/20 focus:bg-[var(--cor-superficie)] rounded-xl font-medium text-[var(--cor-escura)] outline-none focus:border-[var(--cor-primaria)]">
                     </div>
                     <div>
-                        <label class="block text-xs font-bold uppercase text-[var(--cor-escura)] mb-1">Medida *</label>
+                        <label class="block text-xs font-bold uppercase text-[var(--cor-escura)] mb-1">Unidade / Medida *</label>
                         <select id="prod-unidade" class="w-full px-2.5 py-2.5 bg-[var(--cor-fundo)]/60 border border-[var(--cor-escura)]/20 focus:bg-[var(--cor-superficie)] rounded-xl font-medium text-[var(--cor-escura)] outline-none focus:border-[var(--cor-primaria)]">
                             <option value="un">Unidade (un)</option>
                             <option value="kg">Peso (kg)</option>
@@ -739,18 +741,18 @@
                     </div>
                 </div>
 
-                <!-- Seção: Preços por Supermercado dentro da Edição/Cadastro -->
+                <!-- Seção: Preços Exclusivos por Supermercado -->
                 <div class="pt-2 border-t border-[var(--cor-fundo)] space-y-2.5">
                     <div class="flex items-center justify-between">
                         <label class="text-xs font-extrabold uppercase text-[var(--cor-secundaria)] flex items-center gap-1.5">
                             <i data-lucide="store" class="w-3.5 h-3.5"></i>
-                            <span>Preços por Supermercado (R$)</span>
+                            <span>Preços por Supermercado (Opcional)</span>
                         </label>
                         <button type="button" onclick="abrirModalSupermercados()" class="text-[11px] font-bold text-[var(--cor-primaria)] hover:underline">
                             + Novo Mercado
                         </button>
                     </div>
-                    <p class="text-[11px] text-[var(--cor-escura)]/65">Preencha os preços que você já pesquisou em cada supermercado (deixe em branco se não souber):</p>
+                    <p class="text-[11px] text-[var(--cor-escura)]/65">Informe o valor nos mercados onde já pesquisou (ou deixe vazio para preencher na hora da compra):</p>
                     <div id="modal-produto-lista-mercados" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 max-h-44 overflow-y-auto pr-1">
                         <!-- Inputs de preço por mercado gerados via JS -->
                     </div>
@@ -812,11 +814,6 @@
                         <span class="absolute left-3.5 top-3 font-extrabold text-[var(--cor-secundaria)]">R$</span>
                         <input type="number" id="cotacao-preco-input" step="0.01" min="0.01" required placeholder="0.00" class="w-full pl-11 pr-4 py-3 bg-[var(--cor-fundo)]/60 border-2 border-[var(--cor-primaria)]/40 focus:border-[var(--cor-primaria)] focus:bg-[var(--cor-superficie)] rounded-xl text-lg font-extrabold text-[var(--cor-primaria)] outline-none">
                     </div>
-                </div>
-
-                <div class="flex items-center gap-2">
-                    <input type="checkbox" id="cotacao-atualizar-base" checked class="w-4 h-4 accent-[var(--cor-primaria)] rounded">
-                    <label for="cotacao-atualizar-base" class="text-xs font-medium text-[var(--cor-escura)]">Definir também como preço atual do produto</label>
                 </div>
 
                 <div class="pt-2 flex gap-2.5">
@@ -1022,7 +1019,7 @@
         };
 
         // =========================================================================
-        // 2. DADOS BASE: SUPERMERCADOS, CATEGORIAS PADRÃO, PAGAMENTO E 28 ITENS
+        // 2. DADOS BASE: SUPERMERCADOS, CATEGORIAS PADRÃO, PAGAMENTO E 28 ITENS (SEM PREÇO BASE)
         // =========================================================================
         const SUPERMERCADOS_INICIAIS = [
             'Assaí Atacadista',
@@ -1049,48 +1046,49 @@
             { id: 'Dinheiro', icone: 'banknote' }
         ];
 
+        // 28 produtos pré-cadastrados sem preço base (cotações gerenciadas exclusivamente por supermercado)
         const PRODUTOS_INICIAIS = [
             // Verduras e Legumes (4)
-            { id: 'p1', nome: 'Tomate Italiano', marca: 'Hortifruti', categoria: 'Verduras e Legumes', preco: 7.49, qtde: 1, unidade: 'kg', precosMercados: { 'Assaí Atacadista': { preco: 6.99, data: '25/11/2026' }, 'Carrefour': { preco: 8.49, data: '26/11/2026' }, 'Atacadão': { preco: 7.29, data: '24/11/2026' } } },
-            { id: 'p2', nome: 'Batata Inglesa', marca: 'Hortifruti', categoria: 'Verduras e Legumes', preco: 5.29, qtde: 2, unidade: 'kg', precosMercados: { 'Atacadão': { preco: 4.89, data: '25/11/2026' }, 'Extra': { preco: 5.99, data: '27/11/2026' } } },
-            { id: 'p3', nome: 'Alface Crespa', marca: 'Horta Verde', categoria: 'Verduras e Legumes', preco: 3.49, qtde: 1, unidade: 'un', precosMercados: { 'Assaí Atacadista': { preco: 2.99, data: '26/11/2026' }, 'Carrefour': { preco: 3.89, data: '26/11/2026' } } },
-            { id: 'p4', nome: 'Cebola Branca', marca: 'Hortifruti', categoria: 'Verduras e Legumes', preco: 4.59, qtde: 1, unidade: 'kg', precosMercados: { 'Atacadão': { preco: 4.19, data: '25/11/2026' }, 'Assaí Atacadista': { preco: 4.49, data: '27/11/2026' } } },
+            { id: 'p1', nome: 'Tomate Italiano', marca: 'Hortifruti', categoria: 'Verduras e Legumes', qtde: 1, unidade: 'kg', precosMercados: {} },
+            { id: 'p2', nome: 'Batata Inglesa', marca: 'Hortifruti', categoria: 'Verduras e Legumes', qtde: 2, unidade: 'kg', precosMercados: {} },
+            { id: 'p3', nome: 'Alface Crespa', marca: 'Horta Verde', categoria: 'Verduras e Legumes', qtde: 1, unidade: 'un', precosMercados: {} },
+            { id: 'p4', nome: 'Cebola Branca', marca: 'Hortifruti', categoria: 'Verduras e Legumes', qtde: 1, unidade: 'kg', precosMercados: {} },
 
             // Produtos de Limpeza (4)
-            { id: 'p5', nome: 'Detergente Líquido Neutro 500ml', marca: 'Ypê', categoria: 'Produtos de Limpeza', preco: 2.39, qtde: 3, unidade: 'un', precosMercados: { 'Assaí Atacadista': { preco: 2.15, data: '28/11/2026' }, 'Atacadão': { preco: 2.19, data: '27/11/2026' }, 'Carrefour': { preco: 2.69, data: '28/11/2026' } } },
-            { id: 'p6', nome: 'Sabão em Pó 1.6kg', marca: 'Omo', categoria: 'Produtos de Limpeza', preco: 23.90, qtde: 1, unidade: 'pct', precosMercados: { 'Carrefour': { preco: 21.90, data: '26/11/2026' }, 'Assaí Atacadista': { preco: 22.80, data: '28/11/2026' }, 'Extra': { preco: 25.90, data: '25/11/2026' } } },
-            { id: 'p7', nome: 'Água Sanitária 2L', marca: 'Qboa', categoria: 'Produtos de Limpeza', preco: 6.49, qtde: 1, unidade: 'L', precosMercados: { 'Assaí Atacadista': { preco: 5.89, data: '27/11/2026' }, 'Atacadão': { preco: 6.10, data: '26/11/2026' } } },
-            { id: 'p8', nome: 'Amaciante Concentrado 1L', marca: 'Downy', categoria: 'Produtos de Limpeza', preco: 17.90, qtde: 1, unidade: 'L', precosMercados: { 'Atacadão': { preco: 15.90, data: '28/11/2026' }, 'Carrefour': { preco: 18.90, data: '27/11/2026' } } },
+            { id: 'p5', nome: 'Detergente Líquido Neutro 500ml', marca: 'Ypê', categoria: 'Produtos de Limpeza', qtde: 3, unidade: 'un', precosMercados: {} },
+            { id: 'p6', nome: 'Sabão em Pó 1.6kg', marca: 'Omo', categoria: 'Produtos de Limpeza', qtde: 1, unidade: 'pct', precosMercados: {} },
+            { id: 'p7', nome: 'Água Sanitária 2L', marca: 'Qboa', categoria: 'Produtos de Limpeza', qtde: 1, unidade: 'L', precosMercados: {} },
+            { id: 'p8', nome: 'Amaciante Concentrado 1L', marca: 'Downy', categoria: 'Produtos de Limpeza', qtde: 1, unidade: 'L', precosMercados: {} },
 
             // Frios e Laticínios (4)
-            { id: 'p9', nome: 'Queijo Muçarela Fatiado', marca: 'President', categoria: 'Frios e Laticínios', preco: 41.90, qtde: 0.5, unidade: 'kg', precosMercados: { 'Carrefour': { preco: 38.90, data: '28/11/2026' }, 'Assaí Atacadista': { preco: 39.90, data: '27/11/2026' }, 'Extra': { preco: 44.90, data: '26/11/2026' } } },
-            { id: 'p10', nome: 'Presunto Cozido', marca: 'Sadia', categoria: 'Frios e Laticínios', preco: 28.90, qtde: 0.4, unidade: 'kg', precosMercados: { 'Assaí Atacadista': { preco: 26.50, data: '28/11/2026' }, 'Carrefour': { preco: 29.90, data: '27/11/2026' } } },
-            { id: 'p11', nome: 'Leite Integral 1L', marca: 'Italac', categoria: 'Frios e Laticínios', preco: 4.59, qtde: 12, unidade: 'L', precosMercados: { 'Atacadão': { preco: 4.19, data: '29/11/2026' }, 'Assaí Atacadista': { preco: 4.29, data: '28/11/2026' }, 'Extra': { preco: 4.89, data: '27/11/2026' } } },
-            { id: 'p12', nome: 'Manteiga com Sal 200g', marca: 'Aviação', categoria: 'Frios e Laticínios', preco: 12.49, qtde: 1, unidade: 'un', precosMercados: { 'Carrefour': { preco: 10.90, data: '28/11/2026' }, 'Assaí Atacadista': { preco: 11.50, data: '27/11/2026' } } },
+            { id: 'p9', nome: 'Queijo Muçarela Fatiado', marca: 'President', categoria: 'Frios e Laticínios', qtde: 0.5, unidade: 'kg', precosMercados: {} },
+            { id: 'p10', nome: 'Presunto Cozido', marca: 'Sadia', categoria: 'Frios e Laticínios', qtde: 0.4, unidade: 'kg', precosMercados: {} },
+            { id: 'p11', nome: 'Leite Integral 1L', marca: 'Italac', categoria: 'Frios e Laticínios', qtde: 12, unidade: 'L', precosMercados: {} },
+            { id: 'p12', nome: 'Manteiga com Sal 200g', marca: 'Aviação', categoria: 'Frios e Laticínios', qtde: 1, unidade: 'un', precosMercados: {} },
 
             // Carnes e Aves (4)
-            { id: 'p13', nome: 'Peito de Frango sem Osso', marca: 'Seara', categoria: 'Carnes e Aves', preco: 18.90, qtde: 2, unidade: 'kg', precosMercados: { 'Atacadão': { preco: 16.90, data: '29/11/2026' }, 'Assaí Atacadista': { preco: 17.49, data: '28/11/2026' }, 'Carrefour': { preco: 19.90, data: '27/11/2026' } } },
-            { id: 'p14', nome: 'Carne Moída Patinho', marca: 'Friboi', categoria: 'Carnes e Aves', preco: 35.90, qtde: 1.5, unidade: 'kg', precosMercados: { 'Assaí Atacadista': { preco: 32.90, data: '29/11/2026' }, 'Extra': { preco: 37.90, data: '28/11/2026' } } },
-            { id: 'p15', nome: 'Linguiça Toscana', marca: 'Perdigão', categoria: 'Carnes e Aves', preco: 20.90, qtde: 1, unidade: 'kg', precosMercados: { 'Assaí Atacadista': { preco: 18.90, data: '28/11/2026' }, 'Atacadão': { preco: 19.50, data: '27/11/2026' } } },
-            { id: 'p16', nome: 'Contra Filé Bovino', marca: 'Swift', categoria: 'Carnes e Aves', preco: 45.90, qtde: 1.2, unidade: 'kg', precosMercados: { 'Atacadão': { preco: 41.90, data: '28/11/2026' }, 'Carrefour': { preco: 46.90, data: '29/11/2026' } } },
+            { id: 'p13', nome: 'Peito de Frango sem Osso', marca: 'Seara', categoria: 'Carnes e Aves', qtde: 2, unidade: 'kg', precosMercados: {} },
+            { id: 'p14', nome: 'Carne Moída Patinho', marca: 'Friboi', categoria: 'Carnes e Aves', qtde: 1.5, unidade: 'kg', precosMercados: {} },
+            { id: 'p15', nome: 'Linguiça Toscana', marca: 'Perdigão', categoria: 'Carnes e Aves', qtde: 1, unidade: 'kg', precosMercados: {} },
+            { id: 'p16', nome: 'Contra Filé Bovino', marca: 'Swift', categoria: 'Carnes e Aves', qtde: 1.2, unidade: 'kg', precosMercados: {} },
 
             // Bebidas (4)
-            { id: 'p17', nome: 'Refrigerante Cola 2L', marca: 'Coca-Cola', categoria: 'Bebidas', preco: 9.29, qtde: 2, unidade: 'L', precosMercados: { 'Atacadão': { preco: 8.39, data: '29/11/2026' }, 'Assaí Atacadista': { preco: 8.49, data: '28/11/2026' }, 'Extra': { preco: 9.99, data: '27/11/2026' } } },
-            { id: 'p18', nome: 'Suco de Laranja Integral 1.5L', marca: 'Natural One', categoria: 'Bebidas', preco: 14.50, qtde: 2, unidade: 'L', precosMercados: { 'Carrefour': { preco: 12.90, data: '28/11/2026' }, 'Assaí Atacadista': { preco: 13.49, data: '27/11/2026' } } },
-            { id: 'p19', nome: 'Água Mineral sem Gás 1.5L', marca: 'Crystal', categoria: 'Bebidas', preco: 2.59, qtde: 6, unidade: 'un', precosMercados: { 'Assaí Atacadista': { preco: 2.15, data: '29/11/2026' }, 'Atacadão': { preco: 2.19, data: '28/11/2026' } } },
-            { id: 'p20', nome: 'Café Torrado e Moído 500g', marca: 'Pilão', categoria: 'Bebidas', preco: 17.90, qtde: 2, unidade: 'pct', precosMercados: { 'Atacadão': { preco: 15.80, data: '29/11/2026' }, 'Assaí Atacadista': { preco: 16.20, data: '28/11/2026' }, 'Carrefour': { preco: 18.90, data: '27/11/2026' } } },
+            { id: 'p17', nome: 'Refrigerante Cola 2L', marca: 'Coca-Cola', categoria: 'Bebidas', qtde: 2, unidade: 'L', precosMercados: {} },
+            { id: 'p18', nome: 'Suco de Laranja Integral 1.5L', marca: 'Natural One', categoria: 'Bebidas', qtde: 2, unidade: 'L', precosMercados: {} },
+            { id: 'p19', nome: 'Água Mineral sem Gás 1.5L', marca: 'Crystal', categoria: 'Bebidas', qtde: 6, unidade: 'un', precosMercados: {} },
+            { id: 'p20', nome: 'Café Torrado e Moído 500g', marca: 'Pilão', categoria: 'Bebidas', qtde: 2, unidade: 'pct', precosMercados: {} },
 
             // Mercearia (4)
-            { id: 'p21', nome: 'Arroz Branco Tipo 1 5kg', marca: 'Camil', categoria: 'Mercearia', preco: 26.90, qtde: 1, unidade: 'pct', precosMercados: { 'Atacadão': { preco: 23.90, data: '29/11/2026' }, 'Assaí Atacadista': { preco: 24.50, data: '28/11/2026' }, 'Carrefour': { preco: 27.90, data: '27/11/2026' } } },
-            { id: 'p22', nome: 'Feijão Carioca 1kg', marca: 'Kicaldo', categoria: 'Mercearia', preco: 7.29, qtde: 2, unidade: 'pct', precosMercados: { 'Assaí Atacadista': { preco: 6.19, data: '29/11/2026' }, 'Atacadão': { preco: 6.39, data: '28/11/2026' } } },
-            { id: 'p23', nome: 'Azeite Extra Virgem 500ml', marca: 'Gallo', categoria: 'Mercearia', preco: 38.90, qtde: 1, unidade: 'ml', precosMercados: { 'Carrefour': { preco: 34.90, data: '28/11/2026' }, 'Extra': { preco: 41.90, data: '27/11/2026' } } },
-            { id: 'p24', nome: 'Macarrão Espaguete 500g', marca: 'Barilla', categoria: 'Mercearia', preco: 6.49, qtde: 3, unidade: 'g', precosMercados: { 'Carrefour': { preco: 5.49, data: '29/11/2026' }, 'Assaí Atacadista': { preco: 5.79, data: '28/11/2026' } } },
+            { id: 'p21', nome: 'Arroz Branco Tipo 1 5kg', marca: 'Camil', categoria: 'Mercearia', qtde: 1, unidade: 'pct', precosMercados: {} },
+            { id: 'p22', nome: 'Feijão Carioca 1kg', marca: 'Kicaldo', categoria: 'Mercearia', qtde: 2, unidade: 'pct', precosMercados: {} },
+            { id: 'p23', nome: 'Azeite Extra Virgem 500ml', marca: 'Gallo', categoria: 'Mercearia', qtde: 1, unidade: 'ml', precosMercados: {} },
+            { id: 'p24', nome: 'Macarrão Espaguete 500g', marca: 'Barilla', categoria: 'Mercearia', qtde: 3, unidade: 'g', precosMercados: {} },
 
             // Higiene Pessoal (4)
-            { id: 'p25', nome: 'Papel Higiênico Folha Dupla 12un', marca: 'Neve', categoria: 'Higiene Pessoal', preco: 21.90, qtde: 1, unidade: 'pct', precosMercados: { 'Assaí Atacadista': { preco: 19.49, data: '29/11/2026' }, 'Atacadão': { preco: 19.90, data: '28/11/2026' }, 'Carrefour': { preco: 23.50, data: '27/11/2026' } } },
-            { id: 'p26', nome: 'Creme Dental Total 12 90g', marca: 'Colgate', categoria: 'Higiene Pessoal', preco: 5.99, qtde: 3, unidade: 'g', precosMercados: { 'Atacadão': { preco: 4.89, data: '29/11/2026' }, 'Assaí Atacadista': { preco: 5.19, data: '28/11/2026' } } },
-            { id: 'p27', nome: 'Sabonete em Barra 85g', marca: 'Dove', categoria: 'Higiene Pessoal', preco: 4.19, qtde: 6, unidade: 'un', precosMercados: { 'Carrefour': { preco: 3.49, data: '28/11/2026' }, 'Assaí Atacadista': { preco: 3.69, data: '27/11/2026' } } },
-            { id: 'p28', nome: 'Shampoo Hidratação 400ml', marca: 'Pantene', categoria: 'Higiene Pessoal', preco: 18.90, qtde: 1, unidade: 'ml', precosMercados: { 'Assaí Atacadista': { preco: 16.50, data: '29/11/2026' }, 'Extra': { preco: 19.90, data: '28/11/2026' } } }
+            { id: 'p25', nome: 'Papel Higiênico Folha Dupla 12un', marca: 'Neve', categoria: 'Higiene Pessoal', qtde: 1, unidade: 'pct', precosMercados: {} },
+            { id: 'p26', nome: 'Creme Dental Total 12 90g', marca: 'Colgate', categoria: 'Higiene Pessoal', qtde: 3, unidade: 'g', precosMercados: {} },
+            { id: 'p27', nome: 'Sabonete em Barra 85g', marca: 'Dove', categoria: 'Higiene Pessoal', qtde: 6, unidade: 'un', precosMercados: {} },
+            { id: 'p28', nome: 'Shampoo Hidratação 400ml', marca: 'Pantene', categoria: 'Higiene Pessoal', qtde: 1, unidade: 'ml', precosMercados: {} }
         ];
 
         // =========================================================================
@@ -1362,6 +1360,8 @@
             if (!prod.precosMercados || typeof prod.precosMercados !== 'object') {
                 prod.precosMercados = {};
             }
+            // Garante remoção de preço base legado
+            delete prod.preco;
             return prod;
         }
 
@@ -1395,7 +1395,7 @@
                     aplicarTema(dados.temaId, false);
                 }
             } else {
-                // Primeiro acesso: cria catálogo inicial completo, categorias padrão e 3 itens exemplo
+                // Primeiro acesso: cria catálogo inicial completo sem preço base
                 estado.categorias = JSON.parse(JSON.stringify(CATEGORIAS_INICIAIS));
                 estado.supermercados = [...SUPERMERCADOS_INICIAIS];
                 estado.mercadoAtivo = SUPERMERCADOS_INICIAIS[0];
@@ -1406,9 +1406,6 @@
                 estado.descontos = 0;
                 estado.formaPagamento = 'Vale-Alimentação';
 
-                adicionarProdutoNaLista(estado.produtos[20], false); // Arroz
-                adicionarProdutoNaLista(estado.produtos[4], false);  // Detergente
-                adicionarProdutoNaLista(estado.produtos[12], false); // Peito de Frango
                 salvarDados();
             }
 
@@ -1443,7 +1440,6 @@
                 if (!backupLocal) aplicarDadosCarregados(null);
             }
 
-            // Sincronização periódica silenciosa a cada 20s caso mude em outro dispositivo
             intervaloSync = setInterval(async () => {
                 if (!usuarioAtual || salvandoAtivo) return;
                 try {
@@ -1594,7 +1590,6 @@
                     cat.icone = novoIcone;
                     cat.iconBg = novaCor;
 
-                    // Atualiza automaticamente todos os produtos e itens da lista vinculados
                     if (nomeAntigo !== novoNome) {
                         estado.produtos.forEach(p => {
                             if (p.categoria === nomeAntigo) p.categoria = novoNome;
@@ -1709,20 +1704,27 @@
         }
 
         // =========================================================================
-        // 8. GESTÃO DE SUPERMERCADOS & INTELIGÊNCIA DE MELHORES PREÇOS
+        // 8. GESTÃO DE SUPERMERCADOS & INTELIGÊNCIA DE MELHORES PREÇOS (SEM PREÇO BASE)
         // =========================================================================
         function dataAtualFormatada() {
             return new Date().toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit', year: 'numeric' });
+        }
+
+        function obterPrecoNoMercadoAtivo(prod) {
+            if (!prod || !prod.precosMercados) return 0;
+            const cotacao = prod.precosMercados[estado.mercadoAtivo];
+            return (cotacao && Number(cotacao.preco) > 0) ? Number(cotacao.preco) : 0;
         }
 
         function obterAnalisePrecosProduto(prod) {
             const entradas = Object.entries(prod.precosMercados || {}).filter(([_, info]) => info && Number(info.preco) > 0);
             if (entradas.length === 0) {
                 return {
-                    melhorPreco: prod.preco,
-                    melhorMercado: 'Preço Base',
+                    temCotacao: false,
+                    melhorPreco: 0,
+                    melhorMercado: '',
                     melhorData: '',
-                    maiorPreco: prod.preco,
+                    maiorPreco: 0,
                     economiaReais: 0,
                     economiaPct: 0,
                     listaMercadosOrdenada: []
@@ -1739,6 +1741,7 @@
             const economiaPct = maior.preco > 0 ? Math.round((economiaReais / maior.preco) * 100) : 0;
 
             return {
+                temCotacao: true,
                 melhorPreco: menor.preco,
                 melhorMercado: menor.mercado,
                 melhorData: menor.data,
@@ -1763,8 +1766,11 @@
                     if (cotacaoMercado && Number(cotacaoMercado.preco) > 0) {
                         totalEstimado += Number(cotacaoMercado.preco) * item.qtde;
                         itensCotadosNoMercado++;
-                    } else {
-                        totalEstimado += item.preco * item.qtde;
+                    } else if (item.preco > 0) {
+                        // Se não houver cotação específica naquele mercado, usa o menor preço conhecido ou o valor digitado na lista
+                        const analise = prod ? obterAnalisePrecosProduto(prod) : null;
+                        const refPreco = (analise && analise.temCotacao) ? analise.melhorPreco : item.preco;
+                        totalEstimado += refPreco * item.qtde;
                     }
                 });
 
@@ -1777,7 +1783,7 @@
             }).sort((a, b) => a.totalEstimado - b.totalEstimado);
         }
 
-        function registrarPrecoProdutoNoMercado(produtoId, mercado, preco, atualizarBase = true) {
+        function registrarPrecoProdutoNoMercado(produtoId, mercado, preco) {
             const prod = estado.produtos.find(p => p.id === produtoId);
             const valor = Number(preco);
             if (!prod || !mercado || isNaN(valor) || valor <= 0) return;
@@ -1787,10 +1793,6 @@
                 preco: valor,
                 data: dataAtualFormatada()
             };
-
-            if (atualizarBase) {
-                prod.preco = valor;
-            }
         }
 
         function selecionarSupermercadoAtivo(nomeMercado) {
@@ -2012,13 +2014,13 @@
                 document.getElementById('card-inicio-carrinho-mercado').textContent = `Mercado: ${estado.mercadoAtivo}`;
 
                 const simulacao = calcularSimulacaoCompraPorMercado();
-                if (simulacao.length > 0) {
+                if (simulacao.length > 0 && simulacao[0].totalEstimado > 0) {
                     const campeao = simulacao[0];
                     document.getElementById('card-inicio-melhor-mercado').textContent = campeao.mercado;
                     document.getElementById('card-inicio-melhor-mercado-valor').textContent = `Lista estimada: ${formatarMoeda(campeao.totalEstimado)}`;
                 } else {
                     document.getElementById('card-inicio-melhor-mercado').textContent = estado.mercadoAtivo;
-                    document.getElementById('card-inicio-melhor-mercado-valor').textContent = 'Adicione itens à lista';
+                    document.getElementById('card-inicio-melhor-mercado-valor').textContent = 'Informe preços ao comprar';
                 }
             }
         }
@@ -2087,7 +2089,7 @@
         }
 
         // =========================================================================
-        // 13. ABA 2: LISTA DE COMPRAS & AUTOCOMPLETE INTELIGENTE
+        // 13. ABA 2: LISTA DE COMPRAS & AUTOCOMPLETE COM BOTÃO COPIAR
         // =========================================================================
         const inputBuscaLista = document.getElementById('input-busca-lista');
         const dropdownAuto = document.getElementById('dropdown-autocomplete');
@@ -2119,25 +2121,47 @@
 
             let html = '';
 
-            semelhantes.slice(0, 7).forEach(prod => {
+            semelhantes.slice(0, 8).forEach(prod => {
                 const analise = obterAnalisePrecosProduto(prod);
-                const precoNoAtivo = prod.precosMercados && prod.precosMercados[estado.mercadoAtivo]
-                    ? prod.precosMercados[estado.mercadoAtivo].preco
-                    : prod.preco;
+                const precoNoAtivo = obterPrecoNoMercadoAtivo(prod);
 
                 html += `
-                    <div onclick="selecionarItemAutocomplete('${prod.id}')" class="p-3.5 hover:bg-[var(--cor-fundo)]/60 cursor-pointer flex items-center justify-between gap-3 transition-colors">
-                        <div>
+                    <div class="p-3 sm:p-3.5 hover:bg-[var(--cor-fundo)]/60 flex items-center justify-between gap-2.5 transition-colors">
+                        <!-- Área principal: clicar adiciona o item similar diretamente à lista -->
+                        <div onclick="selecionarItemAutocomplete('${prod.id}')" class="flex-1 cursor-pointer min-w-0">
                             <div class="flex flex-wrap items-center gap-1.5">
                                 <span class="font-bold text-[var(--cor-escura)] text-sm sm:text-base">${prod.nome}</span>
                                 <span class="text-xs font-semibold px-2 py-0.5 rounded-md bg-[var(--cor-fundo)] text-[var(--cor-escura)]">${prod.marca}</span>
                             </div>
                             <span class="text-xs text-[var(--cor-escura)]/70 block">${prod.categoria} • Padrão: ${prod.qtde} ${prod.unidade}</span>
-                            <span class="text-[11px] font-bold text-emerald-700">Menor preço: ${formatarMoeda(analise.melhorPreco)} (${analise.melhorMercado})</span>
+                            ${analise.temCotacao
+                                ? `<span class="text-[11px] font-bold text-emerald-700">Menor cotação: ${formatarMoeda(analise.melhorPreco)} (${analise.melhorMercado})</span>`
+                                : `<span class="text-[11px] font-semibold text-[var(--cor-escura)]/55">Sem cotação registrada ainda</span>`
+                            }
                         </div>
-                        <div class="text-right shrink-0">
-                            <span class="block font-extrabold text-[var(--cor-primaria)] text-sm sm:text-base">${formatarMoeda(precoNoAtivo)}</span>
-                            <span class="text-[11px] font-bold text-[var(--cor-secundaria)]">+ Adicionar</span>
+
+                        <!-- Ações à direita: Botão Copiar + Preço/Adicionar -->
+                        <div class="flex items-center gap-2 shrink-0">
+                            <button 
+                                type="button" 
+                                onclick="copiarProdutoParaCadastro('${prod.id}')" 
+                                title="Copiar dados deste produto para cadastrar uma variação (ex: outra marca ou tamanho)"
+                                class="px-2.5 py-2 rounded-xl bg-[var(--cor-secundaria)]/15 hover:bg-[var(--cor-secundaria)] text-[var(--cor-secundaria)] hover:text-white text-xs font-extrabold flex items-center gap-1 transition-colors border border-[var(--cor-secundaria)]/30"
+                            >
+                                <i data-lucide="copy" class="w-3.5 h-3.5"></i>
+                                <span>Copiar</span>
+                            </button>
+
+                            <button 
+                                type="button"
+                                onclick="selecionarItemAutocomplete('${prod.id}')"
+                                class="px-3 py-2 rounded-xl bg-[var(--cor-primaria)] hover:bg-[var(--cor-escura)] text-white text-right transition-colors shadow-2xs"
+                            >
+                                <span class="block font-extrabold text-xs sm:text-sm leading-tight">
+                                    ${precoNoAtivo > 0 ? formatarMoeda(precoNoAtivo) : 'R$ 0,00'}
+                                </span>
+                                <span class="block text-[10px] font-bold text-white/90">+ Adicionar</span>
+                            </button>
                         </div>
                     </div>
                 `;
@@ -2151,7 +2175,7 @@
                         </div>
                         <div>
                             <span class="font-bold text-sm block">+ Cadastrar agora "${termo}"</span>
-                            <span class="text-xs text-white/85">Salvar no catálogo com preço por supermercado e já pôr na lista</span>
+                            <span class="text-xs text-white/85">Criar novo produto no catálogo e já pôr na lista</span>
                         </div>
                     </div>
                     <i data-lucide="arrow-right" class="w-4 h-4 text-white"></i>
@@ -2171,10 +2195,37 @@
             }
         }
 
+        // Abre o modal de cadastro pré-preenchido com os dados de um item similar
+        function copiarProdutoParaCadastro(produtoId) {
+            const prod = estado.produtos.find(p => p.id === produtoId);
+            if (!prod) return;
+
+            document.getElementById('modal-produto-titulo').textContent = 'Cadastrar Cópia do Produto';
+            document.getElementById('prod-id').value = ''; // Vazio para salvar como NOVO produto
+            document.getElementById('prod-nome').value = prod.nome;
+            document.getElementById('prod-marca').value = prod.marca;
+            atualizarSelectsCategoriasUI(prod.categoria);
+            document.getElementById('prod-qtde').value = prod.qtde;
+            document.getElementById('prod-unidade').value = prod.unidade;
+            document.getElementById('prod-adicionar-lista').value = 'true'; // Já adiciona na lista ao salvar
+
+            document.getElementById('banner-copia-produto').classList.remove('hidden');
+            renderizarCamposMercadosModalProduto({});
+
+            dropdownAuto.classList.add('hidden');
+            document.getElementById('modal-produto').classList.remove('hidden');
+            lucide.createIcons();
+
+            setTimeout(() => {
+                const inputNome = document.getElementById('prod-nome');
+                inputNome.focus();
+                inputNome.select();
+            }, 100);
+        }
+
         function adicionarProdutoNaLista(prod, notificar = true) {
-            const precoInicial = prod.precosMercados && prod.precosMercados[estado.mercadoAtivo]
-                ? Number(prod.precosMercados[estado.mercadoAtivo].preco)
-                : Number(prod.preco);
+            // Preço inicial: se já houver cotação neste supermercado, usa; caso contrário, começa em R$ 0,00
+            const precoInicial = obterPrecoNoMercadoAtivo(prod);
 
             const existente = estado.listaCompras.find(i => i.produtoId === prod.id && !i.pego);
             if (existente) {
@@ -2205,14 +2256,18 @@
             item.pego = !item.pego;
 
             if (item.pego && item.preco > 0) {
-                registrarPrecoProdutoNoMercado(item.produtoId, estado.mercadoAtivo, item.preco, true);
+                registrarPrecoProdutoNoMercado(item.produtoId, estado.mercadoAtivo, item.preco);
             }
 
             salvarDados();
             renderizarListaCompras();
 
             if (item.pego) {
-                mostrarToast(`"${item.nome}" no carrinho (${estado.mercadoAtivo}: ${formatarMoeda(item.preco)})!`);
+                mostrarToast(
+                    item.preco > 0
+                        ? `"${item.nome}" no carrinho (${estado.mercadoAtivo}: ${formatarMoeda(item.preco)})!`
+                        : `"${item.nome}" no carrinho! Digite o preço quando quiser.`
+                );
             }
         }
 
@@ -2233,7 +2288,7 @@
             item[campo] = num;
 
             if (campo === 'preco' && num > 0) {
-                registrarPrecoProdutoNoMercado(item.produtoId, estado.mercadoAtivo, num, true);
+                registrarPrecoProdutoNoMercado(item.produtoId, estado.mercadoAtivo, num);
             }
 
             salvarDados();
@@ -2329,7 +2384,10 @@
                                 </div>
                                 <div class="flex flex-wrap items-center gap-2 mt-0.5">
                                     <span class="text-xs text-[var(--cor-secundaria)] font-medium">${item.categoria}</span>
-                                    ${analise ? `<span class="text-[11px] font-bold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-md">Menor: ${formatarMoeda(analise.melhorPreco)} (${analise.melhorMercado})</span>` : ''}
+                                    ${(analise && analise.temCotacao)
+                                        ? `<span class="text-[11px] font-bold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-md">Menor: ${formatarMoeda(analise.melhorPreco)} (${analise.melhorMercado})</span>`
+                                        : `<span class="text-[11px] text-[var(--cor-escura)]/55">Sem cotação anterior</span>`
+                                    }
                                 </div>
                             </div>
                         </div>
@@ -2351,13 +2409,14 @@
 
                             <span class="text-[var(--cor-escura)]/50 text-xs font-bold">x</span>
 
-                            <div class="flex items-center bg-[var(--cor-fundo)]/70 border border-[var(--cor-escura)]/20 rounded-xl px-2 py-1" title="Preço em ${estado.mercadoAtivo}">
+                            <div class="flex items-center bg-[var(--cor-fundo)]/70 border ${item.preco === 0 ? 'border-[var(--cor-primaria)]/50' : 'border-[var(--cor-escura)]/20'} rounded-xl px-2 py-1" title="Preço em ${estado.mercadoAtivo}">
                                 <span class="text-xs font-semibold text-[var(--cor-secundaria)] mr-1">R$</span>
                                 <input 
                                     type="number" 
                                     step="0.01" 
                                     min="0"
-                                    value="${item.preco.toFixed(2)}" 
+                                    value="${item.preco > 0 ? item.preco.toFixed(2) : ''}" 
+                                    placeholder="0.00"
                                     onchange="atualizarItemLista('${item.uid}', 'preco', this.value)"
                                     class="w-16 bg-transparent text-right font-bold text-sm text-[var(--cor-escura)] outline-none"
                                 >
@@ -2402,7 +2461,7 @@
                 const maiorTotal = simulacao[simulacao.length - 1].totalEstimado;
 
                 gridSimulador.innerHTML = simulacao.map((sim, idx) => {
-                    const ehCampeao = idx === 0;
+                    const ehCampeao = idx === 0 && sim.totalEstimado > 0;
                     const diferencaParaCampeao = sim.totalEstimado - menorTotal;
                     const economiaSobreMaisCaro = maiorTotal - sim.totalEstimado;
                     const faltamCotacoes = sim.totalItensLista - sim.itensCotadosNoMercado;
@@ -2416,7 +2475,7 @@
                                 </div>
                                 ${ehCampeao 
                                     ? '<span class="text-[10px] font-extrabold uppercase px-2 py-0.5 rounded-full bg-emerald-500 text-white shrink-0">Mais Barato</span>'
-                                    : `<span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-[var(--cor-primaria)]/15 text-[var(--cor-primaria)] shrink-0">+${formatarMoeda(diferencaParaCampeao)}</span>`
+                                    : (diferencaParaCampeao > 0 ? `<span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-[var(--cor-primaria)]/15 text-[var(--cor-primaria)] shrink-0">+${formatarMoeda(diferencaParaCampeao)}</span>` : '')
                                 }
                             </div>
 
@@ -2427,7 +2486,7 @@
                                     ? `<span class="block text-[11px] font-bold text-emerald-300 mt-0.5">Economia de até ${formatarMoeda(economiaSobreMaisCaro)}</span>` 
                                     : ''}
                                 ${faltamCotacoes > 0
-                                    ? `<span class="block text-[10px] ${ehCampeao ? 'text-amber-300' : 'text-amber-700'} mt-1">${faltamCotacoes} item(ns) usando preço base</span>`
+                                    ? `<span class="block text-[10px] ${ehCampeao ? 'text-amber-300' : 'text-amber-700'} mt-1">${faltamCotacoes} item(ns) ainda sem preço nesta loja</span>`
                                     : `<span class="block text-[10px] ${ehCampeao ? 'text-emerald-300' : 'text-emerald-700'} mt-1">100% da lista cotada nesta loja</span>`
                                 }
                             </div>
@@ -2478,7 +2537,7 @@
                             </div>
                         `;
                     }).join('')
-                    : `<div class="text-xs text-[var(--cor-escura)]/65 bg-[var(--cor-fundo)]/50 p-2.5 rounded-xl">Nenhum preço por mercado registrado ainda. Preço base: <strong>${formatarMoeda(prod.preco)}</strong>.</div>`;
+                    : `<div class="text-xs text-[var(--cor-escura)]/65 bg-[var(--cor-fundo)]/50 p-2.5 rounded-xl">Nenhum preço por mercado registrado ainda. Clique abaixo para informar.</div>`;
 
                 return `
                     <div class="bg-[var(--cor-superficie)] p-4 sm:p-5 rounded-2xl border border-[var(--cor-escura)]/10 shadow-xs flex flex-col justify-between gap-3">
@@ -2490,7 +2549,7 @@
                             </div>
                             ${analise.economiaReais > 0.01 
                                 ? `<span class="bg-emerald-600 text-white text-[11px] font-extrabold px-2.5 py-1 rounded-full shrink-0">Economize ${formatarMoeda(analise.economiaReais)} (-${analise.economiaPct}%)</span>`
-                                : `<span class="bg-[var(--cor-secundaria)]/15 text-[var(--cor-secundaria)] text-[11px] font-bold px-2.5 py-1 rounded-full shrink-0">${analise.melhorMercado}</span>`
+                                : (analise.temCotacao ? `<span class="bg-[var(--cor-secundaria)]/15 text-[var(--cor-secundaria)] text-[11px] font-bold px-2.5 py-1 rounded-full shrink-0">${analise.melhorMercado}</span>` : '')
                             }
                         </div>
 
@@ -2539,11 +2598,8 @@
 
             preencherSelectCotacaoRapida(estado.mercadoAtivo);
 
-            const precoAtualMercado = prod.precosMercados && prod.precosMercados[estado.mercadoAtivo]
-                ? prod.precosMercados[estado.mercadoAtivo].preco
-                : prod.preco;
-
-            document.getElementById('cotacao-preco-input').value = Number(precoAtualMercado).toFixed(2);
+            const precoAtualMercado = obterPrecoNoMercadoAtivo(prod);
+            document.getElementById('cotacao-preco-input').value = precoAtualMercado > 0 ? precoAtualMercado.toFixed(2) : '';
             document.getElementById('modal-cotacao-rapida').classList.remove('hidden');
             setTimeout(() => document.getElementById('cotacao-preco-input').focus(), 100);
         }
@@ -2558,11 +2614,10 @@
             const itemListaUid = document.getElementById('cotacao-item-lista-uid').value;
             const mercado = document.getElementById('cotacao-mercado-select').value;
             const preco = parseFloat(document.getElementById('cotacao-preco-input').value);
-            const atualizarBase = document.getElementById('cotacao-atualizar-base').checked;
 
             if (!prodId || !mercado || isNaN(preco) || preco <= 0) return;
 
-            registrarPrecoProdutoNoMercado(prodId, mercado, preco, atualizarBase);
+            registrarPrecoProdutoNoMercado(prodId, mercado, preco);
 
             if (itemListaUid && mercado === estado.mercadoAtivo) {
                 const itemLista = estado.listaCompras.find(i => i.uid === itemListaUid);
@@ -2576,7 +2631,7 @@
         }
 
         // =========================================================================
-        // 16. ABA 4: CADASTROS (CRIAÇÃO E EDIÇÃO COMPLETA DE PRODUTOS)
+        // 16. ABA 4: CADASTROS (CRIAÇÃO E EDIÇÃO COMPLETA DE PRODUTOS SEM PREÇO BASE)
         // =========================================================================
         function renderizarCatalogo() {
             const chipsContainer = document.getElementById('filtro-categorias-chips');
@@ -2615,8 +2670,10 @@
                                     </div>
                                     <p class="text-xs text-[var(--cor-escura)]/70">${prod.categoria} • Padrão: ${prod.qtde} ${prod.unidade}</p>
                                     <div class="flex flex-wrap items-center gap-2 pt-0.5">
-                                        <span class="text-sm font-extrabold text-[var(--cor-primaria)]">${formatarMoeda(prod.preco)} <span class="text-xs font-normal text-[var(--cor-escura)]/60">/ ${prod.unidade}</span></span>
-                                        ${qtdMercados > 0 ? `<span class="text-[11px] font-bold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-md">Menor: ${formatarMoeda(analise.melhorPreco)} (${analise.melhorMercado})</span>` : ''}
+                                        ${analise.temCotacao 
+                                            ? `<span class="text-xs font-extrabold text-emerald-700 bg-emerald-50 px-2.5 py-1 rounded-lg">Menor: ${formatarMoeda(analise.melhorPreco)} / ${prod.unidade} (${analise.melhorMercado})</span>`
+                                            : `<span class="text-xs font-semibold text-[var(--cor-escura)]/55 bg-[var(--cor-fundo)]/70 px-2.5 py-1 rounded-lg">Sem cotação registrada</span>`
+                                        }
                                     </div>
                                 </div>
                             </div>
@@ -2624,7 +2681,7 @@
                             <div class="flex items-center justify-between gap-2 pt-2.5 border-t border-[var(--cor-fundo)]">
                                 <button onclick="abrirModalCotacaoRapida('${prod.id}')" class="px-3 py-2 bg-[var(--cor-secundaria)]/10 hover:bg-[var(--cor-secundaria)] text-[var(--cor-secundaria)] hover:text-white rounded-xl text-xs font-bold flex items-center gap-1.5 transition-colors">
                                     <i data-lucide="tag" class="w-3.5 h-3.5"></i>
-                                    <span>Cotar Preço (${qtdMercados})</span>
+                                    <span>Preços (${qtdMercados})</span>
                                 </button>
 
                                 <div class="flex items-center gap-1.5">
@@ -2692,10 +2749,10 @@
                 ? estado.filtroCategoriaCatalogo
                 : (estado.categorias[0] ? estado.categorias[0].nome : '');
             atualizarSelectsCategoriasUI(catPadrao);
-            document.getElementById('prod-preco').value = '';
             document.getElementById('prod-qtde').value = '1';
             document.getElementById('prod-unidade').value = 'un';
             document.getElementById('prod-adicionar-lista').value = adicionarNaListaDepois ? 'true' : 'false';
+            document.getElementById('banner-copia-produto').classList.add('hidden');
 
             renderizarCamposMercadosModalProduto({});
             dropdownAuto.classList.add('hidden');
@@ -2708,15 +2765,15 @@
             const prod = estado.produtos.find(p => p.id === id);
             if (!prod) return;
 
-            document.getElementById('modal-produto-titulo').textContent = 'Editar Produto & Preços';
+            document.getElementById('modal-produto-titulo').textContent = 'Editar Produto & Preços por Mercado';
             document.getElementById('prod-id').value = prod.id;
             document.getElementById('prod-nome').value = prod.nome;
             document.getElementById('prod-marca').value = prod.marca;
             atualizarSelectsCategoriasUI(prod.categoria);
-            document.getElementById('prod-preco').value = Number(prod.preco).toFixed(2);
             document.getElementById('prod-qtde').value = prod.qtde;
             document.getElementById('prod-unidade').value = prod.unidade;
             document.getElementById('prod-adicionar-lista').value = 'false';
+            document.getElementById('banner-copia-produto').classList.add('hidden');
 
             renderizarCamposMercadosModalProduto(prod.precosMercados || {});
             document.getElementById('modal-produto').classList.remove('hidden');
@@ -2725,6 +2782,7 @@
 
         function fecharModalProduto() {
             document.getElementById('modal-produto').classList.add('hidden');
+            document.getElementById('banner-copia-produto').classList.add('hidden');
         }
 
         function salvarProdutoFormulario(e) {
@@ -2733,7 +2791,6 @@
             const nome = document.getElementById('prod-nome').value.trim();
             const marca = document.getElementById('prod-marca').value.trim();
             const categoria = document.getElementById('prod-categoria').value;
-            const preco = parseFloat(document.getElementById('prod-preco').value) || 0;
             const qtde = parseFloat(document.getElementById('prod-qtde').value) || 1;
             const unidade = document.getElementById('prod-unidade').value;
             const addLista = document.getElementById('prod-adicionar-lista').value === 'true';
@@ -2748,20 +2805,28 @@
                 }
             });
 
-            if (Object.keys(novosPrecosMercados).length === 0 && preco > 0) {
-                novosPrecosMercados[estado.mercadoAtivo] = { preco, data: dataHoje };
-            }
-
             if (id) {
                 const prod = estado.produtos.find(p => p.id === id);
                 if (prod) {
                     prod.nome = nome;
                     prod.marca = marca;
                     prod.categoria = categoria;
-                    prod.preco = preco;
                     prod.qtde = qtde;
                     prod.unidade = unidade;
-                    prod.precosMercados = { ...(prod.precosMercados || {}), ...novosPrecosMercados };
+
+                    // Atualiza ou limpa os preços por supermercado conforme preenchido no modal
+                    const mapaAtualizado = {};
+                    document.querySelectorAll('[data-mercado-input]').forEach(inp => {
+                        const mercado = inp.getAttribute('data-mercado-input');
+                        const val = parseFloat(inp.value);
+                        if (!isNaN(val) && val > 0) {
+                            const dataAnterior = prod.precosMercados && prod.precosMercados[mercado] && Number(prod.precosMercados[mercado].preco) === val
+                                ? prod.precosMercados[mercado].data
+                                : dataHoje;
+                            mapaAtualizado[mercado] = { preco: val, data: dataAnterior };
+                        }
+                    });
+                    prod.precosMercados = mapaAtualizado;
                 }
                 mostrarToast('Produto atualizado com sucesso!');
             } else {
@@ -2770,7 +2835,6 @@
                     nome,
                     marca,
                     categoria,
-                    preco,
                     qtde,
                     unidade,
                     precosMercados: novosPrecosMercados
@@ -2838,7 +2902,7 @@
                             <span class="text-xs font-bold text-[var(--cor-escura)]/50">x</span>
                             <div class="flex items-center bg-[var(--cor-fundo)]/70 border border-[var(--cor-escura)]/20 rounded-xl px-2 py-1">
                                 <span class="text-xs font-semibold text-[var(--cor-secundaria)] mr-1">R$</span>
-                                <input type="number" step="0.01" min="0" value="${item.preco.toFixed(2)}" onchange="atualizarItemLista('${item.uid}', 'preco', this.value); renderizarAbaCarrinho();" class="w-16 bg-transparent text-right font-bold text-xs text-[var(--cor-escura)] outline-none">
+                                <input type="number" step="0.01" min="0" value="${item.preco > 0 ? item.preco.toFixed(2) : ''}" placeholder="0.00" onchange="atualizarItemLista('${item.uid}', 'preco', this.value); renderizarAbaCarrinho();" class="w-16 bg-transparent text-right font-bold text-xs text-[var(--cor-escura)] outline-none">
                             </div>
                             <span class="font-extrabold text-sm sm:text-base text-[var(--cor-primaria)] min-w-[72px] text-right">${formatarMoeda(item.qtde * item.preco)}</span>
                             <button onclick="togglePegoPrateleira('${item.uid}'); renderizarAbaCarrinho();" title="Devolver para prateleira" class="text-[var(--cor-escura)]/50 hover:text-[var(--cor-primaria)] p-1.5 rounded-lg hover:bg-[var(--cor-fundo)]">
@@ -2895,7 +2959,9 @@
             const dataHoje = dataAtualFormatada();
 
             itensPegos.forEach(item => {
-                registrarPrecoProdutoNoMercado(item.produtoId, mercado, item.preco, true);
+                if (item.preco > 0) {
+                    registrarPrecoProdutoNoMercado(item.produtoId, mercado, item.preco);
+                }
             });
 
             estado.historicoCompras.unshift({
