@@ -121,7 +121,7 @@
                 <p class="text-xs text-white/85 mt-1 font-medium">Gestão inteligente & comparativo de mercados</p>
 
                 <div class="mt-3 flex items-center justify-center gap-2 flex-wrap">
-                    <span class="px-2.5 py-0.5 rounded-full bg-black/25 text-[10px] font-bold tracking-wider text-white/95">v04122026-7</span>
+                    <span class="px-2.5 py-0.5 rounded-full bg-black/25 text-[10px] font-bold tracking-wider text-white/95">v04122026-9</span>
                     <button type="button" id="btn-instalar-login" onclick="acionarInstalacaoAndroid()" class="px-2.5 py-0.5 rounded-full bg-white text-[var(--cor-escura)] text-[10px] font-extrabold tracking-wide flex items-center gap-1 shadow-xs hover:bg-white/90 transition-colors">
                         <i data-lucide="download" class="w-3 h-3"></i> Instalar App
                     </button>
@@ -195,7 +195,7 @@
                 <!-- Badge de Versão Centralizado (2ª linha centralizada no mobile; centro absoluto em telas >= sm) -->
                 <div class="order-3 sm:order-none w-full sm:w-auto flex items-center justify-center sm:absolute sm:left-1/2 sm:-translate-x-1/2 pointer-events-none pt-1.5 sm:pt-0 border-t border-white/10 sm:border-t-0">
                     <span id="header-app-version" class="px-3 py-0.5 rounded-full bg-white/10 border border-white/20 text-[10px] sm:text-xs font-extrabold tracking-wider text-white/95 whitespace-nowrap">
-                        v04122026-7
+                        v04122026-9
                     </span>
                 </div>
 
@@ -904,8 +904,22 @@
         // =========================================================================
         // 0. CONTROLE DE VERSÃO DO APLICATIVO
         // =========================================================================
-        const APP_VERSION = 'v04122026-8';
+        const APP_VERSION = 'v04122026-9';
         let editandoCampoMoeda = false;
+
+        let estado = {
+            produtos: [],
+            listaCompras: [],
+            supermercados: [],
+            mercadoAtivo: 'Nagumo',
+            categorias: {},
+            taxas: 0,
+            formaPagamento: 'Cartão de Débito',
+            historicoCompras: [],
+            abaAtual: 'inicio',
+            filtroCategoriaCatalogo: 'Todas',
+            paletaCores: 'padrao'
+        };
 
         // =========================================================================
         // 1. UTILITÁRIOS DE ORDENAÇÃO ALFABÉTICA (PT-BR) E MÁSCARA DE MOEDA (R$)
@@ -1323,6 +1337,58 @@
                 concluirLogin({ uid: uid, email: email, nome: nomePadrao });
             }
         }
+
+        function concluirLogin(dadosUsuario) {
+            usuarioAtual = {
+                uid: dadosUsuario.uid,
+                email: dadosUsuario.email,
+                nome: dadosUsuario.nome || 'Usuário'
+            };
+            try {
+                localStorage.setItem('compras_mes_sessao_usuario', JSON.stringify(usuarioAtual));
+            } catch (e) {}
+
+            const telaAuth = document.getElementById('tela-autenticacao');
+            if (telaAuth) telaAuth.classList.add('hidden');
+
+            const headerNome = document.getElementById('header-usuario-nome');
+            if (headerNome) headerNome.textContent = usuarioAtual.nome;
+
+            carregarDadosDoUsuario(usuarioAtual.uid);
+        }
+
+        function sairDaConta() {
+            if (listenerDadosRef) {
+                listenerDadosRef.off();
+                listenerDadosRef = null;
+            }
+            usuarioAtual = null;
+            try {
+                localStorage.removeItem('compras_mes_sessao_usuario');
+            } catch (e) {}
+
+            const telaAuth = document.getElementById('tela-autenticacao');
+            if (telaAuth) telaAuth.classList.remove('hidden');
+            const senhaInput = document.getElementById('auth-senha');
+            if (senhaInput) senhaInput.value = '';
+            alternarModoAuth('login');
+        }
+
+        function verificarSessaoSalva() {
+            try {
+                const salva = localStorage.getItem('compras_mes_sessao_usuario');
+                if (salva) {
+                    const parsed = JSON.parse(salva);
+                    if (parsed && parsed.uid && parsed.email) {
+                        concluirLogin(parsed);
+                        return;
+                    }
+                }
+            } catch (e) {}
+            const telaAuth = document.getElementById('tela-autenticacao');
+            if (telaAuth) telaAuth.classList.remove('hidden');
+        }
+
         function normalizarProdutos(lista, mercadoPadraoMigracao) {
             const mercadoFallback = mercadoPadraoMigracao || (estado && estado.mercadoAtivo) || 'Nagumo';
             return (lista || []).filter(Boolean).map(function(p) {
@@ -2154,20 +2220,6 @@
             salvarDados();
             atualizarInterfaceCompleta();
             mostrarToast(item.pego ? 'Item colocado no carrinho!' : 'Item devolvido para a lista.');
-        }
-
-        function atualizarPrecoItemListaMascara(uid, inputEl) {
-            editandoCampoMoeda = true;
-            const valorFloat = aplicarMascaraMoeda(inputEl, false);
-            const item = estado.listaCompras.find(function(i) { return i.uid === uid; });
-            if (!item) return;
-
-            item.preco = valorFloat;
-            if (valorFloat > 0) {
-                registrarPrecoProdutoNoMercado(item.produtoId, estado.mercadoAtivo, valorFloat);
-            }
-
-            atualizarTotaisNaTelaSemReRender(uid);
         }
 
         function atualizarItemLista(uid, campo, valor) {
