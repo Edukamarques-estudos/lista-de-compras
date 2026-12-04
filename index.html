@@ -904,7 +904,7 @@
         // =========================================================================
         // 0. CONTROLE DE VERSÃO DO APLICATIVO
         // =========================================================================
-        const APP_VERSION = 'v04122026-7';
+        const APP_VERSION = 'v04122026-8';
         let editandoCampoMoeda = false;
 
         // =========================================================================
@@ -1323,60 +1323,38 @@
                 concluirLogin({ uid: uid, email: email, nome: nomePadrao });
             }
         }
-
-        function concluirLogin(sessao) {
-            usuarioAtual = sessao;
-            localStorage.setItem('compras_mes_sessao_ativa', JSON.stringify(sessao));
-            document.getElementById('tela-autenticacao').classList.add('hidden');
-            document.getElementById('header-usuario-nome').textContent = sessao.nome;
-            carregarDadosDoUsuario(sessao.uid);
-        }
-
-        function sairDaConta() {
-            if (listenerDadosRef) {
-                listenerDadosRef.off();
-                listenerDadosRef = null;
-            }
-            usuarioAtual = null;
-            localStorage.removeItem('compras_mes_sessao_ativa');
-            document.getElementById('tela-autenticacao').classList.remove('hidden');
-            alternarModoAuth('login');
-        }
-
-        function verificarSessaoSalva() {
-            try {
-                const raw = localStorage.getItem('compras_mes_sessao_ativa');
-                if (raw) {
-                    const sessao = JSON.parse(raw);
-                    if (sessao && sessao.uid && sessao.email) {
-                        concluirLogin(sessao);
-                        return;
-                    }
-                }
-            } catch (e) {}
-            document.getElementById('tela-autenticacao').classList.remove('hidden');
-        }
-
-        // =========================================================================
-        // 5. ESTADO GLOBAL DA APLICAÇÃO & PERSISTÊNCIA NA NUVEM
-        // =========================================================================
-        let estado = {
-            produtos: [],
-            listaCompras: [],
-            supermercados: [...SUPERMERCADOS_PADRAO],
-            mercadoAtivo: 'Nagumo',
-            categorias: JSON.parse(JSON.stringify(CATEGORIAS_PADRAO)),
-            taxas: 0,
-            formaPagamento: 'Cartão de Débito',
-            historicoCompras: [],
-            abaAtual: 'inicio',
-            filtroCategoriaCatalogo: 'Todas',
-            paletaCores: 'padrao'
-        };
-
-        function normalizarProdutos(lista) {
+        function normalizarProdutos(lista, mercadoPadraoMigracao) {
+            const mercadoFallback = mercadoPadraoMigracao || (estado && estado.mercadoAtivo) || 'Nagumo';
             return (lista || []).filter(Boolean).map(function(p) {
                 const precosMercados = (p.precosMercados && typeof p.precosMercados === 'object') ? Object.assign({}, p.precosMercados) : {};
+                const histArray = Array.isArray(p.historicoPrecos) ? p.historicoPrecos : (p.historicoPrecos ? Object.values(p.historicoPrecos) : []);
+
+                // Migração automática de preços salvos no formato antigo (preco / precoBase / historicoPrecos)
+                const temPrecoNoMapa = Object.keys(precosMercados).some(function(k) {
+                    return Number(precosMercados[k]) > 0;
+                });
+
+                if (!temPrecoNoMapa) {
+                    // 1. Tenta recuperar pelo histórico de preços registrado anteriormente
+                    histArray.forEach(function(reg) {
+                        if (reg && Number(reg.preco) > 0) {
+                            const mNome = String(reg.mercado || mercadoFallback).trim();
+                            precosMercados[mNome] = Number(reg.preco);
+                        }
+                    });
+
+                    // 2. Se ainda não houver preço no mapa, recupera dos campos legados (preco, precoBase, valor, ultimoPreco)
+                    const aindaSemPreco = !Object.keys(precosMercados).some(function(k) {
+                        return Number(precosMercados[k]) > 0;
+                    });
+                    if (aindaSemPreco) {
+                        const precoLegado = Number(p.preco || p.precoBase || p.valor || p.ultimoPreco || 0);
+                        if (precoLegado > 0) {
+                            precosMercados[mercadoFallback] = precoLegado;
+                        }
+                    }
+                }
+
                 return {
                     id: p.id || ('p_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6)),
                     nome: p.nome || 'Produto sem nome',
@@ -1386,7 +1364,7 @@
                     unidade: p.unidade || 'un',
                     favorito: Boolean(p.favorito),
                     precosMercados: precosMercados,
-                    historicoPrecos: Array.isArray(p.historicoPrecos) ? p.historicoPrecos : (p.historicoPrecos ? Object.values(p.historicoPrecos) : [])
+                    historicoPrecos: histArray
                 };
             }).sort(function(a, b) {
                 return compararTextoPtBr(a.nome, b.nome);
@@ -1395,18 +1373,40 @@
 
         function aplicarDadosCarregados(dados) {
             if (dados && typeof dados === 'object') {
-                const listaProdutosRaw = Array.isArray(dados.produtos) ? dados.produtos : Object.values(dados.produtos || {});
-                estado.produtos = listaProdutosRaw.length > 0 ? normalizarProdutos(listaProdutosRaw) : normalizarProdutos(PRODUTOS_INICIAIS);
-
-                const listaComprasRaw = Array.isArray(dados.listaCompras) ? dados.listaCompras : Object.values(dados.listaCompras || {});
-                estado.listaCompras = listaComprasRaw.filter(Boolean);
-
                 const mercadosRaw = Array.isArray(dados.supermercados) ? dados.supermercados : Object.values(dados.supermercados || {});
                 estado.supermercados = (mercadosRaw.length > 0 ? mercadosRaw : [...SUPERMERCADOS_PADRAO]).sort(compararTextoPtBr);
 
                 estado.mercadoAtivo = dados.mercadoAtivo && estado.supermercados.indexOf(dados.mercadoAtivo) !== -1
                     ? dados.mercadoAtivo
                     : estado.supermercados[0];
+
+                const listaProdutosRaw = Array.isArray(dados.produtos) ? dados.produtos : Object.values(dados.produtos || {});
+                estado.produtos = listaProdutosRaw.length > 0
+                    ? normalizarProdutos(listaProdutosRaw, estado.mercadoAtivo)
+                    : normalizarProdutos(PRODUTOS_INICIAIS, estado.mercadoAtivo);
+
+                // Garante que qualquer mercado encontrado nos preços migrados esteja na lista de supermercados
+                estado.produtos.forEach(function(prod) {
+                    if (prod.precosMercados) {
+                        Object.keys(prod.precosMercados).forEach(function(m) {
+                            if (Number(prod.precosMercados[m]) > 0 && estado.supermercados.indexOf(m) === -1) {
+                                estado.supermercados.push(m);
+                            }
+                        });
+                    }
+                });
+                estado.supermercados.sort(compararTextoPtBr);
+
+                const listaComprasRaw = Array.isArray(dados.listaCompras) ? dados.listaCompras : Object.values(dados.listaCompras || {});
+                estado.listaCompras = listaComprasRaw.filter(Boolean).map(function(item) {
+                    if (!(Number(item.preco) > 0)) {
+                        const prodRef = estado.produtos.find(function(p) { return p.id === item.produtoId; });
+                        if (prodRef && prodRef.precosMercados && Number(prodRef.precosMercados[estado.mercadoAtivo]) > 0) {
+                            item.preco = Number(prodRef.precosMercados[estado.mercadoAtivo]);
+                        }
+                    }
+                    return item;
+                });
 
                 estado.categorias = (dados.categorias && typeof dados.categorias === 'object' && Object.keys(dados.categorias).length > 0)
                     ? dados.categorias
