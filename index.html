@@ -41,33 +41,36 @@
 <body class="pb-28 bg-[var(--cor-fundo)] text-[var(--cor-escura)]">
 
     <!-- =========================================================
-         BARRA SUPERIOR FIXA (LOGO, VERSÃO CENTRALIZADA, MERCADO ATIVO, TEMAS, CARRINHO E SAIR)
+         TELA DE LOGIN / CADASTRO (ISOLAMENTO AUTOMÁTICO POR USUÁRIO NO RTDB)
     ========================================================== -->
-    <header class="sticky top-0 z-40 bg-[var(--cor-escura)] text-white shadow-lg border-b border-[var(--cor-secundaria)]/50">
-        <div class="max-w-6xl mx-auto px-3 sm:px-4 py-3 flex items-center justify-between gap-2 relative">
-            <!-- Logo / Título -->
-            <div onclick="mudarAba('inicio')" class="flex items-center gap-2.5 cursor-pointer select-none min-w-0 z-10">
-                <div class="bg-[var(--cor-primaria)] p-2 rounded-xl text-white shadow-sm shrink-0">
-                    <i data-lucide="shopping-bag" class="w-5 h-5 sm:w-6 sm:h-6 stroke-[2.5]"></i>
+    <div id="tela-autenticacao" class="fixed inset-0 z-50 bg-[var(--cor-escura)] flex items-center justify-center p-4 overflow-y-auto">
+        <div class="bg-[var(--cor-superficie)] w-full max-w-md rounded-3xl shadow-2xl overflow-hidden border-2 border-[var(--cor-secundaria)] fade-in my-auto">
+            <!-- Cabeçalho da Tela de Acesso -->
+            <div class="bg-[var(--cor-escura)] text-white p-6 text-center border-b-4 border-[var(--cor-primaria)]">
+                <div class="w-14 h-14 bg-[var(--cor-primaria)] rounded-2xl flex items-center justify-center mx-auto mb-3 shadow-lg">
+                    <i data-lucide="shopping-bag" class="w-8 h-8 text-white"></i>
                 </div>
-                <div class="min-w-0">
-                    <h1 class="font-extrabold text-base sm:text-xl leading-tight tracking-tight text-white truncate">Compras do Mês</h1>
-                    <div class="flex items-center gap-1.5">
-                        <span id="status-nuvem-dot" class="w-2 h-2 rounded-full bg-emerald-400 shrink-0" title="Sincronizado com Firebase"></span>
-                        <p id="usuario-logado-email" class="text-[11px] text-white/80 truncate max-w-[90px] sm:max-w-[160px]">Conectado</p>
-                    </div>
-                </div>
+                <h1 class="text-2xl font-extrabold tracking-tight">Compras do Mês</h1>
+                <p class="text-xs text-white/80 mt-1">Sincronização individual &amp; comparativo por supermercado</p>
             </div>
 
-            <!-- Badge de Versão Centralizado no Cabeçalho -->
-            <div class="flex items-center justify-center sm:absolute sm:left-1/2 sm:-translate-x-1/2 pointer-events-none">
-                <span id="header-app-version" class="px-2.5 sm:px-3 py-1 rounded-full bg-white/10 border border-white/20 text-[10px] sm:text-xs font-extrabold tracking-wider text-white/90 shadow-xs backdrop-blur-xs whitespace-nowrap">
-                    v03122026-1
-                </span>
+            <!-- Abas Entrar / Criar Conta -->
+            <div class="flex border-b border-[var(--cor-fundo)] bg-[var(--cor-fundo)]/50">
+                <button type="button" id="btn-modo-login" onclick="alternarModoAuth('login')" class="flex-1 py-3.5 text-sm font-extrabold border-b-4 border-[var(--cor-primaria)] text-[var(--cor-escura)] bg-[var(--cor-superficie)] transition-all">
+                    Entrar na Conta
+                </button>
+                <button type="button" id="btn-modo-cadastro" onclick="alternarModoAuth('cadastro')" class="flex-1 py-3.5 text-sm font-bold border-b-4 border-transparent text-[var(--cor-escura)]/60 hover:text-[var(--cor-escura)] transition-all">
+                    Criar Nova Conta
+                </button>
             </div>
 
-            <!-- Controles Direitos: Mercado Ativo + Seletor de Temas + Carrinho + Sair -->
-            <div class="flex items-center gap-1.5 sm:gap-2 shrink-0 z-10">
+            <!-- Formulário de Login / Cadastro -->
+            <form id="form-auth" onsubmit="processarAutenticacao(event)" class="p-6 space-y-4">
+                <div id="campo-nome-cadastro" class="hidden">
+                    <label class="block text-xs font-bold uppercase text-[var(--cor-escura)] mb-1">Seu Nome</label>
+                    <div class="relative">
+                        <i data-lucide="user" class="w-4 h-4 text-[var(--cor-secundaria)] absolute left-3.5 top-3.5"></i>
+                        <input type="text" id="auth-nome" placeholder="Como deseja ser chamado" class="w-full pl-10 pr-3.5 py-2.5 bg-[var(--cor-fundo)]/60 border border-[var(--cor-escura)]/20 focus:bg-[var(--cor-superficie)] rounded-xl text-sm font-medium outline-none focus:border-[var(--cor-primaria)]">
                     </div>
                 </div>
 
@@ -98,12 +101,12 @@
     </div>
 
     <!-- =========================================================
-         BARRA SUPERIOR FIXA (LOGO, MERCADO ATIVO, TEMAS, CARRINHO E SAIR)
+         BARRA SUPERIOR FIXA (LOGO, VERSÃO CENTRALIZADA, MERCADO ATIVO, TEMAS, CARRINHO E SAIR)
     ========================================================== -->
     <header class="sticky top-0 z-40 bg-[var(--cor-escura)] text-white shadow-lg border-b border-[var(--cor-secundaria)]/50">
-        <div class="max-w-6xl mx-auto px-3 sm:px-4 py-3 flex items-center justify-between gap-2">
+        <div class="max-w-6xl mx-auto px-3 sm:px-4 py-3 flex items-center justify-between gap-2 relative">
             <!-- Logo / Título -->
-            <div onclick="mudarAba('inicio')" class="flex items-center gap-2.5 cursor-pointer select-none min-w-0">
+            <div onclick="mudarAba('inicio')" class="flex items-center gap-2.5 cursor-pointer select-none min-w-0 z-10">
                 <div class="bg-[var(--cor-primaria)] p-2 rounded-xl text-white shadow-sm shrink-0">
                     <i data-lucide="shopping-bag" class="w-5 h-5 sm:w-6 sm:h-6 stroke-[2.5]"></i>
                 </div>
@@ -111,13 +114,20 @@
                     <h1 class="font-extrabold text-base sm:text-xl leading-tight tracking-tight text-white truncate">Compras do Mês</h1>
                     <div class="flex items-center gap-1.5">
                         <span id="status-nuvem-dot" class="w-2 h-2 rounded-full bg-emerald-400 shrink-0" title="Sincronizado com Firebase"></span>
-                        <p id="usuario-logado-email" class="text-[11px] text-white/80 truncate max-w-[100px] sm:max-w-[180px]">Conectado</p>
+                        <p id="usuario-logado-email" class="text-[11px] text-white/80 truncate max-w-[90px] sm:max-w-[160px]">Conectado</p>
                     </div>
                 </div>
             </div>
 
+            <!-- Badge de Versão Centralizado no Cabeçalho -->
+            <div class="flex items-center justify-center sm:absolute sm:left-1/2 sm:-translate-x-1/2 pointer-events-none">
+                <span id="header-app-version" class="px-2.5 sm:px-3 py-1 rounded-full bg-white/10 border border-white/20 text-[10px] sm:text-xs font-extrabold tracking-wider text-white/90 shadow-xs backdrop-blur-xs whitespace-nowrap">
+                    v03122026-1
+                </span>
+            </div>
+
             <!-- Controles Direitos: Mercado Ativo + Seletor de Temas + Carrinho + Sair -->
-            <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+            <div class="flex items-center gap-1.5 sm:gap-2 shrink-0 z-10">
 
                 <!-- Botão Mercado Ativo -->
                 <button type="button" onclick="abrirModalSupermercados()" title="Gerenciar Supermercados" class="hidden sm:flex items-center gap-1.5 px-3 py-2.5 rounded-2xl bg-white/10 hover:bg-[var(--cor-secundaria)] text-white border border-white/15 transition-all">
