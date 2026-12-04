@@ -11,7 +11,7 @@
     <!-- Lucide Icons -->
     <script src="https://unpkg.com/lucide@latest"></script>
 
-    <!-- Firebase SDK (Compat v10 para Realtime Database) -->
+    <!-- Firebase SDK (Compat v10 para Realtime Database em tempo real + REST fallback) -->
     <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
 
@@ -26,8 +26,6 @@
             --cor-escura: #1C1B1E;
             --cor-fundo: #E6E6E6;
             --cor-superficie: #FFFFFF;
-            --cor-destaque-claro: #E6E6E6;
-            --cor-alerta: #562B73;
         }
 
         body {
@@ -61,7 +59,7 @@
 <body class="min-h-screen flex flex-col">
 
     <!-- =========================================================
-         TELA DE ACESSO / CADASTRO (100% AUTOMÁTICA NO FIREBASE)
+         TELA DE ACESSO / CADASTRO / RECUPERAÇÃO DE SENHA
     ========================================================== -->
     <div id="tela-autenticacao" class="fixed inset-0 z-50 bg-[var(--cor-escura)] flex items-center justify-center p-4 overflow-y-auto">
         <div class="bg-[var(--cor-superficie)] w-full max-w-md rounded-3xl shadow-2xl border-2 border-[var(--cor-secundaria)] overflow-hidden fade-in my-auto">
@@ -72,21 +70,26 @@
                 </div>
                 <h1 class="text-2xl font-extrabold tracking-tight">Compras do Mês</h1>
                 <p class="text-xs text-white/85 mt-1">Comparativo de Supermercados & Lista na Nuvem</p>
+                <span class="inline-block mt-2 px-2.5 py-0.5 rounded-full bg-black/25 text-[10px] font-bold tracking-wider text-white/90">v03122026-3</span>
             </div>
 
-            <!-- Abas Entrar / Criar Conta -->
+            <!-- Abas Entrar / Criar Conta / Recuperar -->
             <div class="flex border-b border-[var(--cor-fundo)] bg-[var(--cor-fundo)]/40">
-                <button type="button" id="auth-tab-login" onclick="alternarModoAuth('login')" class="flex-1 py-3 text-sm font-extrabold border-b-2 border-[var(--cor-primaria)] text-[var(--cor-primaria)] bg-[var(--cor-superficie)]">
-                    Entrar na Conta
+                <button type="button" id="auth-tab-login" onclick="alternarModoAuth('login')" class="flex-1 py-3 text-xs sm:text-sm font-extrabold border-b-2 border-[var(--cor-primaria)] text-[var(--cor-primaria)] bg-[var(--cor-superficie)]">
+                    Entrar
                 </button>
-                <button type="button" id="auth-tab-cadastro" onclick="alternarModoAuth('cadastro')" class="flex-1 py-3 text-sm font-bold border-b-2 border-transparent text-[var(--cor-escura)]/70">
+                <button type="button" id="auth-tab-cadastro" onclick="alternarModoAuth('cadastro')" class="flex-1 py-3 text-xs sm:text-sm font-bold border-b-2 border-transparent text-[var(--cor-escura)]/70">
                     Criar Conta
                 </button>
+                <button type="button" id="auth-tab-recuperar" onclick="alternarModoAuth('recuperar')" class="flex-1 py-3 text-xs sm:text-sm font-bold border-b-2 border-transparent text-[var(--cor-escura)]/70">
+                    Recuperar Senha
+                </button>
             </div>
 
-            <!-- Formulário de Acesso -->
+            <!-- Formulário de Acesso / Cadastro / Recuperação -->
             <form id="form-autenticacao" onsubmit="processarAutenticacao(event)" class="p-6 space-y-4">
                 <div id="auth-alerta" class="hidden p-3 rounded-xl text-xs font-semibold bg-[var(--cor-primaria)]/10 text-[var(--cor-primaria)] border border-[var(--cor-primaria)]/30"></div>
+                <div id="auth-sucesso" class="hidden p-3 rounded-xl text-xs font-semibold bg-emerald-50 text-emerald-800 border border-emerald-300"></div>
 
                 <div id="campo-nome-cadastro" class="hidden">
                     <label class="block text-xs font-bold uppercase tracking-wider text-[var(--cor-escura)] mb-1">Seu Nome *</label>
@@ -99,8 +102,17 @@
                 </div>
 
                 <div>
-                    <label class="block text-xs font-bold uppercase tracking-wider text-[var(--cor-escura)] mb-1">Senha *</label>
-                    <input type="password" id="auth-senha" required minlength="4" placeholder="Digite sua senha" class="w-full px-4 py-2.5 rounded-xl border border-[var(--cor-escura)]/30 focus:border-[var(--cor-primaria)] outline-none text-sm font-medium bg-white">
+                    <label id="label-auth-senha" class="block text-xs font-bold uppercase tracking-wider text-[var(--cor-escura)] mb-1">Senha *</label>
+                    <div class="relative flex items-center">
+                        <input type="password" id="auth-senha" required minlength="4" placeholder="Digite sua senha" class="w-full pl-4 pr-11 py-2.5 rounded-xl border border-[var(--cor-escura)]/30 focus:border-[var(--cor-primaria)] outline-none text-sm font-medium bg-white">
+                        <button type="button" onclick="alternarVisibilidadeSenha()" title="Mostrar/Ocultar senha" class="absolute right-3 text-[var(--cor-escura)]/50 hover:text-[var(--cor-primaria)] p-1">
+                            <i data-lucide="eye" id="icon-olho-senha" class="w-4 h-4"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <div id="dica-recuperacao" class="hidden bg-[var(--cor-fundo)]/60 p-3 rounded-xl text-[11px] text-[var(--cor-escura)]/80 leading-relaxed">
+                    Informe o e-mail que você já usava anteriormente e defina uma <strong>nova senha</strong>. Localizaremos sua pasta existente no banco de dados mantendo todos os seus produtos e listas intactos.
                 </div>
 
                 <button type="submit" id="btn-submit-auth" class="w-full py-3 rounded-xl bg-[var(--cor-primaria)] hover:bg-[var(--cor-secundaria)] text-white font-extrabold text-sm shadow-lg transition-all flex items-center justify-center gap-2">
@@ -108,12 +120,13 @@
                     <span id="btn-submit-auth-texto">Entrar no Aplicativo</span>
                 </button>
 
-                <div class="pt-3 border-t border-[var(--cor-fundo)] flex items-center justify-between text-[11px] text-[var(--cor-escura)]/65">
-                    <span class="flex items-center gap-1.5">
-                        <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
-                        Firebase Realtime Conectado
+                <div class="flex items-center justify-between pt-1">
+                    <button type="button" onclick="alternarModoAuth('recuperar')" class="text-xs font-bold text-[var(--cor-secundaria)] hover:text-[var(--cor-primaria)] underline">
+                        Esqueci a senha / Recuperar acesso
+                    </button>
+                    <span class="text-[11px] text-emerald-700 font-bold flex items-center gap-1">
+                        <span class="w-2 h-2 rounded-full bg-emerald-500"></span> Online
                     </span>
-                    <span>Dados Isolados</span>
                 </div>
             </form>
         </div>
@@ -141,7 +154,7 @@
             <!-- Badge de Versão Centralizado (no mobile vai para a 2ª linha centralizada sem sobrepor logo/botões) -->
             <div class="order-3 sm:order-none w-full sm:w-auto flex items-center justify-center sm:absolute sm:left-1/2 sm:-translate-x-1/2 pointer-events-none pt-1 sm:pt-0 border-t border-white/10 sm:border-t-0">
                 <span id="header-app-version" class="px-2.5 sm:px-3 py-0.5 sm:py-1 rounded-full bg-white/10 border border-white/20 text-[10px] sm:text-xs font-extrabold tracking-wider text-white/90 shadow-xs whitespace-nowrap">
-                    v03122026-2
+                    v03122026-3
                 </span>
             </div>
 
@@ -649,7 +662,7 @@
 
                     <div>
                         <label class="block text-xs font-bold text-[var(--cor-escura)] mb-1">Marca</label>
-                        <input type="text" id="prod-marca" placeholder="Ex: Tio João,Ypê, Sadia..." class="w-full px-3.5 py-2.5 border border-[var(--cor-escura)]/30 rounded-xl text-sm focus:border-[var(--cor-primaria)] outline-none">
+                        <input type="text" id="prod-marca" placeholder="Ex: Tio João, Ypê, Sadia..." class="w-full px-3.5 py-2.5 border border-[var(--cor-escura)]/30 rounded-xl text-sm focus:border-[var(--cor-primaria)] outline-none">
                     </div>
 
                     <div>
@@ -724,7 +737,6 @@
             </div>
 
             <div class="p-4 sm:p-5 space-y-4 overflow-y-auto">
-                <!-- Formulário de Cadastro / Edição de Categoria -->
                 <form onsubmit="salvarCategoriaFormulario(event)" class="bg-[var(--cor-fundo)]/45 p-4 rounded-2xl border border-[var(--cor-escura)]/15 space-y-3">
                     <div class="flex items-center justify-between">
                         <span id="form-cat-titulo" class="text-xs font-extrabold uppercase tracking-wider text-[var(--cor-secundaria)]">Nova Categoria</span>
@@ -771,7 +783,6 @@
                     </div>
                 </form>
 
-                <!-- Lista das Categorias Existentes -->
                 <div class="space-y-2">
                     <span class="block text-xs font-extrabold uppercase tracking-wider text-[var(--cor-escura)]/70">Categorias Cadastradas</span>
                     <div id="lista-categorias-modal" class="space-y-2 max-h-60 overflow-y-auto pr-1">
@@ -871,7 +882,7 @@
         // =========================================================================
         // 0. CONTROLE DE VERSÃO DO APLICATIVO (DATA DDMMAAAA + SEQUENCIAL)
         // =========================================================================
-        const APP_VERSION = '03122026-2';
+        const APP_VERSION = '03122026-3';
 
         // =========================================================================
         // 1. PALETAS DE CORES (4 TEMAS DISPONÍVEIS NO CABEÇALHO)
@@ -932,7 +943,7 @@
         };
 
         // =========================================================================
-        // 2. CONFIGURAÇÃO DO FIREBASE REALTIME DATABASE
+        // 2. CONFIGURAÇÃO DO FIREBASE REALTIME DATABASE (SDK + REST FALLBACK)
         // =========================================================================
         const FIREBASE_DB_URL = "https://lista-de-compras-9b4c9-default-rtdb.firebaseio.com";
         let db = null;
@@ -945,7 +956,26 @@
             }
             db = firebase.database();
         } catch (err) {
-            console.warn("Firebase inicializando em modo local de contingência:", err);
+            console.warn("Firebase SDK em contingência REST:", err);
+        }
+
+        // Helpers REST diretos para leitura/escrita garantida no Firebase Realtime Database
+        async function firebaseRestGet(caminho) {
+            const url = `${FIREBASE_DB_URL}/${caminho.replace(/^\/+/, '')}.json`;
+            const resp = await fetch(url);
+            if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
+            return await resp.json();
+        }
+
+        async function firebaseRestPut(caminho, dados) {
+            const url = `${FIREBASE_DB_URL}/${caminho.replace(/^\/+/, '')}.json`;
+            const resp = await fetch(url, {
+                method: 'PUT',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(dados)
+            });
+            if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
+            return await resp.json();
         }
 
         // =========================================================================
@@ -976,7 +1006,6 @@
             { id: 'Dinheiro', label: 'Dinheiro', icone: 'banknote' }
         ];
 
-        // Catálogo inicial sem preço base (preços são armazenados por supermercado)
         const PRODUTOS_INICIAIS = [
             { id: 'p1', nome: 'Arroz Branco Tipo 1 (5kg)', marca: 'Tio João', categoria: 'Mercearia', qtde: 1, unidade: 'pct', favorito: true, precosMercados: {}, historicoPrecos: [] },
             { id: 'p2', nome: 'Feijão Carioca (1kg)', marca: 'Camil', categoria: 'Mercearia', qtde: 2, unidade: 'pct', favorito: true, precosMercados: {}, historicoPrecos: [] },
@@ -1088,95 +1117,254 @@
         }
 
         // =========================================================================
-        // 6. AUTENTICAÇÃO E ISOLAMENTO DE DADOS POR USUÁRIO NO FIREBASE
+        // 6. AUTENTICAÇÃO INTELIGENTE, LEGADA & RECUPERAÇÃO DE CONTA NO FIREBASE
         // =========================================================================
+        function normalizarEmail(email) {
+            return String(email || '').trim().toLowerCase();
+        }
+
         function gerarUidPorEmail(email) {
-            return 'usr_' + email.trim().toLowerCase().replace(/[^a-z0-9]/g, '_');
+            return 'usr_' + normalizarEmail(email).replace(/[^a-z0-9]/g, '_');
+        }
+
+        function gerarChaveContaSanitizada(email) {
+            return normalizarEmail(email).replace(/[.@]/g, '_');
+        }
+
+        function senhaCorresponde(senhaDigitada, senhaSalva) {
+            if (senhaSalva === undefined || senhaSalva === null) return false;
+            const digitada = String(senhaDigitada);
+            const salva = String(senhaSalva);
+            if (digitada === salva || digitada.trim() === salva.trim()) return true;
+            try {
+                if (btoa(digitada) === salva) return true;
+            } catch (e) {}
+            return false;
+        }
+
+        function alternarVisibilidadeSenha() {
+            const input = document.getElementById('auth-senha');
+            const icon = document.getElementById('icon-olho-senha');
+            if (input.type === 'password') {
+                input.type = 'text';
+                icon.setAttribute('data-lucide', 'eye-off');
+            } else {
+                input.type = 'password';
+                icon.setAttribute('data-lucide', 'eye');
+            }
+            lucide.createIcons();
         }
 
         function alternarModoAuth(modo) {
             modoAuthAtual = modo;
             const tabLogin = document.getElementById('auth-tab-login');
             const tabCadastro = document.getElementById('auth-tab-cadastro');
+            const tabRecuperar = document.getElementById('auth-tab-recuperar');
             const campoNome = document.getElementById('campo-nome-cadastro');
+            const dicaRecuperacao = document.getElementById('dica-recuperacao');
+            const labelSenha = document.getElementById('label-auth-senha');
             const btnTexto = document.getElementById('btn-submit-auth-texto');
             const alerta = document.getElementById('auth-alerta');
+            const sucesso = document.getElementById('auth-sucesso');
 
             alerta.classList.add('hidden');
+            sucesso.classList.add('hidden');
+
+            const classeAtiva = "flex-1 py-3 text-xs sm:text-sm font-extrabold border-b-2 border-[var(--cor-primaria)] text-[var(--cor-primaria)] bg-[var(--cor-superficie)]";
+            const classeInativa = "flex-1 py-3 text-xs sm:text-sm font-bold border-b-2 border-transparent text-[var(--cor-escura)]/70";
+
+            tabLogin.className = modo === 'login' ? classeAtiva : classeInativa;
+            tabCadastro.className = modo === 'cadastro' ? classeAtiva : classeInativa;
+            tabRecuperar.className = modo === 'recuperar' ? classeAtiva : classeInativa;
+
+            campoNome.classList.toggle('hidden', modo !== 'cadastro');
+            document.getElementById('auth-nome').required = (modo === 'cadastro');
+            dicaRecuperacao.classList.toggle('hidden', modo !== 'recuperar');
 
             if (modo === 'login') {
-                tabLogin.className = "flex-1 py-3 text-sm font-extrabold border-b-2 border-[var(--cor-primaria)] text-[var(--cor-primaria)] bg-[var(--cor-superficie)]";
-                tabCadastro.className = "flex-1 py-3 text-sm font-bold border-b-2 border-transparent text-[var(--cor-escura)]/70";
-                campoNome.classList.add('hidden');
-                document.getElementById('auth-nome').required = false;
+                labelSenha.textContent = "Senha *";
+                document.getElementById('auth-senha').placeholder = "Digite sua senha";
                 btnTexto.textContent = "Entrar no Aplicativo";
-            } else {
-                tabCadastro.className = "flex-1 py-3 text-sm font-extrabold border-b-2 border-[var(--cor-primaria)] text-[var(--cor-primaria)] bg-[var(--cor-superficie)]";
-                tabLogin.className = "flex-1 py-3 text-sm font-bold border-b-2 border-transparent text-[var(--cor-escura)]/70";
-                campoNome.classList.remove('hidden');
-                document.getElementById('auth-nome').required = true;
+            } else if (modo === 'cadastro') {
+                labelSenha.textContent = "Crie uma Senha *";
+                document.getElementById('auth-senha').placeholder = "Mínimo 4 caracteres";
                 btnTexto.textContent = "Criar Conta e Começar";
+            } else {
+                labelSenha.textContent = "Definir Nova Senha *";
+                document.getElementById('auth-senha').placeholder = "Digite sua nova senha";
+                btnTexto.textContent = "Redefinir Senha e Entrar";
             }
+        }
+
+        // Procura o usuário em todos os caminhos possíveis do Firebase (/contas e /usuarios)
+        async function localizarUsuarioNoFirebase(emailNorm) {
+            const uidPadrao = gerarUidPorEmail(emailNorm);
+            const chaveConta = gerarChaveContaSanitizada(emailNorm);
+
+            let perfilEncontrado = null;
+            let uidEncontrado = uidPadrao;
+            let chaveContaEncontrada = chaveConta;
+
+            // 1. Verifica /usuarios/{uidPadrao}/perfil
+            const perfilDireto = await firebaseRestGet(`usuarios/${uidPadrao}/perfil`);
+            if (perfilDireto && typeof perfilDireto === 'object') {
+                perfilEncontrado = perfilDireto;
+                uidEncontrado = perfilDireto.uid || uidPadrao;
+            }
+
+            // 2. Verifica /contas/{chaveConta} e varre /contas por e-mail normalizado
+            if (!perfilEncontrado) {
+                const contaDireta = await firebaseRestGet(`contas/${chaveConta}`);
+                if (contaDireta && typeof contaDireta === 'object') {
+                    perfilEncontrado = contaDireta;
+                    uidEncontrado = contaDireta.uid || uidPadrao;
+                } else {
+                    const todasContas = await firebaseRestGet('contas');
+                    if (todasContas && typeof todasContas === 'object') {
+                        for (const [k, v] of Object.entries(todasContas)) {
+                            if (v && normalizarEmail(v.email) === emailNorm) {
+                                perfilEncontrado = v;
+                                uidEncontrado = v.uid || uidPadrao;
+                                chaveContaEncontrada = k;
+                                break;
+                            }
+                        }
+                    }
+                }
+            }
+
+            // 3. Varre /usuarios caso o registro tenha sido salvo com outro UID (ex: Firebase Auth UID legado)
+            if (!perfilEncontrado) {
+                const todosUsuarios = await firebaseRestGet('usuarios');
+                if (todosUsuarios && typeof todosUsuarios === 'object') {
+                    for (const [uidKey, uObj] of Object.entries(todosUsuarios)) {
+                        if (!uObj || typeof uObj !== 'object') continue;
+                        const p = uObj.perfil || uObj;
+                        const emailNoObj = normalizarEmail(p.email || uObj.email || '');
+                        if (emailNoObj === emailNorm || uidKey === uidPadrao) {
+                            perfilEncontrado = {
+                                uid: uidKey,
+                                nome: p.nome || uObj.nome || emailNorm.split('@')[0],
+                                email: emailNorm,
+                                senha: p.senha !== undefined ? p.senha : uObj.senha
+                            };
+                            uidEncontrado = uidKey;
+                            break;
+                        }
+                    }
+                }
+            }
+
+            // 4. Verifica se existe pasta de dados órfã em /usuarios/{uidPadrao}/dados (sem nó perfil)
+            if (!perfilEncontrado) {
+                const dadosOrfaos = await firebaseRestGet(`usuarios/${uidPadrao}/dados`);
+                if (dadosOrfaos && typeof dadosOrfaos === 'object') {
+                    perfilEncontrado = {
+                        uid: uidPadrao,
+                        nome: emailNorm.split('@')[0],
+                        email: emailNorm,
+                        senha: null // Sem senha gravada anteriormente
+                    };
+                    uidEncontrado = uidPadrao;
+                }
+            }
+
+            return { perfil: perfilEncontrado, uid: uidEncontrado, chaveConta: chaveContaEncontrada };
         }
 
         async function processarAutenticacao(event) {
             event.preventDefault();
             const nomeInput = document.getElementById('auth-nome').value.trim();
-            const email = document.getElementById('auth-email').value.trim().toLowerCase();
+            const emailNorm = normalizarEmail(document.getElementById('auth-email').value);
             const senha = document.getElementById('auth-senha').value;
             const alerta = document.getElementById('auth-alerta');
+            const sucesso = document.getElementById('auth-sucesso');
             const btnSubmit = document.getElementById('btn-submit-auth');
 
             alerta.classList.add('hidden');
+            sucesso.classList.add('hidden');
             btnSubmit.disabled = true;
 
-            const uid = gerarUidPorEmail(email);
-
             try {
-                if (db) {
-                    const userRef = db.ref(`usuarios/${uid}/perfil`);
-                    const snapshot = await userRef.once('value');
-                    const perfilExistente = snapshot.val();
+                const { perfil, uid, chaveConta } = await localizarUsuarioNoFirebase(emailNorm);
 
-                    if (modoAuthAtual === 'cadastro') {
-                        if (perfilExistente) {
-                            throw new Error("Este e-mail já possui cadastro. Clique em 'Entrar na Conta'.");
-                        }
-                        const novoPerfil = {
-                            uid,
-                            nome: nomeInput || email.split('@')[0],
-                            email,
-                            senha,
-                            criadoEm: new Date().toISOString()
-                        };
-                        await userRef.set(novoPerfil);
-                        iniciarSessaoUsuario(novoPerfil);
-                    } else {
-                        if (!perfilExistente) {
-                            throw new Error("E-mail não encontrado. Clique em 'Criar Conta' para se cadastrar.");
-                        }
-                        if (perfilExistente.senha !== senha) {
-                            throw new Error("Senha incorreta. Verifique e tente novamente.");
-                        }
-                        iniciarSessaoUsuario(perfilExistente);
+                if (modoAuthAtual === 'cadastro') {
+                    if (perfil) {
+                        throw new Error("Este e-mail já está cadastrado. Use 'Entrar' ou 'Recuperar Senha'.");
                     }
+                    const novoPerfil = {
+                        uid,
+                        nome: nomeInput || emailNorm.split('@')[0],
+                        email: emailNorm,
+                        senha,
+                        criadoEm: new Date().toISOString()
+                    };
+                    await firebaseRestPut(`usuarios/${uid}/perfil`, novoPerfil);
+                    await firebaseRestPut(`contas/${chaveConta}`, novoPerfil);
+                    iniciarSessaoUsuario(novoPerfil);
+
+                } else if (modoAuthAtual === 'recuperar') {
+                    if (!perfil) {
+                        throw new Error("Nenhuma conta encontrada com este e-mail. Clique em 'Criar Conta' para iniciar.");
+                    }
+                    const perfilAtualizado = {
+                        ...perfil,
+                        uid,
+                        nome: perfil.nome || emailNorm.split('@')[0],
+                        email: emailNorm,
+                        senha,
+                        senhaAtualizadaEm: new Date().toISOString()
+                    };
+                    await firebaseRestPut(`usuarios/${uid}/perfil`, perfilAtualizado);
+                    await firebaseRestPut(`contas/${chaveConta}`, perfilAtualizado);
+                    mostrarToast("Senha redefinida e conta reconectada com sucesso!");
+                    iniciarSessaoUsuario(perfilAtualizado);
+
                 } else {
-                    const localUsers = JSON.parse(localStorage.getItem('compras_mes_usuarios_local') || '{}');
-                    if (modoAuthAtual === 'cadastro') {
-                        if (localUsers[uid]) throw new Error("Este e-mail já possui cadastro local.");
-                        const novoPerfil = { uid, nome: nomeInput || email.split('@')[0], email, senha };
-                        localUsers[uid] = novoPerfil;
-                        localStorage.setItem('compras_mes_usuarios_local', JSON.stringify(localUsers));
-                        iniciarSessaoUsuario(novoPerfil);
-                    } else {
-                        if (!localUsers[uid] || localUsers[uid].senha !== senha) {
-                            throw new Error("E-mail ou senha inválidos.");
-                        }
-                        iniciarSessaoUsuario(localUsers[uid]);
+                    // MODO LOGIN
+                    if (!perfil) {
+                        throw new Error("E-mail não encontrado no banco de dados. Clique em 'Criar Conta' ou verifique o e-mail digitado.");
                     }
+
+                    // Se a pasta antiga não tinha senha salva, vincula a senha informada agora
+                    if (perfil.senha === null || perfil.senha === undefined || perfil.senha === '') {
+                        const perfilVinculado = { ...perfil, uid, email: emailNorm, senha };
+                        await firebaseRestPut(`usuarios/${uid}/perfil`, perfilVinculado);
+                        await firebaseRestPut(`contas/${chaveConta}`, perfilVinculado);
+                        iniciarSessaoUsuario(perfilVinculado);
+                        return;
+                    }
+
+                    if (!senhaCorresponde(senha, perfil.senha)) {
+                        throw new Error("Senha incorreta para este e-mail. Se precisar, clique na aba 'Recuperar Senha' acima para definir uma nova senha sem perder seus dados.");
+                    }
+
+                    // Garante sincronia nos dois nós para futuros acessos rápidos
+                    const perfilSincronizado = {
+                        uid,
+                        nome: perfil.nome || emailNorm.split('@')[0],
+                        email: emailNorm,
+                        senha
+                    };
+                    await firebaseRestPut(`usuarios/${uid}/perfil`, perfilSincronizado);
+                    await firebaseRestPut(`contas/${chaveConta}`, perfilSincronizado);
+                    iniciarSessaoUsuario(perfilSincronizado);
                 }
             } catch (error) {
-                alerta.textContent = error.message || "Erro ao autenticar.";
+                // Fallback offline se o navegador estiver sem internet
+                if (error.message && error.message.includes('Failed to fetch')) {
+                    const localUsers = JSON.parse(localStorage.getItem('compras_mes_usuarios_local') || '{}');
+                    const uidLocal = gerarUidPorEmail(emailNorm);
+                    if (localUsers[uidLocal] && (modoAuthAtual === 'recuperar' || senhaCorresponde(senha, localUsers[uidLocal].senha))) {
+                        localUsers[uidLocal].senha = senha;
+                        localStorage.setItem('compras_mes_usuarios_local', JSON.stringify(localUsers));
+                        iniciarSessaoUsuario(localUsers[uidLocal]);
+                        return;
+                    }
+                    alerta.textContent = "Sem conexão com a internet no momento. Verifique sua rede e tente novamente.";
+                } else {
+                    alerta.textContent = error.message || "Erro ao verificar conta.";
+                }
                 alerta.classList.remove('hidden');
             } finally {
                 btnSubmit.disabled = false;
@@ -1186,6 +1374,11 @@
         function iniciarSessaoUsuario(perfil) {
             usuarioAtual = perfil;
             localStorage.setItem('compras_mes_sessao_ativa', JSON.stringify(perfil));
+
+            const localUsers = JSON.parse(localStorage.getItem('compras_mes_usuarios_local') || '{}');
+            localUsers[perfil.uid] = perfil;
+            localStorage.setItem('compras_mes_usuarios_local', JSON.stringify(localUsers));
+
             document.getElementById('tela-autenticacao').classList.add('hidden');
             document.getElementById('usuario-logado-email').textContent = perfil.nome || perfil.email;
             carregarDadosDoUsuario(perfil.uid);
@@ -1196,59 +1389,74 @@
             localStorage.removeItem('compras_mes_sessao_ativa');
             document.getElementById('tela-autenticacao').classList.remove('hidden');
             document.getElementById('auth-senha').value = '';
+            alternarModoAuth('login');
         }
 
         // =========================================================================
         // 7. SINCRONIZAÇÃO EM TEMPO REAL COM FIREBASE (/usuarios/{uid}/dados)
         // =========================================================================
-        function carregarDadosDoUsuario(uid) {
+        function aplicarDadosCarregados(val) {
+            if (val) {
+                estado.produtos = normalizarProdutos(val.produtos ? Object.values(val.produtos) : JSON.parse(JSON.stringify(PRODUTOS_INICIAIS)));
+                estado.categorias = (val.categorias && typeof val.categorias === 'object')
+                    ? val.categorias
+                    : JSON.parse(JSON.stringify(CATEGORIAS_PADRAO));
+                estado.supermercados = Array.isArray(val.supermercados) && val.supermercados.length > 0
+                    ? val.supermercados
+                    : (val.supermercados && typeof val.supermercados === 'object' ? Object.values(val.supermercados) : [...SUPERMERCADOS_PADRAO]);
+                estado.mercadoAtivo = val.mercadoAtivo && estado.supermercados.includes(val.mercadoAtivo)
+                    ? val.mercadoAtivo
+                    : estado.supermercados[0];
+                estado.listaCompras = val.listaCompras ? Object.values(val.listaCompras) : [];
+                estado.taxas = Number(val.taxas || 0);
+                estado.formaPagamento = val.formaPagamento || 'Cartão de Débito';
+                estado.historicoCompras = val.historicoCompras ? Object.values(val.historicoCompras) : [];
+
+                if (val.temaId && PALETAS_CORES[val.temaId]) {
+                    aplicarPaleta(val.temaId, false);
+                }
+            } else {
+                estado.produtos = normalizarProdutos(JSON.parse(JSON.stringify(PRODUTOS_INICIAIS)));
+                estado.categorias = JSON.parse(JSON.stringify(CATEGORIAS_PADRAO));
+                estado.supermercados = [...SUPERMERCADOS_PADRAO];
+                estado.mercadoAtivo = SUPERMERCADOS_PADRAO[0];
+                estado.listaCompras = [];
+                estado.taxas = 0;
+                estado.formaPagamento = 'Cartão de Débito';
+                estado.historicoCompras = [];
+                salvarDados();
+            }
+        }
+
+        async function carregarDadosDoUsuario(uid) {
             const dot = document.getElementById('status-nuvem-dot');
             if (dot) dot.className = 'w-2 h-2 rounded-full bg-amber-400 shrink-0';
 
+            try {
+                // Busca inicial imediata via REST para garantir carregamento instantâneo
+                const dadosIniciais = await firebaseRestGet(`usuarios/${uid}/dados`);
+                aplicarDadosCarregados(dadosIniciais);
+                if (dot) dot.className = 'w-2 h-2 rounded-full bg-emerald-400 shrink-0';
+                atualizarInterfaceCompleta();
+            } catch (e) {
+                console.warn("Fallback para SDK/Local:", e);
+                carregarBackupLocal(uid);
+            }
+
+            // Escuta alterações em tempo real via Firebase SDK
             if (db) {
                 const dadosRef = db.ref(`usuarios/${uid}/dados`);
+                dadosRef.off();
                 dadosRef.on('value', (snapshot) => {
                     const val = snapshot.val();
                     if (val) {
-                        estado.produtos = normalizarProdutos(val.produtos ? Object.values(val.produtos) : JSON.parse(JSON.stringify(PRODUTOS_INICIAIS)));
-                        estado.categorias = (val.categorias && typeof val.categorias === 'object')
-                            ? val.categorias
-                            : JSON.parse(JSON.stringify(CATEGORIAS_PADRAO));
-                        estado.supermercados = Array.isArray(val.supermercados) && val.supermercados.length > 0
-                            ? val.supermercados
-                            : [...SUPERMERCADOS_PADRAO];
-                        estado.mercadoAtivo = val.mercadoAtivo && estado.supermercados.includes(val.mercadoAtivo)
-                            ? val.mercadoAtivo
-                            : estado.supermercados[0];
-                        estado.listaCompras = val.listaCompras ? Object.values(val.listaCompras) : [];
-                        estado.taxas = Number(val.taxas || 0);
-                        estado.formaPagamento = val.formaPagamento || 'Cartão de Débito';
-                        estado.historicoCompras = val.historicoCompras ? Object.values(val.historicoCompras) : [];
-
-                        if (val.temaId && PALETAS_CORES[val.temaId]) {
-                            aplicarPaleta(val.temaId, false);
-                        }
-                    } else {
-                        estado.produtos = normalizarProdutos(JSON.parse(JSON.stringify(PRODUTOS_INICIAIS)));
-                        estado.categorias = JSON.parse(JSON.stringify(CATEGORIAS_PADRAO));
-                        estado.supermercados = [...SUPERMERCADOS_PADRAO];
-                        estado.mercadoAtivo = SUPERMERCADOS_PADRAO[0];
-                        estado.listaCompras = [];
-                        estado.taxas = 0;
-                        estado.formaPagamento = 'Cartão de Débito';
-                        estado.historicoCompras = [];
-                        salvarDados();
+                        aplicarDadosCarregados(val);
+                        if (dot) dot.className = 'w-2 h-2 rounded-full bg-emerald-400 shrink-0';
+                        atualizarInterfaceCompleta();
                     }
-
-                    if (dot) dot.className = 'w-2 h-2 rounded-full bg-emerald-400 shrink-0';
-                    atualizarInterfaceCompleta();
-                }, (error) => {
-                    console.error("Erro na leitura do Firebase:", error);
+                }, () => {
                     if (dot) dot.className = 'w-2 h-2 rounded-full bg-red-500 shrink-0';
-                    carregarBackupLocal(uid);
                 });
-            } else {
-                carregarBackupLocal(uid);
             }
         }
 
@@ -1273,18 +1481,9 @@
             const salvo = localStorage.getItem(`compras_mes_backup_${uid}`);
             if (salvo) {
                 const parsed = JSON.parse(salvo);
-                estado = {
-                    ...estado,
-                    ...parsed,
-                    produtos: normalizarProdutos(parsed.produtos || PRODUTOS_INICIAIS),
-                    categorias: (parsed.categorias && typeof parsed.categorias === 'object') ? parsed.categorias : JSON.parse(JSON.stringify(CATEGORIAS_PADRAO)),
-                    supermercados: parsed.supermercados?.length ? parsed.supermercados : [...SUPERMERCADOS_PADRAO]
-                };
+                aplicarDadosCarregados(parsed);
             } else {
-                estado.produtos = normalizarProdutos(JSON.parse(JSON.stringify(PRODUTOS_INICIAIS)));
-                estado.categorias = JSON.parse(JSON.stringify(CATEGORIAS_PADRAO));
-                estado.supermercados = [...SUPERMERCADOS_PADRAO];
-                estado.mercadoAtivo = SUPERMERCADOS_PADRAO[0];
+                aplicarDadosCarregados(null);
             }
             atualizarInterfaceCompleta();
         }
@@ -1308,19 +1507,17 @@
 
             localStorage.setItem(`compras_mes_backup_${uid}`, JSON.stringify(payload));
 
-            if (db) {
-                const dot = document.getElementById('status-nuvem-dot');
-                if (dot) dot.className = 'w-2 h-2 rounded-full bg-amber-400 shrink-0';
+            const dot = document.getElementById('status-nuvem-dot');
+            if (dot) dot.className = 'w-2 h-2 rounded-full bg-amber-400 shrink-0';
 
-                db.ref(`usuarios/${uid}/dados`).set(payload)
-                    .then(() => {
-                        if (dot) dot.className = 'w-2 h-2 rounded-full bg-emerald-400 shrink-0';
-                    })
-                    .catch((err) => {
-                        console.error("Erro ao salvar no Firebase:", err);
-                        if (dot) dot.className = 'w-2 h-2 rounded-full bg-red-500 shrink-0';
-                    });
-            }
+            firebaseRestPut(`usuarios/${uid}/dados`, payload)
+                .then(() => {
+                    if (dot) dot.className = 'w-2 h-2 rounded-full bg-emerald-400 shrink-0';
+                })
+                .catch((err) => {
+                    console.error("Erro ao salvar no Firebase:", err);
+                    if (dot) dot.className = 'w-2 h-2 rounded-full bg-red-500 shrink-0';
+                });
         }
 
         // =========================================================================
