@@ -70,7 +70,7 @@
                 </div>
                 <h1 class="text-2xl font-extrabold tracking-tight">Compras do Mês</h1>
                 <p class="text-xs text-white/85 mt-1">Comparativo de Supermercados & Lista na Nuvem</p>
-                <span class="inline-block mt-2 px-2.5 py-0.5 rounded-full bg-black/25 text-[10px] font-bold tracking-wider text-white/90">v03122026-3</span>
+                <span class="inline-block mt-2 px-2.5 py-0.5 rounded-full bg-black/25 text-[10px] font-bold tracking-wider text-white/90">v03122026-4</span>
             </div>
 
             <!-- Abas Entrar / Criar Conta / Recuperar -->
@@ -112,7 +112,7 @@
                 </div>
 
                 <div id="dica-recuperacao" class="hidden bg-[var(--cor-fundo)]/60 p-3 rounded-xl text-[11px] text-[var(--cor-escura)]/80 leading-relaxed">
-                    Informe o e-mail que você já usava anteriormente e defina uma <strong>nova senha</strong>. Localizaremos sua pasta existente no banco de dados mantendo todos os seus produtos e listas intactos.
+                    Informe o e-mail que você já usava anteriormente e defina uma <strong>nova senha</strong>. Localizaremos sua pasta original no banco de dados mantendo todos os seus produtos, preços e listas intactos.
                 </div>
 
                 <button type="submit" id="btn-submit-auth" class="w-full py-3 rounded-xl bg-[var(--cor-primaria)] hover:bg-[var(--cor-secundaria)] text-white font-extrabold text-sm shadow-lg transition-all flex items-center justify-center gap-2">
@@ -154,7 +154,7 @@
             <!-- Badge de Versão Centralizado (no mobile vai para a 2ª linha centralizada sem sobrepor logo/botões) -->
             <div class="order-3 sm:order-none w-full sm:w-auto flex items-center justify-center sm:absolute sm:left-1/2 sm:-translate-x-1/2 pointer-events-none pt-1 sm:pt-0 border-t border-white/10 sm:border-t-0">
                 <span id="header-app-version" class="px-2.5 sm:px-3 py-0.5 sm:py-1 rounded-full bg-white/10 border border-white/20 text-[10px] sm:text-xs font-extrabold tracking-wider text-white/90 shadow-xs whitespace-nowrap">
-                    v03122026-3
+                    v03122026-4
                 </span>
             </div>
 
@@ -882,7 +882,7 @@
         // =========================================================================
         // 0. CONTROLE DE VERSÃO DO APLICATIVO (DATA DDMMAAAA + SEQUENCIAL)
         // =========================================================================
-        const APP_VERSION = '03122026-3';
+        const APP_VERSION = '03122026-4';
 
         // =========================================================================
         // 1. PALETAS DE CORES (4 TEMAS DISPONÍVEIS NO CABEÇALHO)
@@ -959,7 +959,7 @@
             console.warn("Firebase SDK em contingência REST:", err);
         }
 
-        // Helpers REST diretos para leitura/escrita garantida no Firebase Realtime Database
+        // Helpers REST diretos para leitura/escrita/patch no Firebase Realtime Database
         async function firebaseRestGet(caminho) {
             const url = `${FIREBASE_DB_URL}/${caminho.replace(/^\/+/, '')}.json`;
             const resp = await fetch(url);
@@ -971,6 +971,17 @@
             const url = `${FIREBASE_DB_URL}/${caminho.replace(/^\/+/, '')}.json`;
             const resp = await fetch(url, {
                 method: 'PUT',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(dados)
+            });
+            if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
+            return await resp.json();
+        }
+
+        async function firebaseRestPatch(caminho, dados) {
+            const url = `${FIREBASE_DB_URL}/${caminho.replace(/^\/+/, '')}.json`;
+            const resp = await fetch(url, {
+                method: 'PATCH',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify(dados)
             });
@@ -1059,7 +1070,8 @@
             historicoCompras: [],
             abaAtual: 'inicio',
             filtroCategoriaCatalogo: 'Todas',
-            temaId: 'padrao'
+            temaId: 'padrao',
+            estruturaPlana: false // Suporta tanto /usuarios/{uid}/dados quanto /usuarios/{uid} direto
         };
 
         // =========================================================================
@@ -1117,14 +1129,23 @@
         }
 
         // =========================================================================
-        // 6. AUTENTICAÇÃO INTELIGENTE, LEGADA & RECUPERAÇÃO DE CONTA NO FIREBASE
+        // 6. RESOLUÇÃO DE CHAVE BASE64 ORIGINAL (user_ZXN0dWRvLmVzbUBnbWFpbC5jb20)
+        //    E AUTENTICAÇÃO SEGURA SEM NUNCA SOBRESCREVER DADOS EXISTENTES
         // =========================================================================
         function normalizarEmail(email) {
             return String(email || '').trim().toLowerCase();
         }
 
-        function gerarUidPorEmail(email) {
-            return 'usr_' + normalizarEmail(email).replace(/[^a-z0-9]/g, '_');
+        // Gera a chave exata original: 'user_' + Base64 sem '=' (ex: user_ZXN0dWRvLmVzbUBnbWFpbC5jb20)
+        function resolverChaveUsuario(email) {
+            const emailNorm = normalizarEmail(email);
+            let base64Limpo = '';
+            try {
+                base64Limpo = btoa(emailNorm).replace(/=/g, '');
+            } catch (e) {
+                base64Limpo = emailNorm.replace(/[^a-z0-9]/g, '_');
+            }
+            return 'user_' + base64Limpo;
         }
 
         function gerarChaveContaSanitizada(email) {
@@ -1196,36 +1217,58 @@
             }
         }
 
-        // Procura o usuário em todos os caminhos possíveis do Firebase (/contas e /usuarios)
+        // Verifica se um objeto de nó do Firebase já contém dados reais (produtos, perfil, categorias ou supermercados)
+        function noTemDadosReais(obj) {
+            if (!obj || typeof obj !== 'object') return false;
+            if (obj.perfil || obj.produtos || obj.listaCompras || obj.categorias || obj.supermercados || obj.historicoCompras) return true;
+            if (obj.dados && typeof obj.dados === 'object' && (obj.dados.produtos || obj.dados.listaCompras || obj.dados.supermercados)) return true;
+            return false;
+        }
+
+        // Localiza a pasta exata do usuário priorizando user_{Base64SemIgual} e suas variantes
         async function localizarUsuarioNoFirebase(emailNorm) {
-            const uidPadrao = gerarUidPorEmail(emailNorm);
+            const chavePrincipal = resolverChaveUsuario(emailNorm); // Ex.: user_ZXN0dWRvLmVzbUBnbWFpbC5jb20
+            const chaveComIgual = 'user_' + btoa(emailNorm);
+            const chaveSemPrefixo = btoa(emailNorm).replace(/=/g, '');
+            const chaveLegadaUsr = 'usr_' + emailNorm.replace(/[^a-z0-9]/g, '_');
             const chaveConta = gerarChaveContaSanitizada(emailNorm);
 
-            let perfilEncontrado = null;
-            let uidEncontrado = uidPadrao;
-            let chaveContaEncontrada = chaveConta;
+            const candidatosChave = [...new Set([chavePrincipal, chaveComIgual, chaveSemPrefixo, chaveLegadaUsr])];
 
-            // 1. Verifica /usuarios/{uidPadrao}/perfil
-            const perfilDireto = await firebaseRestGet(`usuarios/${uidPadrao}/perfil`);
-            if (perfilDireto && typeof perfilDireto === 'object') {
-                perfilEncontrado = perfilDireto;
-                uidEncontrado = perfilDireto.uid || uidPadrao;
+            let uidEncontrado = chavePrincipal;
+            let noUsuarioEncontrado = null;
+            let perfilEncontrado = null;
+
+            // 1. Consulta direta nas chaves candidatas dentro de /usuarios/{chave}
+            for (const cand of candidatosChave) {
+                const noResp = await firebaseRestGet(`usuarios/${cand}`);
+                if (noTemDadosReais(noResp)) {
+                    uidEncontrado = cand;
+                    noUsuarioEncontrado = noResp;
+                    break;
+                }
             }
 
-            // 2. Verifica /contas/{chaveConta} e varre /contas por e-mail normalizado
-            if (!perfilEncontrado) {
-                const contaDireta = await firebaseRestGet(`contas/${chaveConta}`);
-                if (contaDireta && typeof contaDireta === 'object') {
-                    perfilEncontrado = contaDireta;
-                    uidEncontrado = contaDireta.uid || uidPadrao;
-                } else {
-                    const todasContas = await firebaseRestGet('contas');
-                    if (todasContas && typeof todasContas === 'object') {
-                        for (const [k, v] of Object.entries(todasContas)) {
-                            if (v && normalizarEmail(v.email) === emailNorm) {
-                                perfilEncontrado = v;
-                                uidEncontrado = v.uid || uidPadrao;
-                                chaveContaEncontrada = k;
+            // 2. Se não encontrou diretamente, varre /usuarios buscando pelo e-mail no perfil
+            if (!noUsuarioEncontrado) {
+                const todosUsuarios = await firebaseRestGet('usuarios');
+                if (todosUsuarios && typeof todosUsuarios === 'object') {
+                    // Prioriza a chaveBase64 original se existir no objeto
+                    for (const cand of candidatosChave) {
+                        if (noTemDadosReais(todosUsuarios[cand])) {
+                            uidEncontrado = cand;
+                            noUsuarioEncontrado = todosUsuarios[cand];
+                            break;
+                        }
+                    }
+                    // Caso contrário, procura por e-mail correspondente
+                    if (!noUsuarioEncontrado) {
+                        for (const [uidKey, uObj] of Object.entries(todosUsuarios)) {
+                            if (!uObj || typeof uObj !== 'object') continue;
+                            const p = uObj.perfil || uObj;
+                            if (normalizarEmail(p.email || uObj.email || '') === emailNorm) {
+                                uidEncontrado = uidKey;
+                                noUsuarioEncontrado = uObj;
                                 break;
                             }
                         }
@@ -1233,43 +1276,37 @@
                 }
             }
 
-            // 3. Varre /usuarios caso o registro tenha sido salvo com outro UID (ex: Firebase Auth UID legado)
-            if (!perfilEncontrado) {
-                const todosUsuarios = await firebaseRestGet('usuarios');
-                if (todosUsuarios && typeof todosUsuarios === 'object') {
-                    for (const [uidKey, uObj] of Object.entries(todosUsuarios)) {
-                        if (!uObj || typeof uObj !== 'object') continue;
-                        const p = uObj.perfil || uObj;
-                        const emailNoObj = normalizarEmail(p.email || uObj.email || '');
-                        if (emailNoObj === emailNorm || uidKey === uidPadrao) {
-                            perfilEncontrado = {
-                                uid: uidKey,
-                                nome: p.nome || uObj.nome || emailNorm.split('@')[0],
-                                email: emailNorm,
-                                senha: p.senha !== undefined ? p.senha : uObj.senha
-                            };
-                            uidEncontrado = uidKey;
+            // 3. Verifica também /contas para recuperar nome ou senha se o perfil estiver lá
+            let contaAuxiliar = await firebaseRestGet(`contas/${chaveConta}`);
+            if (!contaAuxiliar) {
+                const todasContas = await firebaseRestGet('contas');
+                if (todasContas && typeof todasContas === 'object') {
+                    for (const v of Object.values(todasContas)) {
+                        if (v && normalizarEmail(v.email) === emailNorm) {
+                            contaAuxiliar = v;
                             break;
                         }
                     }
                 }
             }
 
-            // 4. Verifica se existe pasta de dados órfã em /usuarios/{uidPadrao}/dados (sem nó perfil)
-            if (!perfilEncontrado) {
-                const dadosOrfaos = await firebaseRestGet(`usuarios/${uidPadrao}/dados`);
-                if (dadosOrfaos && typeof dadosOrfaos === 'object') {
-                    perfilEncontrado = {
-                        uid: uidPadrao,
-                        nome: emailNorm.split('@')[0],
-                        email: emailNorm,
-                        senha: null // Sem senha gravada anteriormente
-                    };
-                    uidEncontrado = uidPadrao;
-                }
+            if (noUsuarioEncontrado || contaAuxiliar) {
+                const pNo = (noUsuarioEncontrado && noUsuarioEncontrado.perfil) ? noUsuarioEncontrado.perfil : (noUsuarioEncontrado || {});
+                const pConta = contaAuxiliar || {};
+                perfilEncontrado = {
+                    uid: uidEncontrado,
+                    nome: pNo.nome || pConta.nome || emailNorm.split('@')[0],
+                    email: emailNorm,
+                    senha: pNo.senha !== undefined ? pNo.senha : (pConta.senha !== undefined ? pConta.senha : null)
+                };
             }
 
-            return { perfil: perfilEncontrado, uid: uidEncontrado, chaveConta: chaveContaEncontrada };
+            return {
+                perfil: perfilEncontrado,
+                uid: uidEncontrado,
+                noUsuario: noUsuarioEncontrado,
+                chaveConta
+            };
         }
 
         async function processarAutenticacao(event) {
@@ -1286,11 +1323,11 @@
             btnSubmit.disabled = true;
 
             try {
-                const { perfil, uid, chaveConta } = await localizarUsuarioNoFirebase(emailNorm);
+                const { perfil, uid, noUsuario, chaveConta } = await localizarUsuarioNoFirebase(emailNorm);
 
                 if (modoAuthAtual === 'cadastro') {
-                    if (perfil) {
-                        throw new Error("Este e-mail já está cadastrado. Use 'Entrar' ou 'Recuperar Senha'.");
+                    if (perfil || noTemDadosReais(noUsuario)) {
+                        throw new Error("Já existe uma pasta com dados para este e-mail! Use 'Entrar' ou 'Recuperar Senha' para acessar seus produtos salvos.");
                     }
                     const novoPerfil = {
                         uid,
@@ -1304,31 +1341,36 @@
                     iniciarSessaoUsuario(novoPerfil);
 
                 } else if (modoAuthAtual === 'recuperar') {
-                    if (!perfil) {
-                        throw new Error("Nenhuma conta encontrada com este e-mail. Clique em 'Criar Conta' para iniciar.");
+                    if (!perfil && !noTemDadosReais(noUsuario)) {
+                        throw new Error("Nenhuma pasta encontrada para este e-mail. Verifique se digitou corretamente ou clique em 'Criar Conta'.");
                     }
                     const perfilAtualizado = {
-                        ...perfil,
                         uid,
-                        nome: perfil.nome || emailNorm.split('@')[0],
+                        nome: (perfil && perfil.nome) || emailNorm.split('@')[0],
                         email: emailNorm,
                         senha,
                         senhaAtualizadaEm: new Date().toISOString()
                     };
+                    // Atualiza APENAS /perfil e /contas sem tocar nos produtos/dados existentes!
                     await firebaseRestPut(`usuarios/${uid}/perfil`, perfilAtualizado);
                     await firebaseRestPut(`contas/${chaveConta}`, perfilAtualizado);
-                    mostrarToast("Senha redefinida e conta reconectada com sucesso!");
+                    mostrarToast("Senha redefinida e pasta original reconectada!");
                     iniciarSessaoUsuario(perfilAtualizado);
 
                 } else {
                     // MODO LOGIN
-                    if (!perfil) {
+                    if (!perfil && !noTemDadosReais(noUsuario)) {
                         throw new Error("E-mail não encontrado no banco de dados. Clique em 'Criar Conta' ou verifique o e-mail digitado.");
                     }
 
-                    // Se a pasta antiga não tinha senha salva, vincula a senha informada agora
-                    if (perfil.senha === null || perfil.senha === undefined || perfil.senha === '') {
-                        const perfilVinculado = { ...perfil, uid, email: emailNorm, senha };
+                    // Se a pasta original no Firebase não tinha nó /perfil com senha, vincula agora sem apagar os produtos
+                    if (!perfil || perfil.senha === null || perfil.senha === undefined || perfil.senha === '') {
+                        const perfilVinculado = {
+                            uid,
+                            nome: (perfil && perfil.nome) || emailNorm.split('@')[0],
+                            email: emailNorm,
+                            senha
+                        };
                         await firebaseRestPut(`usuarios/${uid}/perfil`, perfilVinculado);
                         await firebaseRestPut(`contas/${chaveConta}`, perfilVinculado);
                         iniciarSessaoUsuario(perfilVinculado);
@@ -1336,10 +1378,9 @@
                     }
 
                     if (!senhaCorresponde(senha, perfil.senha)) {
-                        throw new Error("Senha incorreta para este e-mail. Se precisar, clique na aba 'Recuperar Senha' acima para definir uma nova senha sem perder seus dados.");
+                        throw new Error("Senha incorreta para este e-mail. Use a aba 'Recuperar Senha' acima para definir uma nova senha sem perder seus dados.");
                     }
 
-                    // Garante sincronia nos dois nós para futuros acessos rápidos
                     const perfilSincronizado = {
                         uid,
                         nome: perfil.nome || emailNorm.split('@')[0],
@@ -1351,10 +1392,9 @@
                     iniciarSessaoUsuario(perfilSincronizado);
                 }
             } catch (error) {
-                // Fallback offline se o navegador estiver sem internet
                 if (error.message && error.message.includes('Failed to fetch')) {
                     const localUsers = JSON.parse(localStorage.getItem('compras_mes_usuarios_local') || '{}');
-                    const uidLocal = gerarUidPorEmail(emailNorm);
+                    const uidLocal = resolverChaveUsuario(emailNorm);
                     if (localUsers[uidLocal] && (modoAuthAtual === 'recuperar' || senhaCorresponde(senha, localUsers[uidLocal].senha))) {
                         localUsers[uidLocal].senha = senha;
                         localStorage.setItem('compras_mes_usuarios_local', JSON.stringify(localUsers));
@@ -1372,6 +1412,14 @@
         }
 
         function iniciarSessaoUsuario(perfil) {
+            // Garante que se a sessão antiga usava o prefixo errado 'usr_', converte automaticamente para 'user_Base64'
+            if (perfil.email) {
+                const chaveCorreta = resolverChaveUsuario(perfil.email);
+                if (perfil.uid && perfil.uid.startsWith('usr_')) {
+                    perfil.uid = chaveCorreta;
+                }
+            }
+
             usuarioAtual = perfil;
             localStorage.setItem('compras_mes_sessao_ativa', JSON.stringify(perfil));
 
@@ -1393,29 +1441,103 @@
         }
 
         // =========================================================================
-        // 7. SINCRONIZAÇÃO EM TEMPO REAL COM FIREBASE (/usuarios/{uid}/dados)
+        // 7. CARREGAMENTO E SINCRONIZAÇÃO SEGURA COM FIREBASE
+        //    (SUPORTA TANTO /usuarios/{uid}/dados QUANTO /usuarios/{uid} DIRETO
+        //     E NUNCA SOBRESCREVE PRODUTOS EXISTENTES COM LISTA PADRÃO)
         // =========================================================================
+        function extrairPacoteDadosDoNoUsuario(noCompleto) {
+            if (!noCompleto || typeof noCompleto !== 'object') {
+                return { pacote: null, plano: false };
+            }
+
+            // Verifica se os produtos estão diretamente na raiz de /usuarios/{uid} (estrutura antiga)
+            // ou dentro de /usuarios/{uid}/dados (estrutura atual)
+            const temProdutosNaRaiz = Boolean(noCompleto.produtos || noCompleto.listaCompras || noCompleto.supermercados);
+            const temNoDados = Boolean(noCompleto.dados && typeof noCompleto.dados === 'object');
+
+            if (temProdutosNaRaiz && !temNoDados) {
+                estado.estruturaPlana = true;
+                return { pacote: noCompleto, plano: true };
+            }
+
+            if (temNoDados) {
+                // Se houver produtos tanto na raiz quanto em .dados, prioriza o que tiver mais itens
+                if (temProdutosNaRaiz) {
+                    const qtdRaiz = Object.keys(noCompleto.produtos || {}).length;
+                    const qtdDados = Object.keys(noCompleto.dados.produtos || {}).length;
+                    if (qtdRaiz > qtdDados) {
+                        estado.estruturaPlana = true;
+                        return { pacote: noCompleto, plano: true };
+                    }
+                }
+                estado.estruturaPlana = false;
+                return { pacote: noCompleto.dados, plano: false };
+            }
+
+            // Nó existe (ex.: só tem /perfil), mas ainda sem produtos
+            estado.estruturaPlana = false;
+            return { pacote: null, plano: false };
+        }
+
         function aplicarDadosCarregados(val) {
-            if (val) {
-                estado.produtos = normalizarProdutos(val.produtos ? Object.values(val.produtos) : JSON.parse(JSON.stringify(PRODUTOS_INICIAIS)));
-                estado.categorias = (val.categorias && typeof val.categorias === 'object')
-                    ? val.categorias
-                    : JSON.parse(JSON.stringify(CATEGORIAS_PADRAO));
-                estado.supermercados = Array.isArray(val.supermercados) && val.supermercados.length > 0
-                    ? val.supermercados
+            if (val && typeof val === 'object') {
+                // Preserva 100% dos produtos existentes; só usa PRODUTOS_INICIAIS se o nó não tiver propriedade produtos
+                if (val.produtos !== undefined && val.produtos !== null) {
+                    const listaBruta = Array.isArray(val.produtos) ? val.produtos : Object.values(val.produtos);
+                    estado.produtos = normalizarProdutos(listaBruta);
+                } else {
+                    estado.produtos = normalizarProdutos(JSON.parse(JSON.stringify(PRODUTOS_INICIAIS)));
+                }
+
+                // Mescla categorias existentes com as padrão faltantes sem apagar personalizadas
+                if (val.categorias && typeof val.categorias === 'object') {
+                    estado.categorias = { ...val.categorias };
+                } else {
+                    estado.categorias = JSON.parse(JSON.stringify(CATEGORIAS_PADRAO));
+                }
+
+                // Garante que toda categoria usada nos produtos exista no dicionário de categorias
+                estado.produtos.forEach(p => {
+                    if (p.categoria && !estado.categorias[p.categoria]) {
+                        estado.categorias[p.categoria] = CATEGORIAS_PADRAO[p.categoria] || { icone: 'package', cor: '#562B73' };
+                    }
+                });
+
+                // Supermercados (também recupera nomes de mercados que estejam nos precosMercados dos produtos)
+                let mercadosCarregados = Array.isArray(val.supermercados) && val.supermercados.length > 0
+                    ? [...val.supermercados]
                     : (val.supermercados && typeof val.supermercados === 'object' ? Object.values(val.supermercados) : [...SUPERMERCADOS_PADRAO]);
+
+                estado.produtos.forEach(p => {
+                    if (p.precosMercados && typeof p.precosMercados === 'object') {
+                        Object.keys(p.precosMercados).forEach(m => {
+                            if (m && !mercadosCarregados.includes(m)) {
+                                mercadosCarregados.push(m);
+                            }
+                        });
+                    }
+                });
+
+                estado.supermercados = mercadosCarregados.length > 0 ? mercadosCarregados : [...SUPERMERCADOS_PADRAO];
                 estado.mercadoAtivo = val.mercadoAtivo && estado.supermercados.includes(val.mercadoAtivo)
                     ? val.mercadoAtivo
                     : estado.supermercados[0];
-                estado.listaCompras = val.listaCompras ? Object.values(val.listaCompras) : [];
+
+                estado.listaCompras = val.listaCompras
+                    ? (Array.isArray(val.listaCompras) ? val.listaCompras : Object.values(val.listaCompras))
+                    : [];
                 estado.taxas = Number(val.taxas || 0);
                 estado.formaPagamento = val.formaPagamento || 'Cartão de Débito';
-                estado.historicoCompras = val.historicoCompras ? Object.values(val.historicoCompras) : [];
+                estado.historicoCompras = val.historicoCompras
+                    ? (Array.isArray(val.historicoCompras) ? val.historicoCompras : Object.values(val.historicoCompras))
+                    : [];
 
-                if (val.temaId && PALETAS_CORES[val.temaId]) {
-                    aplicarPaleta(val.temaId, false);
+                const temaSalvo = val.temaId || val.paletaCores;
+                if (temaSalvo && PALETAS_CORES[temaSalvo]) {
+                    aplicarPaleta(temaSalvo, false);
                 }
             } else {
+                // Nó realmente vazio (primeiro acesso de conta nova): inicializa catálogo padrão
                 estado.produtos = normalizarProdutos(JSON.parse(JSON.stringify(PRODUTOS_INICIAIS)));
                 estado.categorias = JSON.parse(JSON.stringify(CATEGORIAS_PADRAO));
                 estado.supermercados = [...SUPERMERCADOS_PADRAO];
@@ -1433,9 +1555,11 @@
             if (dot) dot.className = 'w-2 h-2 rounded-full bg-amber-400 shrink-0';
 
             try {
-                // Busca inicial imediata via REST para garantir carregamento instantâneo
-                const dadosIniciais = await firebaseRestGet(`usuarios/${uid}/dados`);
-                aplicarDadosCarregados(dadosIniciais);
+                // Lê o nó inteiro /usuarios/{uid} para detectar estrutura plana ou /dados sem sobrescrever nada
+                const noCompleto = await firebaseRestGet(`usuarios/${uid}`);
+                const { pacote } = extrairPacoteDadosDoNoUsuario(noCompleto);
+
+                aplicarDadosCarregados(pacote);
                 if (dot) dot.className = 'w-2 h-2 rounded-full bg-emerald-400 shrink-0';
                 atualizarInterfaceCompleta();
             } catch (e) {
@@ -1443,16 +1567,19 @@
                 carregarBackupLocal(uid);
             }
 
-            // Escuta alterações em tempo real via Firebase SDK
+            // Escuta alterações em tempo real via Firebase SDK no nó do usuário
             if (db) {
-                const dadosRef = db.ref(`usuarios/${uid}/dados`);
-                dadosRef.off();
-                dadosRef.on('value', (snapshot) => {
-                    const val = snapshot.val();
-                    if (val) {
-                        aplicarDadosCarregados(val);
-                        if (dot) dot.className = 'w-2 h-2 rounded-full bg-emerald-400 shrink-0';
-                        atualizarInterfaceCompleta();
+                const userRef = db.ref(`usuarios/${uid}`);
+                userRef.off();
+                userRef.on('value', (snapshot) => {
+                    const noCompleto = snapshot.val();
+                    if (noCompleto) {
+                        const { pacote } = extrairPacoteDadosDoNoUsuario(noCompleto);
+                        if (pacote) {
+                            aplicarDadosCarregados(pacote);
+                            if (dot) dot.className = 'w-2 h-2 rounded-full bg-emerald-400 shrink-0';
+                            atualizarInterfaceCompleta();
+                        }
                     }
                 }, () => {
                     if (dot) dot.className = 'w-2 h-2 rounded-full bg-red-500 shrink-0';
@@ -1461,8 +1588,8 @@
         }
 
         function normalizarProdutos(lista) {
-            return (lista || []).map(p => {
-                const precosMercados = p.precosMercados ? { ...p.precosMercados } : {};
+            return (lista || []).filter(Boolean).map(p => {
+                const precosMercados = (p.precosMercados && typeof p.precosMercados === 'object') ? { ...p.precosMercados } : {};
                 return {
                     id: p.id || ('p_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6)),
                     nome: p.nome || 'Produto sem nome',
@@ -1472,7 +1599,7 @@
                     unidade: p.unidade || 'un',
                     favorito: Boolean(p.favorito),
                     precosMercados,
-                    historicoPrecos: Array.isArray(p.historicoPrecos) ? p.historicoPrecos : []
+                    historicoPrecos: Array.isArray(p.historicoPrecos) ? p.historicoPrecos : (p.historicoPrecos ? Object.values(p.historicoPrecos) : [])
                 };
             });
         }
@@ -1510,7 +1637,12 @@
             const dot = document.getElementById('status-nuvem-dot');
             if (dot) dot.className = 'w-2 h-2 rounded-full bg-amber-400 shrink-0';
 
-            firebaseRestPut(`usuarios/${uid}/dados`, payload)
+            // Salva no caminho correspondente (raiz plana via PATCH para preservar /perfil, ou /dados via PUT)
+            const promessaSalvar = estado.estruturaPlana
+                ? firebaseRestPatch(`usuarios/${uid}`, payload)
+                : firebaseRestPut(`usuarios/${uid}/dados`, payload);
+
+            promessaSalvar
                 .then(() => {
                     if (dot) dot.className = 'w-2 h-2 rounded-full bg-emerald-400 shrink-0';
                 })
