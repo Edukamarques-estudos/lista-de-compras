@@ -41,33 +41,33 @@
 <body class="pb-28 bg-[var(--cor-fundo)] text-[var(--cor-escura)]">
 
     <!-- =========================================================
-         TELA DE LOGIN / CADASTRO DE USUÁRIO (REST FIREBASE + OFFLINE)
+         BARRA SUPERIOR FIXA (LOGO, VERSÃO CENTRALIZADA, MERCADO ATIVO, TEMAS, CARRINHO E SAIR)
     ========================================================== -->
-    <div id="tela-autenticacao" class="fixed inset-0 z-50 bg-[var(--cor-escura)] flex items-center justify-center p-4 overflow-y-auto">
-        <div class="bg-[var(--cor-superficie)] w-full max-w-md rounded-3xl shadow-2xl overflow-hidden border-2 border-[var(--cor-secundaria)] fade-in my-auto">
-            <div style="background: linear-gradient(135deg, var(--cor-escura) 0%, var(--cor-secundaria) 55%, var(--cor-primaria) 100%);" class="p-6 text-center text-white">
-                <div class="w-14 h-14 bg-[var(--cor-primaria)] rounded-2xl flex items-center justify-center mx-auto shadow-lg border border-white/25 mb-3">
-                    <i data-lucide="shopping-bag" class="w-8 h-8 text-white"></i>
+    <header class="sticky top-0 z-40 bg-[var(--cor-escura)] text-white shadow-lg border-b border-[var(--cor-secundaria)]/50">
+        <div class="max-w-6xl mx-auto px-3 sm:px-4 py-3 flex items-center justify-between gap-2 relative">
+            <!-- Logo / Título -->
+            <div onclick="mudarAba('inicio')" class="flex items-center gap-2.5 cursor-pointer select-none min-w-0 z-10">
+                <div class="bg-[var(--cor-primaria)] p-2 rounded-xl text-white shadow-sm shrink-0">
+                    <i data-lucide="shopping-bag" class="w-5 h-5 sm:w-6 sm:h-6 stroke-[2.5]"></i>
                 </div>
-                <h1 class="text-2xl font-extrabold tracking-tight">Compras do Mês</h1>
-                <p class="text-xs text-white/85 mt-1">Comparativo de Supermercados • Dados individuais por conta</p>
+                <div class="min-w-0">
+                    <h1 class="font-extrabold text-base sm:text-xl leading-tight tracking-tight text-white truncate">Compras do Mês</h1>
+                    <div class="flex items-center gap-1.5">
+                        <span id="status-nuvem-dot" class="w-2 h-2 rounded-full bg-emerald-400 shrink-0" title="Sincronizado com Firebase"></span>
+                        <p id="usuario-logado-email" class="text-[11px] text-white/80 truncate max-w-[90px] sm:max-w-[160px]">Conectado</p>
+                    </div>
+                </div>
             </div>
 
-            <div class="flex border-b border-[var(--cor-fundo)] bg-[var(--cor-fundo)]/40">
-                <button type="button" id="btn-modo-login" onclick="alternarModoAuth('login')" class="flex-1 py-3.5 text-sm font-extrabold border-b-4 border-[var(--cor-primaria)] text-[var(--cor-escura)] bg-[var(--cor-superficie)] transition-all">
-                    Entrar na Conta
-                </button>
-                <button type="button" id="btn-modo-cadastro" onclick="alternarModoAuth('cadastro')" class="flex-1 py-3.5 text-sm font-bold border-b-4 border-transparent text-[var(--cor-escura)]/60 hover:text-[var(--cor-escura)] transition-all">
-                    Criar Nova Conta
-                </button>
+            <!-- Badge de Versão Centralizado no Cabeçalho -->
+            <div class="flex items-center justify-center sm:absolute sm:left-1/2 sm:-translate-x-1/2 pointer-events-none">
+                <span id="header-app-version" class="px-2.5 sm:px-3 py-1 rounded-full bg-white/10 border border-white/20 text-[10px] sm:text-xs font-extrabold tracking-wider text-white/90 shadow-xs backdrop-blur-xs whitespace-nowrap">
+                    v03122026-1
+                </span>
             </div>
 
-            <form id="form-autenticacao" onsubmit="processarAutenticacao(event)" class="p-6 space-y-4">
-                <div id="campo-nome-cadastro" class="hidden">
-                    <label class="block text-xs font-bold uppercase text-[var(--cor-escura)] mb-1">Seu Nome *</label>
-                    <div class="relative">
-                        <i data-lucide="user" class="w-4 h-4 text-[var(--cor-secundaria)] absolute left-3.5 top-3.5"></i>
-                        <input type="text" id="auth-nome" placeholder="Como deseja ser chamado?" class="w-full pl-10 pr-3.5 py-2.5 bg-[var(--cor-fundo)]/60 border border-[var(--cor-escura)]/20 focus:bg-[var(--cor-superficie)] rounded-xl text-sm font-medium outline-none focus:border-[var(--cor-primaria)]">
+            <!-- Controles Direitos: Mercado Ativo + Seletor de Temas + Carrinho + Sair -->
+            <div class="flex items-center gap-1.5 sm:gap-2 shrink-0 z-10">
                     </div>
                 </div>
 
@@ -523,9 +523,15 @@
 
             <!-- Filtros e Busca no Catálogo -->
             <div class="bg-[var(--cor-superficie)] p-4 rounded-2xl shadow-sm border border-[var(--cor-escura)]/10 space-y-3">
-                <div class="relative">
-                    <i data-lucide="search" class="w-5 h-5 text-[var(--cor-secundaria)] absolute left-3.5 top-3"></i>
-                    <input type="text" id="filtro-busca-catalogo" oninput="renderizarCatalogo()" placeholder="Buscar produto por nome ou marca..." class="w-full pl-11 pr-4 py-2.5 bg-[var(--cor-fundo)]/60 border border-[var(--cor-fundo)] focus:bg-[var(--cor-superficie)] rounded-xl text-sm text-[var(--cor-escura)] outline-none focus:border-[var(--cor-secundaria)]">
+                <div class="flex flex-col sm:flex-row gap-2.5">
+                    <div class="relative flex-1">
+                        <i data-lucide="search" class="w-5 h-5 text-[var(--cor-secundaria)] absolute left-3.5 top-3"></i>
+                        <input type="text" id="filtro-busca-catalogo" oninput="renderizarCatalogo()" placeholder="Buscar produto por nome ou marca..." class="w-full pl-11 pr-4 py-2.5 bg-[var(--cor-fundo)]/60 border border-[var(--cor-fundo)] focus:bg-[var(--cor-superficie)] rounded-xl text-sm text-[var(--cor-escura)] outline-none focus:border-[var(--cor-secundaria)]">
+                    </div>
+                    <button type="button" id="btn-filtro-favoritos" onclick="toggleFiltroFavoritos()" class="px-4 py-2.5 rounded-xl border-2 text-xs sm:text-sm font-extrabold flex items-center justify-center gap-1.5 transition-all shrink-0 bg-[var(--cor-fundo)]/60 text-[var(--cor-escura)] border-transparent hover:border-amber-400">
+                        <i data-lucide="star" class="w-4 h-4 text-amber-500"></i>
+                        <span>Favoritos</span>
+                    </button>
                 </div>
                 <!-- Chips de Categoria Dinâmicos -->
                 <div class="flex items-center gap-2">
@@ -740,6 +746,18 @@
                         </select>
                     </div>
                 </div>
+
+                <!-- Marcar como Favorito no Cadastro/Edição -->
+                <label class="flex items-center justify-between p-3 rounded-xl bg-[var(--cor-fundo)]/60 border border-[var(--cor-escura)]/15 cursor-pointer hover:border-amber-400 transition-colors">
+                    <div class="flex items-center gap-2.5">
+                        <i data-lucide="star" class="w-4 h-4 text-amber-500 fill-amber-400"></i>
+                        <div>
+                            <span class="block text-xs font-extrabold text-[var(--cor-escura)]">Marcar Produto como Favorito</span>
+                            <span class="block text-[11px] text-[var(--cor-escura)]/65">Aparece em destaque nas buscas e no filtro rápido</span>
+                        </div>
+                    </div>
+                    <input type="checkbox" id="prod-favorito" class="w-5 h-5 accent-amber-500 rounded cursor-pointer">
+                </label>
 
                 <!-- Seção: Preços Exclusivos por Supermercado -->
                 <div class="pt-2 border-t border-[var(--cor-fundo)] space-y-2.5">
@@ -965,6 +983,11 @@
     <!-- JAVASCRIPT UNIFICADO DA APLICAÇÃO -->
     <script>
         // =========================================================================
+        // 0. CONTROLE DE VERSÃO DO APLICATIVO (DATA DDMMAAAA + SEQUENCIAL)
+        // =========================================================================
+        const APP_VERSION = '03122026-1';
+
+        // =========================================================================
         // 1. PALETAS DE CORES (4 TEMAS DISPONÍVEIS NO CABEÇALHO)
         // =========================================================================
         const TEMAS_PALETAS = {
@@ -1114,7 +1137,8 @@
             historicoCompras: [],
             temaId: localStorage.getItem(TEMA_LOCAL_KEY) || 'carmesim',
             abaAtual: 'inicio',
-            filtroCategoriaCatalogo: 'Todas'
+            filtroCategoriaCatalogo: 'Todas',
+            filtroApenasFavoritos: false
         };
 
         async function fbGet(caminho) {
@@ -1360,6 +1384,7 @@
             if (!prod.precosMercados || typeof prod.precosMercados !== 'object') {
                 prod.precosMercados = {};
             }
+            prod.favorito = Boolean(prod.favorito);
             // Garante remoção de preço base legado
             delete prod.preco;
             return prod;
@@ -2113,20 +2138,33 @@
 
         function exibirAutocomplete(termo) {
             const termoLower = termo.toLowerCase();
-            const semelhantes = estado.produtos.filter(p => 
-                p.nome.toLowerCase().includes(termoLower) || 
-                p.marca.toLowerCase().includes(termoLower) ||
-                p.categoria.toLowerCase().includes(termoLower)
-            );
+            const semelhantes = estado.produtos
+                .filter(p => 
+                    p.nome.toLowerCase().includes(termoLower) || 
+                    p.marca.toLowerCase().includes(termoLower) ||
+                    p.categoria.toLowerCase().includes(termoLower)
+                )
+                .sort((a, b) => (b.favorito ? 1 : 0) - (a.favorito ? 1 : 0));
 
             let html = '';
 
             semelhantes.slice(0, 8).forEach(prod => {
                 const analise = obterAnalisePrecosProduto(prod);
                 const precoNoAtivo = obterPrecoNoMercadoAtivo(prod);
+                const isFav = Boolean(prod.favorito);
 
                 html += `
-                    <div class="p-3 sm:p-3.5 hover:bg-[var(--cor-fundo)]/60 flex items-center justify-between gap-2.5 transition-colors">
+                    <div class="p-3 sm:p-3.5 hover:bg-[var(--cor-fundo)]/60 flex items-center justify-between gap-2.5 transition-colors ${isFav ? 'bg-amber-50/40' : ''}">
+                        <!-- Botão Estrela Favorito -->
+                        <button 
+                            type="button" 
+                            onclick="toggleFavoritoProduto('${prod.id}', event)" 
+                            title="${isFav ? 'Remover dos favoritos' : 'Marcar como favorito'}"
+                            class="p-1.5 rounded-xl hover:bg-amber-100/70 transition-colors shrink-0"
+                        >
+                            <i data-lucide="star" class="w-4 h-4 ${isFav ? 'text-amber-500 fill-amber-400' : 'text-[var(--cor-escura)]/35 hover:text-amber-500'}"></i>
+                        </button>
+
                         <!-- Área principal: clicar adiciona o item similar diretamente à lista -->
                         <div onclick="selecionarItemAutocomplete('${prod.id}')" class="flex-1 cursor-pointer min-w-0">
                             <div class="flex flex-wrap items-center gap-1.5">
@@ -2207,6 +2245,7 @@
             atualizarSelectsCategoriasUI(prod.categoria);
             document.getElementById('prod-qtde').value = prod.qtde;
             document.getElementById('prod-unidade').value = prod.unidade;
+            document.getElementById('prod-favorito').checked = Boolean(prod.favorito);
             document.getElementById('prod-adicionar-lista').value = 'true'; // Já adiciona na lista ao salvar
 
             document.getElementById('banner-copia-produto').classList.remove('hidden');
@@ -2356,6 +2395,7 @@
             const subtotal = item.preco * item.qtde;
             const prod = estado.produtos.find(p => p.id === item.produtoId);
             const analise = prod ? obterAnalisePrecosProduto(prod) : null;
+            const isFav = prod ? Boolean(prod.favorito) : false;
 
             const estiloCard = item.pego 
                 ? 'bg-[var(--cor-superficie)] border-2 border-[var(--cor-secundaria)] opacity-95' 
@@ -2371,11 +2411,17 @@
             return `
                 <div class="p-3.5 sm:p-4 rounded-2xl transition-all ${estiloCard}">
                     <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
-                        <div class="flex items-start gap-3">
+                        <div class="flex items-start gap-2.5">
                             <button onclick="togglePegoPrateleira('${item.uid}')" title="${item.pego ? 'Devolver para prateleira' : 'Pegar na prateleira e pôr no carrinho'}" class="mt-0.5 px-3 py-2 rounded-xl border-2 font-bold text-xs flex items-center gap-1.5 shrink-0 transition-all active:scale-95 ${btnPegoEstilo}">
                                 <i data-lucide="${item.pego ? 'check-square' : 'square'}" class="w-4 h-4"></i>
                                 <span>${item.pego ? 'No Carrinho' : 'Peguei na Prateleira'}</span>
                             </button>
+
+                            ${prod ? `
+                                <button type="button" onclick="toggleFavoritoProduto('${prod.id}', event)" title="${isFav ? 'Remover dos favoritos' : 'Marcar como favorito'}" class="mt-1 p-1.5 rounded-xl hover:bg-amber-100/70 transition-colors shrink-0">
+                                    <i data-lucide="star" class="w-4 h-4 ${isFav ? 'text-amber-500 fill-amber-400' : 'text-[var(--cor-escura)]/35 hover:text-amber-500'}"></i>
+                                </button>
+                            ` : ''}
 
                             <div>
                                 <div class="flex flex-wrap items-center gap-1.5">
@@ -2441,199 +2487,41 @@
         }
 
         // =========================================================================
-        // 14. ABA 3: COMPARATIVO POR SUPERMERCADO & SIMULADOR DE COMPRA
+        // 16. ABA 4: CADASTROS (FAVORITOS + CRIAÇÃO E EDIÇÃO COMPLETA DE PRODUTOS)
         // =========================================================================
-        function renderizarMelhoresPrecos() {
-            const gridSimulador = document.getElementById('grid-simulador-mercados');
-            const subtituloSim = document.getElementById('subtitulo-simulador-lista');
-            const simulacao = calcularSimulacaoCompraPorMercado();
-
-            if (simulacao.length === 0) {
-                subtituloSim.textContent = 'Adicione itens na Lista de Compras para simular o custo total por mercado';
-                gridSimulador.innerHTML = `
-                    <div class="col-span-full text-center py-6 bg-[var(--cor-fundo)]/50 rounded-xl text-sm text-[var(--cor-escura)]/70">
-                        Sua lista de compras está vazia no momento. Adicione produtos na aba "Lista de Compras" para comparar os supermercados!
-                    </div>
-                `;
-            } else {
-                subtituloSim.textContent = `Simulação baseada nos ${estado.listaCompras.length} itens da sua Lista de Compras atual`;
-                const menorTotal = simulacao[0].totalEstimado;
-                const maiorTotal = simulacao[simulacao.length - 1].totalEstimado;
-
-                gridSimulador.innerHTML = simulacao.map((sim, idx) => {
-                    const ehCampeao = idx === 0 && sim.totalEstimado > 0;
-                    const diferencaParaCampeao = sim.totalEstimado - menorTotal;
-                    const economiaSobreMaisCaro = maiorTotal - sim.totalEstimado;
-                    const faltamCotacoes = sim.totalItensLista - sim.itensCotadosNoMercado;
-
-                    return `
-                        <div class="p-4 rounded-2xl border-2 flex flex-col justify-between transition-all ${ehCampeao ? 'bg-[var(--cor-escura)] text-white border-[var(--cor-primaria)] shadow-md' : 'bg-[var(--cor-fundo)]/40 text-[var(--cor-escura)] border-[var(--cor-escura)]/10'}">
-                            <div class="flex items-start justify-between gap-2">
-                                <div class="flex items-center gap-2">
-                                    <i data-lucide="store" class="w-4 h-4 ${ehCampeao ? 'text-[var(--cor-primaria)]' : 'text-[var(--cor-secundaria)]'}"></i>
-                                    <h4 class="font-extrabold text-sm">${sim.mercado}</h4>
-                                </div>
-                                ${ehCampeao 
-                                    ? '<span class="text-[10px] font-extrabold uppercase px-2 py-0.5 rounded-full bg-emerald-500 text-white shrink-0">Mais Barato</span>'
-                                    : (diferencaParaCampeao > 0 ? `<span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-[var(--cor-primaria)]/15 text-[var(--cor-primaria)] shrink-0">+${formatarMoeda(diferencaParaCampeao)}</span>` : '')
-                                }
-                            </div>
-
-                            <div class="my-3">
-                                <span class="block text-[11px] ${ehCampeao ? 'text-white/70' : 'text-[var(--cor-escura)]/65'}">Total Estimado da Lista</span>
-                                <strong class="text-2xl font-extrabold ${ehCampeao ? 'text-white' : 'text-[var(--cor-escura)]'}">${formatarMoeda(sim.totalEstimado)}</strong>
-                                ${ehCampeao && economiaSobreMaisCaro > 0.05 
-                                    ? `<span class="block text-[11px] font-bold text-emerald-300 mt-0.5">Economia de até ${formatarMoeda(economiaSobreMaisCaro)}</span>` 
-                                    : ''}
-                                ${faltamCotacoes > 0
-                                    ? `<span class="block text-[10px] ${ehCampeao ? 'text-amber-300' : 'text-amber-700'} mt-1">${faltamCotacoes} item(ns) ainda sem preço nesta loja</span>`
-                                    : `<span class="block text-[10px] ${ehCampeao ? 'text-emerald-300' : 'text-emerald-700'} mt-1">100% da lista cotada nesta loja</span>`
-                                }
-                            </div>
-
-                            <div class="pt-2 border-t ${ehCampeao ? 'border-white/15' : 'border-[var(--cor-escura)]/10'} flex items-center justify-between text-[11px]">
-                                <span class="${ehCampeao ? 'text-white/75' : 'text-[var(--cor-escura)]/65'}">${sim.itensCotadosNoMercado}/${sim.totalItensLista} cotados</span>
-                                <button onclick="selecionarSupermercadoAtivo('${sim.mercado.replace(/'/g, "\\'")}'); mudarAba('lista');" class="font-extrabold underline ${ehCampeao ? 'text-white' : 'text-[var(--cor-secundaria)]'}">
-                                    Comprar aqui &rarr;
-                                </button>
-                            </div>
-                        </div>
-                    `;
-                }).join('');
-            }
-
-            const selCatPrecos = document.getElementById('filtro-categoria-precos');
-            const catAtualFiltro = selCatPrecos.value || 'Todas';
-            selCatPrecos.innerHTML = `<option value="Todas">Todas as Categorias</option>` + 
-                estado.categorias.map(c => `<option value="${c.nome}" ${c.nome === catAtualFiltro ? 'selected' : ''}>${c.nome}</option>`).join('');
-
-            const termo = (document.getElementById('filtro-busca-precos').value || '').toLowerCase();
-            const listaFiltrada = estado.produtos.filter(p => {
-                const matchTxt = p.nome.toLowerCase().includes(termo) || p.marca.toLowerCase().includes(termo);
-                const matchCat = catAtualFiltro === 'Todas' || p.categoria === catAtualFiltro;
-                return matchTxt && matchCat;
-            });
-
-            const container = document.getElementById('lista-melhores-precos');
-            if (listaFiltrada.length === 0) {
-                container.innerHTML = `<div class="col-span-full text-center py-10 text-[var(--cor-escura)]/70">Nenhum produto encontrado para comparar.</div>`;
-                return;
-            }
-
-            container.innerHTML = listaFiltrada.map(prod => {
-                const analise = obterAnalisePrecosProduto(prod);
-
-                const linhasMercados = analise.listaMercadosOrdenada.length > 0
-                    ? analise.listaMercadosOrdenada.map((itemM, i) => {
-                        const ehMenor = i === 0;
-                        return `
-                            <div class="flex items-center justify-between px-3 py-2 rounded-xl text-xs ${ehMenor ? 'bg-emerald-50 border border-emerald-300 text-emerald-950 font-bold' : 'bg-[var(--cor-fundo)]/50 text-[var(--cor-escura)]'}">
-                                <div class="flex items-center gap-1.5 min-w-0">
-                                    ${ehMenor ? '<i data-lucide="trophy" class="w-3.5 h-3.5 text-emerald-600 shrink-0"></i>' : '<i data-lucide="store" class="w-3.5 h-3.5 text-[var(--cor-secundaria)] shrink-0"></i>'}
-                                    <span class="truncate">${itemM.mercado}</span>
-                                    ${itemM.data ? `<span class="text-[10px] opacity-65 shrink-0">(${itemM.data})</span>` : ''}
-                                </div>
-                                <span class="font-extrabold shrink-0 ml-2">${formatarMoeda(itemM.preco)}</span>
-                            </div>
-                        `;
-                    }).join('')
-                    : `<div class="text-xs text-[var(--cor-escura)]/65 bg-[var(--cor-fundo)]/50 p-2.5 rounded-xl">Nenhum preço por mercado registrado ainda. Clique abaixo para informar.</div>`;
-
-                return `
-                    <div class="bg-[var(--cor-superficie)] p-4 sm:p-5 rounded-2xl border border-[var(--cor-escura)]/10 shadow-xs flex flex-col justify-between gap-3">
-                        <div class="flex items-start justify-between gap-2">
-                            <div>
-                                <span class="text-[11px] font-bold uppercase tracking-wider text-[var(--cor-secundaria)]">${prod.categoria}</span>
-                                <h4 class="font-extrabold text-[var(--cor-escura)] text-base">${prod.nome}</h4>
-                                <span class="text-xs font-semibold text-[var(--cor-escura)]/70">Marca: ${prod.marca} • Medida: ${prod.qtde} ${prod.unidade}</span>
-                            </div>
-                            ${analise.economiaReais > 0.01 
-                                ? `<span class="bg-emerald-600 text-white text-[11px] font-extrabold px-2.5 py-1 rounded-full shrink-0">Economize ${formatarMoeda(analise.economiaReais)} (-${analise.economiaPct}%)</span>`
-                                : (analise.temCotacao ? `<span class="bg-[var(--cor-secundaria)]/15 text-[var(--cor-secundaria)] text-[11px] font-bold px-2.5 py-1 rounded-full shrink-0">${analise.melhorMercado}</span>` : '')
-                            }
-                        </div>
-
-                        <div class="space-y-1.5">
-                            ${linhasMercados}
-                        </div>
-
-                        <div class="pt-2.5 border-t border-[var(--cor-fundo)] flex items-center justify-between gap-2">
-                            <button onclick="abrirModalCotacaoRapida('${prod.id}')" class="flex-1 py-2 px-3 rounded-xl bg-[var(--cor-secundaria)] hover:bg-[var(--cor-escura)] text-white text-xs font-bold flex items-center justify-center gap-1.5 transition-colors">
-                                <i data-lucide="tag" class="w-3.5 h-3.5"></i>
-                                <span>Informar Preço no Mercado</span>
-                            </button>
-                            <button onclick="editarProdutoModal('${prod.id}')" class="p-2 rounded-xl bg-[var(--cor-fundo)] hover:bg-[var(--cor-secundaria)] hover:text-white text-[var(--cor-escura)] transition-colors" title="Editar produto">
-                                <i data-lucide="pencil" class="w-4 h-4"></i>
-                            </button>
-                            <button onclick="adicionarProdutoNaListaById('${prod.id}')" class="py-2 px-3 rounded-xl bg-[var(--cor-primaria)] hover:bg-[var(--cor-escura)] text-white text-xs font-bold flex items-center gap-1 transition-colors">
-                                <i data-lucide="plus" class="w-3.5 h-3.5"></i>
-                                <span>Lista</span>
-                            </button>
-                        </div>
-                    </div>
-                `;
-            }).join('');
-
-            lucide.createIcons();
-        }
-
-        // =========================================================================
-        // 15. MODAL DE COTAÇÃO RÁPIDA (INFORMAR PREÇO NO MERCADO)
-        // =========================================================================
-        function preencherSelectCotacaoRapida(mercadoSelecionado) {
-            const sel = document.getElementById('cotacao-mercado-select');
-            sel.innerHTML = estado.supermercados.map(m => 
-                `<option value="${m}" ${m === (mercadoSelecionado || estado.mercadoAtivo) ? 'selected' : ''}>${m}</option>`
-            ).join('');
-        }
-
-        function abrirModalCotacaoRapida(produtoId, itemListaUid = '') {
+        function toggleFavoritoProduto(produtoId, event) {
+            if (event) event.stopPropagation();
             const prod = estado.produtos.find(p => p.id === produtoId);
             if (!prod) return;
 
-            document.getElementById('cotacao-prod-id').value = prod.id;
-            document.getElementById('cotacao-item-lista-uid').value = itemListaUid;
-            document.getElementById('cotacao-prod-nome').textContent = prod.nome;
-            document.getElementById('cotacao-prod-detalhes').textContent = `${prod.marca} • ${prod.categoria} (${prod.qtde} ${prod.unidade})`;
+            prod.favorito = !prod.favorito;
+            salvarDados();
+            renderizarAbaAtual();
 
-            preencherSelectCotacaoRapida(estado.mercadoAtivo);
-
-            const precoAtualMercado = obterPrecoNoMercadoAtivo(prod);
-            document.getElementById('cotacao-preco-input').value = precoAtualMercado > 0 ? precoAtualMercado.toFixed(2) : '';
-            document.getElementById('modal-cotacao-rapida').classList.remove('hidden');
-            setTimeout(() => document.getElementById('cotacao-preco-input').focus(), 100);
-        }
-
-        function fecharModalCotacaoRapida() {
-            document.getElementById('modal-cotacao-rapida').classList.add('hidden');
-        }
-
-        function salvarCotacaoRapida(e) {
-            e.preventDefault();
-            const prodId = document.getElementById('cotacao-prod-id').value;
-            const itemListaUid = document.getElementById('cotacao-item-lista-uid').value;
-            const mercado = document.getElementById('cotacao-mercado-select').value;
-            const preco = parseFloat(document.getElementById('cotacao-preco-input').value);
-
-            if (!prodId || !mercado || isNaN(preco) || preco <= 0) return;
-
-            registrarPrecoProdutoNoMercado(prodId, mercado, preco);
-
-            if (itemListaUid && mercado === estado.mercadoAtivo) {
-                const itemLista = estado.listaCompras.find(i => i.uid === itemListaUid);
-                if (itemLista) itemLista.preco = preco;
+            const inputBusca = document.getElementById('input-busca-lista');
+            const dropdownAuto = document.getElementById('dropdown-autocomplete');
+            if (inputBusca && dropdownAuto && !dropdownAuto.classList.contains('hidden') && inputBusca.value.trim()) {
+                exibirAutocomplete(inputBusca.value.trim());
             }
 
-            salvarDados();
-            fecharModalCotacaoRapida();
-            renderizarAbaAtual();
-            mostrarToast(`Preço de ${formatarMoeda(preco)} salvo para ${mercado}!`);
+            mostrarToast(prod.favorito ? `"${prod.nome}" marcado como favorito ★` : `"${prod.nome}" removido dos favoritos`, 'info');
         }
 
-        // =========================================================================
-        // 16. ABA 4: CADASTROS (CRIAÇÃO E EDIÇÃO COMPLETA DE PRODUTOS SEM PREÇO BASE)
-        // =========================================================================
+        function toggleFiltroFavoritos() {
+            estado.filtroApenasFavoritos = !estado.filtroApenasFavoritos;
+            renderizarCatalogo();
+        }
+
         function renderizarCatalogo() {
+            const btnFavFiltro = document.getElementById('btn-filtro-favoritos');
+            if (btnFavFiltro) {
+                if (estado.filtroApenasFavoritos) {
+                    btnFavFiltro.className = 'px-4 py-2.5 rounded-xl border-2 text-xs sm:text-sm font-extrabold flex items-center justify-center gap-1.5 transition-all shrink-0 bg-amber-400 text-[var(--cor-escura)] border-amber-500 shadow-xs';
+                } else {
+                    btnFavFiltro.className = 'px-4 py-2.5 rounded-xl border-2 text-xs sm:text-sm font-extrabold flex items-center justify-center gap-1.5 transition-all shrink-0 bg-[var(--cor-fundo)]/60 text-[var(--cor-escura)] border-transparent hover:border-amber-400';
+                }
+            }
+
             const chipsContainer = document.getElementById('filtro-categorias-chips');
             const todasCats = ['Todas', ...estado.categorias.map(c => c.nome)];
             chipsContainer.innerHTML = todasCats.map(cat => {
@@ -2646,11 +2534,14 @@
             }).join('');
 
             const termo = (document.getElementById('filtro-busca-catalogo').value || '').toLowerCase();
-            const filtrados = estado.produtos.filter(p => {
-                const matchCat = estado.filtroCategoriaCatalogo === 'Todas' || p.categoria === estado.filtroCategoriaCatalogo;
-                const matchTexto = p.nome.toLowerCase().includes(termo) || p.marca.toLowerCase().includes(termo);
-                return matchCat && matchTexto;
-            });
+            const filtrados = estado.produtos
+                .filter(p => {
+                    const matchCat = estado.filtroCategoriaCatalogo === 'Todas' || p.categoria === estado.filtroCategoriaCatalogo;
+                    const matchTexto = p.nome.toLowerCase().includes(termo) || p.marca.toLowerCase().includes(termo);
+                    const matchFav = !estado.filtroApenasFavoritos || Boolean(p.favorito);
+                    return matchCat && matchTexto && matchFav;
+                })
+                .sort((a, b) => (b.favorito ? 1 : 0) - (a.favorito ? 1 : 0));
 
             const grid = document.getElementById('grid-catalogo-produtos');
             if (filtrados.length === 0) {
@@ -2659,11 +2550,12 @@
                 grid.innerHTML = filtrados.map(prod => {
                     const analise = obterAnalisePrecosProduto(prod);
                     const qtdMercados = analise.listaMercadosOrdenada.length;
+                    const isFav = Boolean(prod.favorito);
 
                     return `
-                        <div class="bg-[var(--cor-superficie)] p-4 rounded-2xl border border-[var(--cor-escura)]/10 shadow-xs flex flex-col justify-between gap-3 hover:border-[var(--cor-secundaria)] transition-colors">
+                        <div class="bg-[var(--cor-superficie)] p-4 rounded-2xl border ${isFav ? 'border-amber-400/80 ring-1 ring-amber-300/50' : 'border-[var(--cor-escura)]/10'} shadow-xs flex flex-col justify-between gap-3 hover:border-[var(--cor-secundaria)] transition-colors">
                             <div class="flex items-start justify-between gap-3">
-                                <div class="space-y-1">
+                                <div class="space-y-1 flex-1 min-w-0">
                                     <div class="flex flex-wrap items-center gap-1.5">
                                         <h4 class="font-bold text-[var(--cor-escura)] text-base">${prod.nome}</h4>
                                         <span class="text-xs font-semibold px-2 py-0.5 rounded-md bg-[var(--cor-secundaria)]/15 text-[var(--cor-secundaria)]">${prod.marca}</span>
@@ -2676,19 +2568,26 @@
                                         }
                                     </div>
                                 </div>
+
+                                <!-- Estrela de Favorito -->
+                                <button type="button" onclick="toggleFavoritoProduto('${prod.id}', event)" title="${isFav ? 'Remover dos favoritos' : 'Marcar como favorito'}" class="p-2 rounded-xl ${isFav ? 'bg-amber-100/80' : 'bg-[var(--cor-fundo)]/60 hover:bg-amber-100/70'} transition-colors shrink-0">
+                                    <i data-lucide="star" class="w-5 h-5 ${isFav ? 'text-amber-500 fill-amber-400' : 'text-[var(--cor-escura)]/40 hover:text-amber-500'}"></i>
+                                </button>
                             </div>
 
-                            <div class="flex items-center justify-between gap-2 pt-2.5 border-t border-[var(--cor-fundo)]">
-                                <button onclick="abrirModalCotacaoRapida('${prod.id}')" class="px-3 py-2 bg-[var(--cor-secundaria)]/10 hover:bg-[var(--cor-secundaria)] text-[var(--cor-secundaria)] hover:text-white rounded-xl text-xs font-bold flex items-center gap-1.5 transition-colors">
-                                    <i data-lucide="tag" class="w-3.5 h-3.5"></i>
-                                    <span>Preços (${qtdMercados})</span>
-                                </button>
-
+                            <div class="flex flex-wrap items-center justify-between gap-2 pt-2.5 border-t border-[var(--cor-fundo)]">
                                 <div class="flex items-center gap-1.5">
-                                    <button onclick="editarProdutoModal('${prod.id}')" class="px-3 py-2 bg-[var(--cor-fundo)] hover:bg-[var(--cor-escura)] text-[var(--cor-escura)] hover:text-white rounded-xl text-xs font-bold flex items-center gap-1 transition-colors" title="Editar produto">
-                                        <i data-lucide="pencil" class="w-3.5 h-3.5"></i>
+                                    <button onclick="editarProdutoModal('${prod.id}')" class="px-3.5 py-2 bg-[var(--cor-escura)] hover:bg-[var(--cor-secundaria)] text-white rounded-xl text-xs font-extrabold flex items-center gap-1.5 transition-colors shadow-2xs" title="Editar dados e preços deste produto">
+                                        <i data-lucide="pencil" class="w-3.5 h-3.5 text-amber-300"></i>
                                         <span>Editar</span>
                                     </button>
+                                    <button onclick="abrirModalCotacaoRapida('${prod.id}')" class="px-3 py-2 bg-[var(--cor-secundaria)]/10 hover:bg-[var(--cor-secundaria)] text-[var(--cor-secundaria)] hover:text-white rounded-xl text-xs font-bold flex items-center gap-1.5 transition-colors">
+                                        <i data-lucide="tag" class="w-3.5 h-3.5"></i>
+                                        <span>Preços (${qtdMercados})</span>
+                                    </button>
+                                </div>
+
+                                <div class="flex items-center gap-1.5">
                                     <button onclick="adicionarProdutoNaListaById('${prod.id}')" class="px-3 py-2 bg-[var(--cor-primaria)] hover:bg-[var(--cor-secundaria)] text-white rounded-xl text-xs font-bold flex items-center gap-1 transition-colors" title="Adicionar à lista">
                                         <i data-lucide="plus" class="w-4 h-4"></i>
                                         <span>Lista</span>
@@ -2751,6 +2650,7 @@
             atualizarSelectsCategoriasUI(catPadrao);
             document.getElementById('prod-qtde').value = '1';
             document.getElementById('prod-unidade').value = 'un';
+            document.getElementById('prod-favorito').checked = false;
             document.getElementById('prod-adicionar-lista').value = adicionarNaListaDepois ? 'true' : 'false';
             document.getElementById('banner-copia-produto').classList.add('hidden');
 
@@ -2772,6 +2672,7 @@
             atualizarSelectsCategoriasUI(prod.categoria);
             document.getElementById('prod-qtde').value = prod.qtde;
             document.getElementById('prod-unidade').value = prod.unidade;
+            document.getElementById('prod-favorito').checked = Boolean(prod.favorito);
             document.getElementById('prod-adicionar-lista').value = 'false';
             document.getElementById('banner-copia-produto').classList.add('hidden');
 
@@ -2793,6 +2694,7 @@
             const categoria = document.getElementById('prod-categoria').value;
             const qtde = parseFloat(document.getElementById('prod-qtde').value) || 1;
             const unidade = document.getElementById('prod-unidade').value;
+            const favorito = document.getElementById('prod-favorito').checked;
             const addLista = document.getElementById('prod-adicionar-lista').value === 'true';
             const dataHoje = dataAtualFormatada();
 
@@ -2813,6 +2715,16 @@
                     prod.categoria = categoria;
                     prod.qtde = qtde;
                     prod.unidade = unidade;
+                    prod.favorito = favorito;
+
+                    // Atualiza os itens na lista de compras caso o nome/marca/categoria tenham sido editados
+                    estado.listaCompras.forEach(item => {
+                        if (item.produtoId === id) {
+                            item.nome = nome;
+                            item.marca = marca;
+                            item.categoria = categoria;
+                        }
+                    });
 
                     // Atualiza ou limpa os preços por supermercado conforme preenchido no modal
                     const mapaAtualizado = {};
@@ -2837,6 +2749,7 @@
                     categoria,
                     qtde,
                     unidade,
+                    favorito,
                     precosMercados: novosPrecosMercados
                 };
                 estado.produtos.unshift(novoProd);
@@ -3011,6 +2924,8 @@
         // 19. INICIALIZAÇÃO DO SISTEMA
         // =========================================================================
         window.addEventListener('DOMContentLoaded', () => {
+            const elVersao = document.getElementById('header-app-version');
+            if (elVersao) elVersao.textContent = `v${APP_VERSION}`;
             aplicarTema(estado.temaId, false);
             atualizarSelectsCategoriasUI();
             inicializarSistemaAuth();
