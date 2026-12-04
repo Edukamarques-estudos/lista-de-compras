@@ -2,8 +2,25 @@
 <html lang="pt-BR">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>Compras do Mês - Gestão & Comparativo de Supermercados</title>
+
+    <!-- =========================================================
+         META TAGS PWA PARA INSTALAÇÃO NATIVA NO ANDROID & iOS
+    ========================================================== -->
+    <meta name="theme-color" id="meta-theme-color" content="#CE1126">
+    <meta name="application-name" content="Compras do Mês">
+    <meta name="description" content="Lista de compras inteligente, comparativo de preços por supermercado e controle financeiro na nuvem.">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="Compras do Mês">
+
+    <!-- Manifesto PWA e Ícone Apple Touch preenchidos dinamicamente via Data/Blob URL -->
+    <link rel="manifest" id="pwa-manifest-link" href="">
+    <link rel="apple-touch-icon" id="pwa-apple-icon" href="">
+    <link rel="icon" type="image/svg+xml" id="pwa-favicon" href="">
+
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
     <!-- Google Fonts: Inter -->
@@ -35,6 +52,8 @@
             -webkit-tap-highlight-color: transparent;
             transition: background-color 0.25s ease, color 0.25s ease;
             overflow-x: hidden;
+            padding-top: env(safe-area-inset-top);
+            padding-bottom: env(safe-area-inset-bottom);
         }
 
         /* Ocultar barra de rolagem horizontal mantendo scroll suave */
@@ -69,8 +88,14 @@
                     <i data-lucide="shopping-bag" class="w-8 h-8 text-white"></i>
                 </div>
                 <h1 class="text-2xl font-extrabold tracking-tight">Compras do Mês</h1>
-                <p class="text-xs text-white/85 mt-1">Comparativo de Supermercados & Lista na Nuvem</p>
-                <span class="inline-block mt-2 px-2.5 py-0.5 rounded-full bg-black/25 text-[10px] font-bold tracking-wider text-white/90">v03122026-4</span>
+                <p class="text-xs text-white/85 mt-1">App Instalável Android • Comparativo & Lista na Nuvem</p>
+                <div class="mt-2 flex items-center justify-center gap-2">
+                    <span class="px-2.5 py-0.5 rounded-full bg-black/25 text-[10px] font-bold tracking-wider text-white/90">v04122026-1</span>
+                    <button type="button" id="btn-instalar-login" onclick="acionarInstalacaoAndroid()" class="px-2.5 py-0.5 rounded-full bg-white text-[var(--cor-escura)] text-[10px] font-extrabold tracking-wide flex items-center gap-1 shadow-xs hover:bg-white/90 transition-colors">
+                        <i data-lucide="smartphone" class="w-3 h-3 text-[var(--cor-primaria)]"></i>
+                        Instalar no Android
+                    </button>
+                </div>
             </div>
 
             <!-- Abas Entrar / Criar Conta / Recuperar -->
@@ -133,12 +158,12 @@
     </div>
 
     <!-- =========================================================
-         BARRA SUPERIOR FIXA (LOGO, VERSÃO CENTRALIZADA, MERCADO ATIVO, TEMAS, CARRINHO E SAIR)
+         BARRA SUPERIOR FIXA (LOGO, VERSÃO CENTRALIZADA, INSTALAR APP, MERCADO, TEMAS, CARRINHO E SAIR)
     ========================================================== -->
     <header class="sticky top-0 z-40 bg-[var(--cor-escura)] text-white shadow-lg border-b border-[var(--cor-secundaria)]/50">
         <div class="max-w-6xl mx-auto px-2.5 sm:px-4 py-2.5 sm:py-3 flex flex-wrap sm:flex-nowrap items-center justify-between gap-y-2 gap-x-1.5 relative">
             <!-- Logo / Título -->
-            <div onclick="mudarAba('inicio')" class="flex items-center gap-2 sm:gap-2.5 cursor-pointer select-none min-w-0 z-10 max-w-[46%] sm:max-w-none">
+            <div onclick="mudarAba('inicio')" class="flex items-center gap-2 sm:gap-2.5 cursor-pointer select-none min-w-0 z-10 max-w-[44%] sm:max-w-none">
                 <div class="bg-[var(--cor-primaria)] p-1.5 sm:p-2 rounded-xl text-white shadow-sm shrink-0">
                     <i data-lucide="shopping-bag" class="w-4 h-4 sm:w-6 sm:h-6 stroke-[2.5]"></i>
                 </div>
@@ -154,15 +179,21 @@
             <!-- Badge de Versão Centralizado (no mobile vai para a 2ª linha centralizada sem sobrepor logo/botões) -->
             <div class="order-3 sm:order-none w-full sm:w-auto flex items-center justify-center sm:absolute sm:left-1/2 sm:-translate-x-1/2 pointer-events-none pt-1 sm:pt-0 border-t border-white/10 sm:border-t-0">
                 <span id="header-app-version" class="px-2.5 sm:px-3 py-0.5 sm:py-1 rounded-full bg-white/10 border border-white/20 text-[10px] sm:text-xs font-extrabold tracking-wider text-white/90 shadow-xs whitespace-nowrap">
-                    v03122026-4
+                    v04122026-1
                 </span>
             </div>
 
-            <!-- Controles Direitos: Mercado Ativo + Seletor de Temas + Carrinho + Sair -->
+            <!-- Controles Direitos: Instalar App + Mercado Ativo + Seletor de Temas + Carrinho + Sair -->
             <div class="flex items-center gap-1 sm:gap-2 shrink-0 z-10 ml-auto sm:ml-0">
 
+                <!-- Botão Instalar App Android (PWA) -->
+                <button type="button" id="btn-instalar-app" onclick="acionarInstalacaoAndroid()" title="Instalar App no Android" class="flex items-center gap-1 sm:gap-1.5 p-2 sm:px-3 sm:py-2.5 rounded-xl sm:rounded-2xl bg-emerald-600 hover:bg-emerald-500 active:scale-95 text-white border border-white/25 transition-all shadow-sm">
+                    <i data-lucide="smartphone" class="w-4 h-4 sm:w-4 sm:h-4"></i>
+                    <span class="hidden md:inline text-xs font-extrabold whitespace-nowrap">Instalar App</span>
+                </button>
+
                 <!-- Botão Mercado Ativo -->
-                <button type="button" onclick="abrirModalSupermercados()" title="Gerenciar Supermercados" class="hidden lg:flex items-center gap-1.5 px-3 py-2.5 rounded-2xl bg-white/10 hover:bg-[var(--cor-secundaria)] text-white border border-white/15 transition-all">
+                <button type="button" onclick="abrirModalSupermercados()" title="Gerenciar Supermercados" class="hidden xl:flex items-center gap-1.5 px-3 py-2.5 rounded-2xl bg-white/10 hover:bg-[var(--cor-secundaria)] text-white border border-white/15 transition-all">
                     <i data-lucide="store" class="w-4 h-4 text-[var(--cor-primaria)]"></i>
                     <span id="header-mercado-ativo" class="text-xs font-bold max-w-[110px] truncate">Assaí Atacadista</span>
                 </button>
@@ -244,6 +275,23 @@
              ABA 1: INÍCIO (CARTÕES RESUMO, SUPERMERCADOS E CATEGORIAS)
         ====================================================== -->
         <section id="aba-inicio" class="tab-content fade-in space-y-5 sm:space-y-6">
+            <!-- Banner de Instalação Rápida no Android (oculta-se automaticamente quando já instalado) -->
+            <div id="banner-pwa-android" class="bg-gradient-to-r from-[var(--cor-escura)] to-[var(--cor-secundaria)] text-white p-4 rounded-3xl shadow-md border border-white/15 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div class="flex items-center gap-3">
+                    <div class="p-2.5 bg-emerald-500/20 border border-emerald-400/40 rounded-2xl text-emerald-300 shrink-0">
+                        <i data-lucide="smartphone" class="w-6 h-6"></i>
+                    </div>
+                    <div>
+                        <h2 class="text-sm sm:text-base font-extrabold text-white">Instale o App no seu Android</h2>
+                        <p class="text-xs text-white/80">Tenha ícone na tela inicial, abertura em tela cheia e acesso rápido no supermercado.</p>
+                    </div>
+                </div>
+                <button type="button" onclick="acionarInstalacaoAndroid()" class="w-full sm:w-auto px-4 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-white font-extrabold text-xs transition-all flex items-center justify-center gap-1.5 shadow-sm shrink-0">
+                    <i data-lucide="download" class="w-4 h-4"></i>
+                    Instalar Agora
+                </button>
+            </div>
+
             <!-- Cartões Principais -->
             <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
                 <!-- Cartão Cadastros -->
@@ -632,8 +680,62 @@
     </div>
 
     <!-- =========================================================
+         MODAL: INSTRUÇÕES DE INSTALAÇÃO NO ANDROID (PWA)
+    ========================================================== -->
+    <div id="modal-instalar-android" class="hidden fixed inset-0 bg-[var(--cor-escura)]/80 backdrop-blur-xs z-50 flex items-center justify-center p-4">
+        <div class="bg-[var(--cor-superficie)] w-full max-w-md rounded-3xl shadow-2xl overflow-hidden fade-in border-2 border-emerald-600">
+            <div class="bg-[var(--cor-escura)] px-5 py-4 border-b border-emerald-600/40 flex items-center justify-between text-white">
+                <div class="flex items-center gap-2.5">
+                    <div class="p-2 bg-emerald-600 rounded-xl">
+                        <i data-lucide="smartphone" class="w-5 h-5 text-white"></i>
+                    </div>
+                    <div>
+                        <h3 class="font-extrabold text-base leading-tight">Instalar no Android</h3>
+                        <span class="text-[11px] text-white/75">Aplicativo Web Progressivo (PWA)</span>
+                    </div>
+                </div>
+                <button onclick="fecharModalInstalarAndroid()" class="p-1.5 text-white/75 hover:text-white rounded-lg hover:bg-white/10">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+
+            <div class="p-5 space-y-4">
+                <p class="text-xs sm:text-sm text-[var(--cor-escura)]/80 leading-relaxed">
+                    Para instalar o <strong>Compras do Mês</strong> como um aplicativo nativo na tela inicial do seu celular Android (sem ocupar memória e com ícone próprio):
+                </p>
+
+                <div class="space-y-3 bg-[var(--cor-fundo)]/50 p-4 rounded-2xl border border-[var(--cor-escura)]/15">
+                    <div class="flex items-start gap-3">
+                        <span class="w-6 h-6 rounded-full bg-[var(--cor-primaria)] text-white text-xs font-extrabold flex items-center justify-center shrink-0 mt-0.5">1</span>
+                        <p class="text-xs sm:text-sm text-[var(--cor-escura)]">
+                            Abra este link no navegador <strong>Google Chrome</strong> do seu Android.
+                        </p>
+                    </div>
+                    <div class="flex items-start gap-3">
+                        <span class="w-6 h-6 rounded-full bg-[var(--cor-secundaria)] text-white text-xs font-extrabold flex items-center justify-center shrink-0 mt-0.5">2</span>
+                        <p class="text-xs sm:text-sm text-[var(--cor-escura)]">
+                            Toque no botão de menu <strong>⋮</strong> (três pontinhos no canto superior direito do Chrome).
+                        </p>
+                    </div>
+                    <div class="flex items-start gap-3">
+                        <span class="w-6 h-6 rounded-full bg-emerald-600 text-white text-xs font-extrabold flex items-center justify-center shrink-0 mt-0.5">3</span>
+                        <p class="text-xs sm:text-sm text-[var(--cor-escura)]">
+                            Selecione <strong>"Instalar aplicativo"</strong> ou <strong>"Adicionar à tela inicial"</strong> e confirme tocando em <strong>Instalar</strong>.
+                        </p>
+                    </div>
+                </div>
+
+                <div class="flex items-center justify-end gap-2 pt-1">
+                    <button type="button" onclick="fecharModalInstalarAndroid()" class="w-full py-3 rounded-xl bg-[var(--cor-primaria)] hover:bg-[var(--cor-secundaria)] text-white font-extrabold text-xs sm:text-sm transition-colors shadow-md">
+                        Entendi
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- =========================================================
          MODAL: CADASTRAR OU EDITAR PRODUTO + COTAÇÃO POR MERCADO
-         (SEM PREÇO BASE, COM ESTRELA DE FAVORITO)
     ========================================================== -->
     <div id="modal-produto" class="hidden fixed inset-0 bg-[var(--cor-escura)]/75 backdrop-blur-xs z-50 flex items-center justify-center p-3 sm:p-4">
         <div class="bg-[var(--cor-superficie)] w-full max-w-lg rounded-3xl shadow-2xl overflow-hidden fade-in border-2 border-[var(--cor-secundaria)] max-h-[92vh] flex flex-col">
@@ -877,12 +979,187 @@
         </div>
     </div>
 
-    <!-- JAVASCRIPT UNIFICADO DA APLICAÇÃO -->
+    <!-- JAVASCRIPT UNIFICADO DA APLICAÇÃO + PWA ANDROID -->
     <script>
         // =========================================================================
         // 0. CONTROLE DE VERSÃO DO APLICATIVO (DATA DDMMAAAA + SEQUENCIAL)
         // =========================================================================
-        const APP_VERSION = '03122026-4';
+        const APP_VERSION = '04122026-1';
+
+        // =========================================================================
+        // 0.1. MOTOR PWA ANDROID (MANIFESTO DINÂMICO, ÍCONES SVG, SERVICE WORKER & PROMPT)
+        // =========================================================================
+        let deferredInstallPrompt = null;
+        let manifestoBlobUrlAtual = null;
+
+        function gerarSvgIconeDataUri(corPrimaria = '#CE1126', corSecundaria = '#562B73') {
+            const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+                <defs>
+                    <linearGradient id="g" x1="0%" y1="0%" x2="100%" y2="100%">
+                        <stop offset="0%" stop-color="${corSecundaria}"/>
+                        <stop offset="100%" stop-color="${corPrimaria}"/>
+                    </linearGradient>
+                </defs>
+                <rect width="512" height="512" rx="112" fill="url(#g)"/>
+                <rect x="36" y="36" width="440" height="440" rx="88" fill="none" stroke="#FFFFFF" stroke-opacity="0.22" stroke-width="10"/>
+                <path d="M168 192h176l16 184H152l16-184z" fill="none" stroke="#FFFFFF" stroke-width="26" stroke-linejoin="round"/>
+                <path d="M208 192v-24c0-26.5 21.5-48 48-48s48 21.5 48 48v24" fill="none" stroke="#FFFFFF" stroke-width="26" stroke-linecap="round"/>
+                <circle cx="224" cy="256" r="14" fill="#FFFFFF"/>
+                <circle cx="288" cy="256" r="14" fill="#FFFFFF"/>
+            </svg>`;
+            return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
+        }
+
+        function atualizarManifestoEIconesPWA(paleta) {
+            const corPrimaria = (paleta && paleta.cores && paleta.cores.primaria) || '#CE1126';
+            const corSecundaria = (paleta && paleta.cores && paleta.cores.secundaria) || '#562B73';
+            const corEscura = (paleta && paleta.cores && paleta.cores.escura) || '#1C1B1E';
+
+            const metaTheme = document.getElementById('meta-theme-color');
+            if (metaTheme) metaTheme.setAttribute('content', corPrimaria);
+
+            const iconeDataUri = gerarSvgIconeDataUri(corPrimaria, corSecundaria);
+            const appleIcon = document.getElementById('pwa-apple-icon');
+            const favIcon = document.getElementById('pwa-favicon');
+            if (appleIcon) appleIcon.setAttribute('href', iconeDataUri);
+            if (favIcon) favIcon.setAttribute('href', iconeDataUri);
+
+            const manifestoObj = {
+                name: 'Compras do Mês',
+                short_name: 'Compras',
+                description: 'Lista de compras inteligente, comparativo de preços por supermercado e controle na nuvem.',
+                start_url: './',
+                scope: './',
+                display: 'standalone',
+                orientation: 'portrait',
+                background_color: corEscura,
+                theme_color: corPrimaria,
+                lang: 'pt-BR',
+                icons: [
+                    {
+                        src: iconeDataUri,
+                        sizes: '192x192',
+                        type: 'image/svg+xml',
+                        purpose: 'any maskable'
+                    },
+                    {
+                        src: iconeDataUri,
+                        sizes: '512x512',
+                        type: 'image/svg+xml',
+                        purpose: 'any maskable'
+                    }
+                ]
+            };
+
+            try {
+                if (manifestoBlobUrlAtual) {
+                    URL.revokeObjectURL(manifestoBlobUrlAtual);
+                }
+                const blob = new Blob([JSON.stringify(manifestoObj)], { type: 'application/manifest+json' });
+                manifestoBlobUrlAtual = URL.createObjectURL(blob);
+                const linkManifest = document.getElementById('pwa-manifest-link');
+                if (linkManifest) linkManifest.setAttribute('href', manifestoBlobUrlAtual);
+            } catch (e) {
+                const dataManifest = 'data:application/manifest+json;charset=utf-8,' + encodeURIComponent(JSON.stringify(manifestoObj));
+                const linkManifest = document.getElementById('pwa-manifest-link');
+                if (linkManifest) linkManifest.setAttribute('href', dataManifest);
+            }
+        }
+
+        function registrarServiceWorkerPWA() {
+            if (!('serviceWorker' in navigator)) return;
+            if (window.location.protocol !== 'https:' && window.location.hostname !== 'localhost' && window.location.hostname !== '127.0.0.1') {
+                return;
+            }
+
+            const swCodigo = `
+                const CACHE_NAME = 'compras-do-mes-v04122026-1';
+                self.addEventListener('install', (event) => {
+                    self.skipWaiting();
+                });
+                self.addEventListener('activate', (event) => {
+                    event.waitUntil(
+                        caches.keys().then((keys) => Promise.all(
+                            keys.filter((k) => k !== CACHE_NAME).map((k) => caches.delete(k))
+                        )).then(() => self.clients.claim())
+                    );
+                });
+                self.addEventListener('fetch', (event) => {
+                    if (event.request.method !== 'GET') return;
+                    const url = new URL(event.request.url);
+                    if (url.hostname.includes('firebaseio.com') || url.hostname.includes('googleapis.com')) {
+                        return;
+                    }
+                    event.respondWith(
+                        fetch(event.request)
+                            .then((response) => {
+                                if (response && response.status === 200 && response.type === 'basic') {
+                                    const copy = response.clone();
+                                    caches.open(CACHE_NAME).then((cache) => cache.put(event.request, copy));
+                                }
+                                return response;
+                            })
+                            .catch(() => caches.match(event.request))
+                    );
+                });
+            `;
+
+            try {
+                const swBlob = new Blob([swCodigo], { type: 'application/javascript' });
+                const swUrl = URL.createObjectURL(swBlob);
+                navigator.serviceWorker.register(swUrl, { scope: './' }).catch(() => {});
+            } catch (err) {
+                console.warn('Service Worker em contingência:', err);
+            }
+        }
+
+        function verificarModoStandaloneInstalado() {
+            const isStandalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+            const btnHeader = document.getElementById('btn-instalar-app');
+            const btnLogin = document.getElementById('btn-instalar-login');
+            const bannerInicio = document.getElementById('banner-pwa-android');
+
+            if (isStandalone) {
+                if (btnHeader) btnHeader.classList.add('hidden');
+                if (btnLogin) btnLogin.classList.add('hidden');
+                if (bannerInicio) bannerInicio.classList.add('hidden');
+            }
+        }
+
+        window.addEventListener('beforeinstallprompt', (e) => {
+            e.preventDefault();
+            deferredInstallPrompt = e;
+            verificarModoStandaloneInstalado();
+        });
+
+        window.addEventListener('appinstalled', () => {
+            deferredInstallPrompt = null;
+            verificarModoStandaloneInstalado();
+            fecharModalInstalarAndroid();
+            mostrarToast('Aplicativo instalado na tela inicial do Android!');
+        });
+
+        async function acionarInstalacaoAndroid() {
+            if (deferredInstallPrompt) {
+                try {
+                    deferredInstallPrompt.prompt();
+                    const { outcome } = await deferredInstallPrompt.userChoice;
+                    if (outcome === 'accepted') {
+                        deferredInstallPrompt = null;
+                        verificarModoStandaloneInstalado();
+                    }
+                    return;
+                } catch (err) {
+                    console.warn('Fallback para modal de instrução Android:', err);
+                }
+            }
+            document.getElementById('modal-instalar-android').classList.remove('hidden');
+            lucide.createIcons();
+        }
+
+        function fecharModalInstalarAndroid() {
+            document.getElementById('modal-instalar-android').classList.add('hidden');
+        }
 
         // =========================================================================
         // 1. PALETAS DE CORES (4 TEMAS DISPONÍVEIS NO CABEÇALHO)
@@ -959,7 +1236,6 @@
             console.warn("Firebase SDK em contingência REST:", err);
         }
 
-        // Helpers REST diretos para leitura/escrita/patch no Firebase Realtime Database
         async function firebaseRestGet(caminho) {
             const url = `${FIREBASE_DB_URL}/${caminho.replace(/^\/+/, '')}.json`;
             const resp = await fetch(url);
@@ -1071,11 +1347,11 @@
             abaAtual: 'inicio',
             filtroCategoriaCatalogo: 'Todas',
             temaId: 'padrao',
-            estruturaPlana: false // Suporta tanto /usuarios/{uid}/dados quanto /usuarios/{uid} direto
+            estruturaPlana: false
         };
 
         // =========================================================================
-        // 5. GERENCIADOR DE PALETAS DE CORES
+        // 5. GERENCIADOR DE PALETAS DE CORES + SINCRONIZAÇÃO COM MANIFESTO PWA
         // =========================================================================
         function aplicarPaleta(temaId, salvarNoBanco = false) {
             const paleta = PALETAS_CORES[temaId] || PALETAS_CORES.padrao;
@@ -1087,6 +1363,8 @@
             root.style.setProperty('--cor-escura', paleta.cores.escura);
             root.style.setProperty('--cor-fundo', paleta.cores.fundo);
             root.style.setProperty('--cor-superficie', paleta.cores.superficie);
+
+            atualizarManifestoEIconesPWA(paleta);
 
             localStorage.setItem('compras_mes_tema_preferido', paleta.id);
             renderizarOpcoesTemas();
@@ -1130,13 +1408,12 @@
 
         // =========================================================================
         // 6. RESOLUÇÃO DE CHAVE BASE64 ORIGINAL (user_ZXN0dWRvLmVzbUBnbWFpbC5jb20)
-        //    E AUTENTICAÇÃO SEGURA SEM NUNCA SOBRESCREVER DADOS EXISTENTES
+        //    E AUTENTICAÇÃO SEGURA SEM SOBRESCREVER DADOS EXISTENTES
         // =========================================================================
         function normalizarEmail(email) {
             return String(email || '').trim().toLowerCase();
         }
 
-        // Gera a chave exata original: 'user_' + Base64 sem '=' (ex: user_ZXN0dWRvLmVzbUBnbWFpbC5jb20)
         function resolverChaveUsuario(email) {
             const emailNorm = normalizarEmail(email);
             let base64Limpo = '';
@@ -1217,7 +1494,6 @@
             }
         }
 
-        // Verifica se um objeto de nó do Firebase já contém dados reais (produtos, perfil, categorias ou supermercados)
         function noTemDadosReais(obj) {
             if (!obj || typeof obj !== 'object') return false;
             if (obj.perfil || obj.produtos || obj.listaCompras || obj.categorias || obj.supermercados || obj.historicoCompras) return true;
@@ -1225,9 +1501,8 @@
             return false;
         }
 
-        // Localiza a pasta exata do usuário priorizando user_{Base64SemIgual} e suas variantes
         async function localizarUsuarioNoFirebase(emailNorm) {
-            const chavePrincipal = resolverChaveUsuario(emailNorm); // Ex.: user_ZXN0dWRvLmVzbUBnbWFpbC5jb20
+            const chavePrincipal = resolverChaveUsuario(emailNorm);
             const chaveComIgual = 'user_' + btoa(emailNorm);
             const chaveSemPrefixo = btoa(emailNorm).replace(/=/g, '');
             const chaveLegadaUsr = 'usr_' + emailNorm.replace(/[^a-z0-9]/g, '_');
@@ -1239,7 +1514,6 @@
             let noUsuarioEncontrado = null;
             let perfilEncontrado = null;
 
-            // 1. Consulta direta nas chaves candidatas dentro de /usuarios/{chave}
             for (const cand of candidatosChave) {
                 const noResp = await firebaseRestGet(`usuarios/${cand}`);
                 if (noTemDadosReais(noResp)) {
@@ -1249,11 +1523,9 @@
                 }
             }
 
-            // 2. Se não encontrou diretamente, varre /usuarios buscando pelo e-mail no perfil
             if (!noUsuarioEncontrado) {
                 const todosUsuarios = await firebaseRestGet('usuarios');
                 if (todosUsuarios && typeof todosUsuarios === 'object') {
-                    // Prioriza a chaveBase64 original se existir no objeto
                     for (const cand of candidatosChave) {
                         if (noTemDadosReais(todosUsuarios[cand])) {
                             uidEncontrado = cand;
@@ -1261,7 +1533,6 @@
                             break;
                         }
                     }
-                    // Caso contrário, procura por e-mail correspondente
                     if (!noUsuarioEncontrado) {
                         for (const [uidKey, uObj] of Object.entries(todosUsuarios)) {
                             if (!uObj || typeof uObj !== 'object') continue;
@@ -1276,7 +1547,6 @@
                 }
             }
 
-            // 3. Verifica também /contas para recuperar nome ou senha se o perfil estiver lá
             let contaAuxiliar = await firebaseRestGet(`contas/${chaveConta}`);
             if (!contaAuxiliar) {
                 const todasContas = await firebaseRestGet('contas');
@@ -1351,19 +1621,16 @@
                         senha,
                         senhaAtualizadaEm: new Date().toISOString()
                     };
-                    // Atualiza APENAS /perfil e /contas sem tocar nos produtos/dados existentes!
                     await firebaseRestPut(`usuarios/${uid}/perfil`, perfilAtualizado);
                     await firebaseRestPut(`contas/${chaveConta}`, perfilAtualizado);
                     mostrarToast("Senha redefinida e pasta original reconectada!");
                     iniciarSessaoUsuario(perfilAtualizado);
 
                 } else {
-                    // MODO LOGIN
                     if (!perfil && !noTemDadosReais(noUsuario)) {
                         throw new Error("E-mail não encontrado no banco de dados. Clique em 'Criar Conta' ou verifique o e-mail digitado.");
                     }
 
-                    // Se a pasta original no Firebase não tinha nó /perfil com senha, vincula agora sem apagar os produtos
                     if (!perfil || perfil.senha === null || perfil.senha === undefined || perfil.senha === '') {
                         const perfilVinculado = {
                             uid,
@@ -1412,7 +1679,6 @@
         }
 
         function iniciarSessaoUsuario(perfil) {
-            // Garante que se a sessão antiga usava o prefixo errado 'usr_', converte automaticamente para 'user_Base64'
             if (perfil.email) {
                 const chaveCorreta = resolverChaveUsuario(perfil.email);
                 if (perfil.uid && perfil.uid.startsWith('usr_')) {
@@ -1442,16 +1708,12 @@
 
         // =========================================================================
         // 7. CARREGAMENTO E SINCRONIZAÇÃO SEGURA COM FIREBASE
-        //    (SUPORTA TANTO /usuarios/{uid}/dados QUANTO /usuarios/{uid} DIRETO
-        //     E NUNCA SOBRESCREVE PRODUTOS EXISTENTES COM LISTA PADRÃO)
         // =========================================================================
         function extrairPacoteDadosDoNoUsuario(noCompleto) {
             if (!noCompleto || typeof noCompleto !== 'object') {
                 return { pacote: null, plano: false };
             }
 
-            // Verifica se os produtos estão diretamente na raiz de /usuarios/{uid} (estrutura antiga)
-            // ou dentro de /usuarios/{uid}/dados (estrutura atual)
             const temProdutosNaRaiz = Boolean(noCompleto.produtos || noCompleto.listaCompras || noCompleto.supermercados);
             const temNoDados = Boolean(noCompleto.dados && typeof noCompleto.dados === 'object');
 
@@ -1461,7 +1723,6 @@
             }
 
             if (temNoDados) {
-                // Se houver produtos tanto na raiz quanto em .dados, prioriza o que tiver mais itens
                 if (temProdutosNaRaiz) {
                     const qtdRaiz = Object.keys(noCompleto.produtos || {}).length;
                     const qtdDados = Object.keys(noCompleto.dados.produtos || {}).length;
@@ -1474,14 +1735,12 @@
                 return { pacote: noCompleto.dados, plano: false };
             }
 
-            // Nó existe (ex.: só tem /perfil), mas ainda sem produtos
             estado.estruturaPlana = false;
             return { pacote: null, plano: false };
         }
 
         function aplicarDadosCarregados(val) {
             if (val && typeof val === 'object') {
-                // Preserva 100% dos produtos existentes; só usa PRODUTOS_INICIAIS se o nó não tiver propriedade produtos
                 if (val.produtos !== undefined && val.produtos !== null) {
                     const listaBruta = Array.isArray(val.produtos) ? val.produtos : Object.values(val.produtos);
                     estado.produtos = normalizarProdutos(listaBruta);
@@ -1489,21 +1748,18 @@
                     estado.produtos = normalizarProdutos(JSON.parse(JSON.stringify(PRODUTOS_INICIAIS)));
                 }
 
-                // Mescla categorias existentes com as padrão faltantes sem apagar personalizadas
                 if (val.categorias && typeof val.categorias === 'object') {
                     estado.categorias = { ...val.categorias };
                 } else {
                     estado.categorias = JSON.parse(JSON.stringify(CATEGORIAS_PADRAO));
                 }
 
-                // Garante que toda categoria usada nos produtos exista no dicionário de categorias
                 estado.produtos.forEach(p => {
                     if (p.categoria && !estado.categorias[p.categoria]) {
                         estado.categorias[p.categoria] = CATEGORIAS_PADRAO[p.categoria] || { icone: 'package', cor: '#562B73' };
                     }
                 });
 
-                // Supermercados (também recupera nomes de mercados que estejam nos precosMercados dos produtos)
                 let mercadosCarregados = Array.isArray(val.supermercados) && val.supermercados.length > 0
                     ? [...val.supermercados]
                     : (val.supermercados && typeof val.supermercados === 'object' ? Object.values(val.supermercados) : [...SUPERMERCADOS_PADRAO]);
@@ -1537,7 +1793,6 @@
                     aplicarPaleta(temaSalvo, false);
                 }
             } else {
-                // Nó realmente vazio (primeiro acesso de conta nova): inicializa catálogo padrão
                 estado.produtos = normalizarProdutos(JSON.parse(JSON.stringify(PRODUTOS_INICIAIS)));
                 estado.categorias = JSON.parse(JSON.stringify(CATEGORIAS_PADRAO));
                 estado.supermercados = [...SUPERMERCADOS_PADRAO];
@@ -1555,7 +1810,6 @@
             if (dot) dot.className = 'w-2 h-2 rounded-full bg-amber-400 shrink-0';
 
             try {
-                // Lê o nó inteiro /usuarios/{uid} para detectar estrutura plana ou /dados sem sobrescrever nada
                 const noCompleto = await firebaseRestGet(`usuarios/${uid}`);
                 const { pacote } = extrairPacoteDadosDoNoUsuario(noCompleto);
 
@@ -1567,7 +1821,6 @@
                 carregarBackupLocal(uid);
             }
 
-            // Escuta alterações em tempo real via Firebase SDK no nó do usuário
             if (db) {
                 const userRef = db.ref(`usuarios/${uid}`);
                 userRef.off();
@@ -1637,7 +1890,6 @@
             const dot = document.getElementById('status-nuvem-dot');
             if (dot) dot.className = 'w-2 h-2 rounded-full bg-amber-400 shrink-0';
 
-            // Salva no caminho correspondente (raiz plana via PATCH para preservar /perfil, ou /dados via PUT)
             const promessaSalvar = estado.estruturaPlana
                 ? firebaseRestPatch(`usuarios/${uid}`, payload)
                 : firebaseRestPut(`usuarios/${uid}/dados`, payload);
@@ -3172,11 +3424,14 @@
         });
 
         // =========================================================================
-        // 21. INICIALIZAÇÃO DO SISTEMA
+        // 21. INICIALIZAÇÃO DO SISTEMA E PWA ANDROID
         // =========================================================================
         window.addEventListener('DOMContentLoaded', () => {
             const verEl = document.getElementById('header-app-version');
             if (verEl) verEl.textContent = `v${APP_VERSION}`;
+
+            registrarServiceWorkerPWA();
+            verificarModoStandaloneInstalado();
 
             const temaSalvoLocal = localStorage.getItem('compras_mes_tema_preferido') || 'padrao';
             aplicarPaleta(temaSalvoLocal, false);
