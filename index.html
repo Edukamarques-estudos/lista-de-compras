@@ -109,7 +109,7 @@
                 <h1 class="text-2xl font-black tracking-tight">Compras do Mês</h1>
                 <p class="text-xs text-white/85 mt-1 font-medium">Sua lista inteligente sincronizada na nuvem</p>
                 <div class="mt-3 flex items-center justify-center gap-2 flex-wrap">
-                    <span class="px-2.5 py-0.5 rounded-full bg-black/25 text-[10px] font-bold tracking-wider text-white/95">v15122026-1</span>
+                    <span class="px-2.5 py-0.5 rounded-full bg-black/25 text-[10px] font-bold tracking-wider text-white/95">v15122026-2</span>
                     <button type="button" id="btn-instalar-login" onclick="acionarInstalacaoAndroid()" class="px-2.5 py-0.5 rounded-full bg-white text-[var(--cor-escura)] text-[10px] font-extrabold tracking-wide flex items-center gap-1 shadow-xs hover:bg-white/90 transition-colors">
                         <i data-lucide="download" class="w-3 h-3"></i> Instalar App
                     </button>
@@ -212,7 +212,7 @@
                 <!-- Badge de Versão Centralizado -->
                 <div class="order-3 sm:order-none w-full sm:w-auto flex items-center justify-center sm:absolute sm:left-1/2 sm:-translate-x-1/2 pointer-events-none pt-1.5 sm:pt-0 border-t border-white/10 sm:border-t-0">
                     <span id="header-app-version" class="px-3 py-0.5 rounded-full bg-white/10 border border-white/20 text-[10px] sm:text-xs font-extrabold tracking-wider text-white/95 whitespace-nowrap">
-                        v15122026-1
+                        v15122026-2
                     </span>
                 </div>
 
@@ -270,15 +270,13 @@
                                 </button>
                                 <button type="button" onclick="selecionarPaleta('vibrante')" data-paleta-btn="vibrante" class="w-full p-2 rounded-xl border-2 border-gray-200 flex items-center justify-between text-left bg-white">
                                     <div>
-                                        <span class="block text-xs font-extrabold">4. Magenta & Esmeralda</span>
-                                        <span class="block text-[10px] opacity-60">Vibrante</span>
-                                    </div>
-                                    <div class="flex -space-x-1">
-                                        <span class="w-3.5 h-3.5 rounded-full border border-white" style="background:#FF0A8F"></span>
-                                        <span class="w-3.5 h-3.5 rounded-full border border-white" style="background:#06D6A0"></span>
-                                        <span class="w-3.5 h-3.5 rounded-full border border-white" style="background:#1B1B3A"></span>
-                                    </div>
-                                </button>
+                                <div class="flex items-center justify-between mb-1">
+                                    <label class="block text-xs font-bold opacity-70">Forma de Pagamento:</label>
+                                    <button type="button" onclick="abrirModalNovaFormaPagamento()" class="text-[11px] font-extrabold flex items-center gap-1 hover:underline" style="color: var(--cor-secundaria);">
+                                        <i data-lucide="plus-circle" class="w-3.5 h-3.5"></i> + Nova Forma
+                                    </button>
+                                </div>
+                                <select id="select-forma-pagamento" onchange="alterarFormaPagamento(this.value)" class="w-full px-3.5 py-2.5 rounded-2xl border-2 border-gray-200 text-xs font-extrabold bg-white focus:outline-none focus:border-[var(--cor-primaria)]"></select>
                             </div>
                         </div>
                     </div>
@@ -584,183 +582,79 @@
     </div>
 
     <!-- =====================================================================
-         MODAL: CADASTRAR / EDITAR / COPIAR PRODUTO
+         MODAL: NOVA FORMA DE PAGAMENTO
     ====================================================================== -->
-    <div id="modal-produto" class="hidden fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4 overflow-y-auto">
-        <div class="bg-white w-full max-w-lg rounded-3xl shadow-2xl overflow-hidden my-auto fade-in">
-            <div class="px-5 py-4 text-white flex items-center justify-between" style="background-color: var(--cor-escura);">
-                <h3 id="titulo-modal-produto" class="text-base font-black">Cadastrar Produto</h3>
-                <button type="button" onclick="fecharModal('modal-produto')" class="p-1.5 rounded-xl bg-white/10 hover:bg-white/20">
-                    <i data-lucide="x" class="w-4 h-4"></i>
-                </button>
-            </div>
-
-            <form onsubmit="salvarProdutoFormulario(event)" class="p-5 space-y-3.5 max-h-[82vh] overflow-y-auto">
-                <input type="hidden" id="prod-id-edicao">
-                <input type="hidden" id="prod-adicionar-lista-apos" value="0">
-
-                <div class="flex items-center justify-between gap-2 bg-amber-50 border border-amber-200 px-3.5 py-2.5 rounded-2xl">
-                    <span class="text-xs font-extrabold text-amber-900">Marcar como Produto Favorito</span>
-                    <button type="button" id="btn-fav-modal" onclick="toggleFavoritoNoModal()" class="p-1.5 rounded-xl bg-white shadow-xs">
-                        <i data-lucide="star" id="icon-fav-modal" class="w-5 h-5 text-gray-400"></i>
-                    </button>
-                </div>
-
-                <div>
-                    <label class="block text-xs font-extrabold uppercase opacity-70 mb-1">Nome do Produto *</label>
-                    <input type="text" id="prod-nome" required placeholder="Ex: Arroz Tipo 1 5kg" class="w-full px-3.5 py-2.5 rounded-2xl border-2 border-gray-200 focus:outline-none focus:border-[var(--cor-primaria)] text-sm font-bold">
-                </div>
-
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                    <div>
-                        <label class="block text-xs font-extrabold uppercase opacity-70 mb-1">Marca</label>
-                        <input type="text" id="prod-marca" placeholder="Ex: Camil, Tio João..." class="w-full px-3.5 py-2.5 rounded-2xl border-2 border-gray-200 focus:outline-none focus:border-[var(--cor-primaria)] text-sm font-bold">
-                    </div>
-                    <div>
-                        <label class="block text-xs font-extrabold uppercase opacity-70 mb-1">Categoria</label>
-                        <select id="prod-categoria" class="w-full px-3.5 py-2.5 rounded-2xl border-2 border-gray-200 focus:outline-none focus:border-[var(--cor-primaria)] text-sm font-bold bg-white"></select>
-                    </div>
-                </div>
-
-                <div class="grid grid-cols-2 gap-3">
-                    <div>
-                        <label class="block text-xs font-extrabold uppercase opacity-70 mb-1">Qtde / Peso Padrão</label>
-                        <input type="number" step="0.001" min="0.001" id="prod-qtde" value="1" class="w-full px-3.5 py-2.5 rounded-2xl border-2 border-gray-200 focus:outline-none focus:border-[var(--cor-primaria)] text-sm font-bold">
-                    </div>
-                    <div>
-                        <label class="block text-xs font-extrabold uppercase opacity-70 mb-1">Unidade</label>
-                        <select id="prod-unidade" class="w-full px-3.5 py-2.5 rounded-2xl border-2 border-gray-200 focus:outline-none focus:border-[var(--cor-primaria)] text-sm font-bold bg-white">
-                            <option value="un">Unidade (un)</option>
-                            <option value="kg">Quilograma (kg)</option>
-                            <option value="g">Gramas (g)</option>
-                            <option value="L">Litro (L)</option>
-                            <option value="ml">Mililitro (ml)</option>
-                            <option value="pct">Pacote (pct)</option>
-                            <option value="cx">Caixa (cx)</option>
-                            <option value="dz">Dúzia (dz)</option>
-                        </select>
-                    </div>
-                </div>
-
-                <!-- Preços por Supermercado -->
-                <div class="pt-2 border-t border-gray-100">
-                    <label class="block text-xs font-extrabold uppercase opacity-70 mb-2">Preços por Supermercado (R$)</label>
-                    <div id="container-precos-mercados-modal" class="space-y-2 max-h-44 overflow-y-auto pr-1"></div>
-                </div>
-
-                <div class="pt-3 flex items-center justify-end gap-2">
-                    <button type="button" onclick="fecharModal('modal-produto')" class="px-4 py-2.5 rounded-2xl border-2 border-gray-200 text-xs font-extrabold">Cancelar</button>
-                    <button type="submit" class="px-5 py-2.5 rounded-2xl text-white text-xs font-extrabold shadow-md" style="background-color: var(--cor-primaria);">Salvar Produto</button>
-                </div>
-            </form>
-        </div>
-    </div>
-
-    <!-- =====================================================================
-         MODAL: NOVO SUPERMERCADO
-    ====================================================================== -->
-    <div id="modal-mercado" class="hidden fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4">
+    <div id="modal-forma-pagamento" class="hidden fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4">
         <div class="bg-white w-full max-w-md rounded-3xl shadow-2xl overflow-hidden fade-in">
             <div class="px-5 py-4 text-white flex items-center justify-between" style="background-color: var(--cor-secundaria);">
-                <h3 class="text-base font-black">Adicionar Supermercado</h3>
-                <button type="button" onclick="fecharModal('modal-mercado')" class="p-1.5 rounded-xl bg-white/10 hover:bg-white/20">
-                    <i data-lucide="x" class="w-4 h-4"></i>
-                </button>
-            </div>
-            <form onsubmit="salvarNovoMercado(event)" class="p-5 space-y-4">
-                <div>
-                    <label class="block text-xs font-extrabold uppercase opacity-70 mb-1">Nome do Supermercado</label>
-                    <input type="text" id="input-nome-novo-mercado" required placeholder="Ex: Assaí, Atacadão, Carrefour..." class="w-full px-4 py-3 rounded-2xl border-2 border-gray-200 focus:outline-none focus:border-[var(--cor-primaria)] text-sm font-bold">
-                </div>
-                <div class="flex justify-end gap-2">
-                    <button type="button" onclick="fecharModal('modal-mercado')" class="px-4 py-2.5 rounded-2xl border-2 border-gray-200 text-xs font-extrabold">Cancelar</button>
-                    <button type="submit" class="px-5 py-2.5 rounded-2xl text-white text-xs font-extrabold" style="background-color: var(--cor-secundaria);">Adicionar</button>
-                </div>
-            </form>
-        </div>
-    </div>
-
-    <!-- =====================================================================
-         MODAL: GERENCIAR CATEGORIAS
-    ====================================================================== -->
-    <div id="modal-categorias" class="hidden fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4">
-        <div class="bg-white w-full max-w-md rounded-3xl shadow-2xl overflow-hidden fade-in">
-            <div class="px-5 py-4 text-white flex items-center justify-between" style="background-color: var(--cor-escura);">
-                <h3 class="text-base font-black">Categorias de Produtos</h3>
-                <button type="button" onclick="fecharModal('modal-categorias')" class="p-1.5 rounded-xl bg-white/10 hover:bg-white/20">
+                <h3 class="text-base font-black">Formas de Pagamento</h3>
+                <button type="button" onclick="fecharModal('modal-forma-pagamento')" class="p-1.5 rounded-xl bg-white/10 hover:bg-white/20">
                     <i data-lucide="x" class="w-4 h-4"></i>
                 </button>
             </div>
             <div class="p-5 space-y-4">
-                <form onsubmit="adicionarNovaCategoria(event)" class="flex gap-2">
-                    <input type="text" id="input-nova-categoria" required placeholder="Nova categoria..." class="flex-1 px-3.5 py-2.5 rounded-2xl border-2 border-gray-200 text-sm font-bold focus:outline-none focus:border-[var(--cor-primaria)]">
-                    <button type="submit" class="px-4 py-2.5 rounded-2xl text-white text-xs font-extrabold" style="background-color: var(--cor-primaria);">Adicionar</button>
+                <form onsubmit="salvarNovaFormaPagamento(event)" class="flex gap-2">
+                    <input type="text" id="input-nova-forma-pagamento" required placeholder="Ex: Vale Refeição, Ticket, Dinheiro..." class="flex-1 px-3.5 py-2.5 rounded-2xl border-2 border-gray-200 text-sm font-bold focus:outline-none focus:border-[var(--cor-primaria)]">
+                    <button type="submit" class="px-4 py-2.5 rounded-2xl text-white text-xs font-extrabold" style="background-color: var(--cor-secundaria);">Adicionar</button>
                 </form>
-                <div id="lista-categorias-modal" class="max-h-60 overflow-y-auto divide-y divide-gray-100 border border-gray-200 rounded-2xl"></div>
+                <div id="lista-formas-pagamento-modal" class="max-h-56 overflow-y-auto divide-y divide-gray-100 border border-gray-200 rounded-2xl"></div>
             </div>
         </div>
     </div>
 
     <!-- =====================================================================
-         MODAL: INSTRUÇÕES DE INSTALAÇÃO ANDROID
+         MODAL: EDITAR COMPRA FECHADA (HISTÓRICO)
     ====================================================================== -->
-    <div id="modal-instalar-android" class="hidden fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4">
-        <div class="bg-white w-full max-w-md rounded-3xl shadow-2xl overflow-hidden fade-in">
+    <div id="modal-editar-compra" class="hidden fixed inset-0 z-50 bg-black/65 backdrop-blur-xs flex items-center justify-center p-3 sm:p-4 overflow-y-auto">
+        <div class="bg-white w-full max-w-xl rounded-3xl shadow-2xl overflow-hidden my-auto fade-in">
             <div class="px-5 py-4 text-white flex items-center justify-between" style="background-color: var(--cor-escura);">
-                <h3 class="text-base font-black">Instalar no Celular Android</h3>
-                <button type="button" onclick="fecharModal('modal-instalar-android')" class="p-1.5 rounded-xl bg-white/10 hover:bg-white/20">
-                    <i data-lucide="x" class="w-4 h-4"></i>
-                </button>
-            </div>
-            <div class="p-5 space-y-3 text-xs leading-relaxed">
-                <p class="font-semibold">Para instalar o aplicativo na tela inicial do seu Android:</p>
-                <ol class="list-decimal pl-5 space-y-2 font-medium">
-                    <li>Abra este site no navegador <strong>Google Chrome</strong> do seu celular.</li>
-                    <li>Toque no ícone de menu <strong>⋮</strong> (três pontinhos no canto superior direito).</li>
-                    <li>Selecione <strong>"Instalar aplicativo"</strong> ou <strong>"Adicionar à tela inicial"</strong>.</li>
-                    <li>Confirme tocando em <strong>Instalar</strong>. O ícone aparecerá junto aos seus aplicativos!</li>
-                </ol>
-                <button type="button" onclick="fecharModal('modal-instalar-android')" class="w-full py-3 rounded-2xl text-white font-extrabold text-xs" style="background-color: var(--cor-primaria);">
-                    Entendi
-                </button>
-            </div>
-        </div>
-    </div>
-
-    <!-- =====================================================================
-         MODAL: CUPOM FISCAL DA COMPRA (ESTILO TÉRMICO + COMPARTILHAR JPG WHATSAPP)
-    ====================================================================== -->
-    <div id="modal-cupom-fiscal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-xs flex items-center justify-center p-3 sm:p-4 overflow-y-auto">
-        <div class="bg-white w-full max-w-md rounded-3xl shadow-2xl overflow-hidden my-auto fade-in">
-            <div class="px-5 py-3.5 text-white flex items-center justify-between" style="background-color: var(--cor-escura);">
-                <div class="flex items-center gap-2">
-                    <i data-lucide="receipt" class="w-5 h-5 text-amber-300"></i>
-                    <h3 class="text-sm sm:text-base font-black">Cupom da Compra Finalizada</h3>
-                </div>
-                <button type="button" onclick="fecharModal('modal-cupom-fiscal')" class="p-1.5 rounded-xl bg-white/10 hover:bg-white/20">
+                <h3 class="text-base font-black">Editar Compra Finalizada</h3>
+                <button type="button" onclick="fecharModal('modal-editar-compra')" class="p-1.5 rounded-xl bg-white/10 hover:bg-white/20">
                     <i data-lucide="x" class="w-4 h-4"></i>
                 </button>
             </div>
 
-            <div class="p-4 sm:p-5 space-y-4 max-h-[84vh] overflow-y-auto bg-gray-100">
-                <!-- Prévia visual estilo bobina térmica sem formatação moderna -->
-                <div id="cupom-preview-papel" class="mx-auto max-w-[340px] bg-[#FFFDF2] text-[#111111] p-4 shadow-md border border-dashed border-gray-400 font-mono text-[11px] leading-snug whitespace-pre-wrap select-all overflow-x-auto"></div>
+            <form onsubmit="salvarEdicaoCompraFechada(event)" class="p-5 space-y-4 max-h-[82vh] overflow-y-auto">
+                <input type="hidden" id="edit-compra-id">
 
-                <!-- Canvas oculto para gerar o JPG -->
-                <canvas id="canvas-cupom-jpg" class="hidden"></canvas>
-
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-1">
-                    <button type="button" onclick="enviarCupomWhatsAppJPG()" class="sm:col-span-2 py-3.5 px-4 rounded-2xl bg-[#25D366] hover:bg-[#1EBE5D] text-white font-black text-xs sm:text-sm shadow-lg active:scale-[0.99] transition-all flex items-center justify-center gap-2">
-                        <i data-lucide="share-2" class="w-4 h-4"></i> Enviar Cupom JPG no WhatsApp
-                    </button>
-                    <button type="button" onclick="baixarCupomJPG()" class="py-2.5 px-3 rounded-2xl bg-white border-2 border-gray-300 hover:border-gray-500 text-xs font-extrabold flex items-center justify-center gap-1.5">
-                        <i data-lucide="download" class="w-3.5 h-3.5"></i> Baixar JPG
-                    </button>
-                    <button type="button" onclick="fecharModal('modal-cupom-fiscal')" class="py-2.5 px-3 rounded-2xl bg-gray-800 text-white text-xs font-extrabold">
-                        Concluir
-                    </button>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-extrabold uppercase opacity-70 mb-1">Supermercado</label>
+                        <select id="edit-compra-mercado" class="w-full px-3.5 py-2.5 rounded-2xl border-2 border-gray-200 text-xs font-extrabold bg-white focus:outline-none focus:border-[var(--cor-primaria)]"></select>
+                    </div>
+                    <div>
+                        <div class="flex items-center justify-between mb-1">
+                            <label class="block text-xs font-extrabold uppercase opacity-70">Forma de Pagamento</label>
+                            <button type="button" onclick="abrirModalNovaFormaPagamento()" class="text-[10px] font-extrabold underline" style="color: var(--cor-secundaria);">+ Nova</button>
+                        </div>
+                        <select id="edit-compra-pagamento" class="w-full px-3.5 py-2.5 rounded-2xl border-2 border-gray-200 text-xs font-extrabold bg-white focus:outline-none focus:border-[var(--cor-primaria)]"></select>
+                    </div>
                 </div>
-            </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-extrabold uppercase opacity-70 mb-1">Taxas / Descontos (-) R$</label>
+                        <input type="text" id="edit-compra-taxas" inputmode="numeric"
+                            onfocus="focarCampoMoeda(this, true)"
+                            oninput="digitarCampoMoeda(this, true); recalcularTotalModalEditarCompra()"
+                            class="w-full px-3.5 py-2.5 rounded-2xl border-2 border-gray-200 text-xs font-black text-right focus:outline-none focus:border-[var(--cor-primaria)]">
+                    </div>
+                    <div class="p-3 rounded-2xl text-white flex flex-col justify-center" style="background-color: var(--cor-escura);">
+                        <span class="text-[10px] uppercase font-bold opacity-75">Total Atualizado</span>
+                        <span id="edit-compra-total-preview" class="text-lg font-black">R$ 0,00</span>
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-extrabold uppercase opacity-70 mb-2">Itens da Compra</label>
+                    <div id="edit-compra-lista-itens" class="space-y-2 max-h-60 overflow-y-auto pr-1"></div>
+                </div>
+
+                <div class="pt-2 flex items-center justify-end gap-2">
+                    <button type="button" onclick="fecharModal('modal-editar-compra')" class="px-4 py-2.5 rounded-2xl border-2 border-gray-200 text-xs font-extrabold">Cancelar</button>
+                    <button type="submit" class="px-5 py-2.5 rounded-2xl text-white text-xs font-extrabold shadow-md" style="background-color: var(--cor-primaria);">Salvar Alterações</button>
+                </div>
+            </form>
         </div>
     </div>
 
@@ -804,27 +698,16 @@
         // =========================================================================
         // 0. CONSTANTES GLOBAIS & VERSÃO
         // =========================================================================
-        const APP_VERSION = 'v15122026-1';
+        const APP_VERSION = 'v15122026-2';
         const FIREBASE_DB_URL = 'https://lista-de-compras-9b4c9-default-rtdb.firebaseio.com';
         let editandoCampoMoeda = false;
-        let deferredPromptPWA = null;
-        let ultimoCupomGerado = null;
-
-        // Inicializa Firebase
-        if (!firebase.apps.length) {
-            firebase.initializeApp({ databaseURL: FIREBASE_DB_URL });
-        }
-        const db = firebase.database();
-
-        // Dados iniciais padrão caso seja uma conta totalmente nova
-        const CATEGORIAS_INICIAIS = [
-            'Açougue e Peixaria', 'Bebidas', 'Congelados', 'Frios e Laticínios',
-            'Higiene Pessoal', 'Hortifruti', 'Limpeza', 'Mercearia',
-            'Padaria', 'Pet Shop', 'Utilidades'
-        ];
-
+// ... existing code ... -->
         const MERCADOS_INICIAIS = [
             'Assaí Atacadista', 'Atacadão', 'Carrefour', 'Extra Mercado', 'Nagumo', 'Shibata'
+        ];
+
+        const FORMAS_PAGAMENTO_INICIAIS = [
+            'Cartão de Crédito', 'Cartão de Débito', 'Dinheiro', 'Pix', 'Vale Alimentação (VA)'
         ];
 
         const PRODUTOS_INICIAIS = [
@@ -845,6 +728,7 @@
             listaCompras: [],
             categorias: [...CATEGORIAS_INICIAIS],
             supermercados: [...MERCADOS_INICIAIS],
+            formasPagamento: [...FORMAS_PAGAMENTO_INICIAIS],
             mercadoAtivo: 'Nagumo',
             taxas: 0,
             formaPagamento: 'Cartão de Débito',
@@ -853,6 +737,7 @@
             filtroCategoriaCatalogo: 'Todas',
             paletaCores: 'padrao'
         };
+        let itensEditandoCompraTemp = [];
 
         // =========================================================================
         // 1. UTILITÁRIOS (ORDENAÇÃO ALFABÉTICA, MOEDA REAL & CONVERSORES)
@@ -1357,7 +1242,11 @@
                     });
 
                     estado.taxas = Number(dados.taxas || 0);
-                    estado.formaPagamento = dados.formaPagamento || 'Cartão de Débito';
+                    const formasInfo = extrairListaNomesNormalizados(dados.formasPagamento, FORMAS_PAGAMENTO_INICIAIS);
+                    estado.formasPagamento = formasInfo.nomes;
+                    estado.formaPagamento = dados.formaPagamento && estado.formasPagamento.includes(dados.formaPagamento)
+                        ? dados.formaPagamento
+                        : estado.formasPagamento[0];
                     if (dados.paletaCores) aplicarPaletaVisual(dados.paletaCores);
 
                     const houveNormalizacaoColecoes =
@@ -1371,11 +1260,12 @@
                     estado.produtos = JSON.parse(JSON.stringify(PRODUTOS_INICIAIS));
                     estado.categorias = [...CATEGORIAS_INICIAIS].sort(compararTextoPtBr);
                     estado.supermercados = [...MERCADOS_INICIAIS].sort(compararTextoPtBr);
+                    estado.formasPagamento = [...FORMAS_PAGAMENTO_INICIAIS].sort(compararTextoPtBr);
                     estado.mercadoAtivo = estado.supermercados[0];
                     estado.listaCompras = [];
                     estado.historicoCompras = [];
                     estado.taxas = 0;
-                    estado.formaPagamento = 'Cartão de Débito';
+                    estado.formaPagamento = estado.formasPagamento[0];
                     salvarDados();
                 }
 
@@ -1397,6 +1287,7 @@
                 listaCompras: estado.listaCompras,
                 categorias: estado.categorias,
                 supermercados: estado.supermercados,
+                formasPagamento: estado.formasPagamento,
                 mercadoAtivo: estado.mercadoAtivo,
                 historicoCompras: estado.historicoCompras,
                 taxas: estado.taxas,
@@ -1535,18 +1426,260 @@
             if (!estado.historicoCompras || estado.historicoCompras.length === 0) {
                 histEl.innerHTML = '<p class="text-xs opacity-60 py-4 text-center">Nenhuma compra finalizada ainda.</p>';
             } else {
-                histEl.innerHTML = estado.historicoCompras.slice(0, 6).map(h => {
+                histEl.innerHTML = estado.historicoCompras.slice(0, 10).map((h, idx) => {
+                    const compraId = h.id || ('hist_' + idx);
                     const dataFmt = h.data ? new Date(h.data).toLocaleDateString('pt-BR') : '-';
-                    const qtdItens = Array.isArray(h.itens) ? h.itens.length : 0;
-                    return '<div class="p-3.5 rounded-2xl bg-gray-50 border border-gray-200 flex items-center justify-between gap-3">' +
+                    const itensArr = Array.isArray(h.itens) ? h.itens : Object.values(h.itens || {});
+                    return '<div class="p-3.5 rounded-2xl bg-gray-50 border border-gray-200 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">' +
                         '<div>' +
                             '<div class="text-xs font-black">' + (h.mercado || 'Supermercado') + ' • ' + dataFmt + '</div>' +
-                            '<div class="text-[11px] opacity-70">' + qtdItens + ' itens • ' + (h.formaPagamento || '') + '</div>' +
+                            '<div class="text-[11px] opacity-70">' + itensArr.length + ' itens • ' + (h.formaPagamento || '') + '</div>' +
                         '</div>' +
-                        '<div class="text-sm font-black" style="color: var(--cor-primaria);">' + formatarMoeda(h.total) + '</div>' +
+                        '<div class="flex items-center justify-between sm:justify-end gap-2">' +
+                            '<span class="text-sm font-black mr-1" style="color: var(--cor-primaria);">' + formatarMoeda(h.total) + '</span>' +
+                            '<button type="button" onclick="abrirModalEditarCompra(\'' + compraId + '\')" title="Editar compra fechada" class="px-2.5 py-1.5 rounded-xl bg-white border border-gray-300 hover:border-gray-500 text-[11px] font-extrabold flex items-center gap-1">' +
+                                '<i data-lucide="edit-3" class="w-3.5 h-3.5"></i> Editar' +
+                            '</button>' +
+                            '<button type="button" onclick="reenviarCupomHistoricoWhatsApp(\'' + compraId + '\')" title="Enviar cupom JPG no WhatsApp" class="px-2.5 py-1.5 rounded-xl bg-[#25D366] hover:bg-[#1EBE5D] text-white text-[11px] font-extrabold flex items-center gap-1 shadow-2xs">' +
+                                '<i data-lucide="share-2" class="w-3.5 h-3.5"></i> WhatsApp' +
+                            '</button>' +
+                        '</div>' +
                     '</div>';
                 }).join('');
             }
+        }
+
+        function obterCompraHistoricoPorId(compraId) {
+            return (estado.historicoCompras || []).find((h, idx) => (h.id || ('hist_' + idx)) === compraId);
+        }
+
+        function reenviarCupomHistoricoWhatsApp(compraId) {
+            const h = obterCompraHistoricoPorId(compraId);
+            if (!h) return;
+            const itensArr = Array.isArray(h.itens) ? h.itens : Object.values(h.itens || {});
+            const sub = h.subtotal !== undefined
+                ? Number(h.subtotal)
+                : itensArr.reduce((acc, i) => acc + ((Number(i.preco) || 0) * (Number(i.qtde) || 1)), 0);
+
+            const dadosCupom = {
+                numero: String(h.id || Date.now()).replace(/\D/g, '').slice(-6).padStart(6, '0'),
+                dataHora: h.data ? new Date(h.data) : new Date(),
+                mercado: h.mercado || 'Supermercado',
+                cliente: (usuarioAtual && (usuarioAtual.nome || usuarioAtual.email)) || 'CONSUMIDOR',
+                subtotal: sub,
+                taxas: Number(h.taxas) || 0,
+                total: Number(h.total) || sub,
+                formaPagamento: h.formaPagamento || 'Cartão de Débito',
+                itens: itensArr.slice().sort((a, b) => compararTextoPtBr(a.nome, b.nome))
+            };
+            abrirCupomFiscalCompra(dadosCupom);
+        }
+
+        function abrirModalEditarCompra(compraId) {
+            const h = obterCompraHistoricoPorId(compraId);
+            if (!h) return;
+
+            document.getElementById('edit-compra-id').value = compraId;
+
+            const selMerc = document.getElementById('edit-compra-mercado');
+            const mercsOrd = [...estado.supermercados].sort(compararTextoPtBr);
+            if (h.mercado && !mercsOrd.includes(h.mercado)) mercsOrd.unshift(h.mercado);
+            selMerc.innerHTML = mercsOrd.map(m =>
+                '<option value="' + m + '" ' + (m === h.mercado ? 'selected' : '') + '>' + m + '</option>'
+            ).join('');
+
+            atualizarSelectsFormasPagamento(h.formaPagamento);
+
+            const inpTaxas = document.getElementById('edit-compra-taxas');
+            inpTaxas.value = formatarNumeroMascara(Number(h.taxas) || 0, true);
+
+            const itensArr = Array.isArray(h.itens) ? h.itens : Object.values(h.itens || {});
+            itensEditandoCompraTemp = JSON.parse(JSON.stringify(itensArr));
+
+            renderizarItensModalEditarCompra();
+            recalcularTotalModalEditarCompra();
+            document.getElementById('modal-editar-compra').classList.remove('hidden');
+            lucide.createIcons();
+        }
+
+        function renderizarItensModalEditarCompra() {
+            const cont = document.getElementById('edit-compra-lista-itens');
+            if (!cont) return;
+
+            if (itensEditandoCompraTemp.length === 0) {
+                cont.innerHTML = '<p class="text-xs opacity-60 text-center py-3">Nenhum item nesta compra.</p>';
+                return;
+            }
+
+            cont.innerHTML = itensEditandoCompraTemp.map((it, idx) => {
+                const sub = (Number(it.preco) || 0) * (Number(it.qtde) || 1);
+                return '<div class="p-2.5 rounded-2xl bg-gray-50 border border-gray-200 flex flex-col sm:flex-row sm:items-center justify-between gap-2">' +
+                    '<div class="min-w-0 flex-1">' +
+                        '<div class="text-xs font-black truncate">' + it.nome + '</div>' +
+                        '<div class="text-[11px] opacity-65">' + (it.marca || 'Genérico') + ' • ' + (it.unidade || 'un') + '</div>' +
+                    '</div>' +
+                    '<div class="flex items-center gap-1.5 shrink-0">' +
+                        '<input type="number" step="0.001" min="0.001" value="' + (Number(it.qtde) || 1) + '" ' +
+                            'oninput="alterarItemTempCompraFechada(' + idx + ', \'qtde\', this.value)" ' +
+                            'class="w-16 px-2 py-1 rounded-xl border border-gray-300 text-xs font-black text-center bg-white" title="Quantidade/Peso">' +
+                        '<div class="relative w-24">' +
+                            '<span class="absolute left-2 top-1/2 -translate-y-1/2 text-[10px] font-bold opacity-60">R$</span>' +
+                            '<input type="text" inputmode="numeric" value="' + formatarNumeroMascara(it.preco, false) + '" ' +
+                                'onfocus="focarCampoMoeda(this, false)" ' +
+                                'oninput="digitarPrecoItemTempCompra(this, ' + idx + ')" ' +
+                                'class="w-full pl-6 pr-2 py-1 rounded-xl border border-gray-300 text-xs font-black text-right bg-white" title="Preço Unitário">' +
+                        '</div>' +
+                        '<span id="edit-compra-sub-' + idx + '" class="text-[11px] font-black w-16 text-right" style="color: var(--cor-primaria);">' + formatarMoeda(sub) + '</span>' +
+                        '<button type="button" onclick="removerItemTempCompraFechada(' + idx + ')" title="Remover item" class="p-1 text-red-500 hover:bg-red-50 rounded-lg">' +
+                            '<i data-lucide="trash-2" class="w-3.5 h-3.5"></i>' +
+                        '</button>' +
+                    '</div>' +
+                '</div>';
+            }).join('');
+        }
+
+        function alterarItemTempCompraFechada(idx, campo, valor) {
+            if (!itensEditandoCompraTemp[idx]) return;
+            const num = parseFloat(String(valor).replace(',', '.'));
+            if (!isNaN(num) && num > 0) {
+                itensEditandoCompraTemp[idx][campo] = num;
+                const subEl = document.getElementById('edit-compra-sub-' + idx);
+                if (subEl) {
+                    subEl.textContent = formatarMoeda((Number(itensEditandoCompraTemp[idx].preco) || 0) * num);
+                }
+                recalcularTotalModalEditarCompra();
+            }
+        }
+
+        function digitarPrecoItemTempCompra(input, idx) {
+            const digitos = String(input.value || '').replace(/\D/g, '');
+            const valorNum = parseInt(digitos || '0', 10) / 100;
+            input.value = formatarNumeroMascara(valorNum, false);
+            const len = input.value.length;
+            input.setSelectionRange(len, len);
+
+            if (itensEditandoCompraTemp[idx]) {
+                itensEditandoCompraTemp[idx].preco = valorNum;
+                const subEl = document.getElementById('edit-compra-sub-' + idx);
+                if (subEl) {
+                    subEl.textContent = formatarMoeda(valorNum * (Number(itensEditandoCompraTemp[idx].qtde) || 1));
+                }
+                recalcularTotalModalEditarCompra();
+            }
+        }
+
+        function removerItemTempCompraFechada(idx) {
+            itensEditandoCompraTemp.splice(idx, 1);
+            renderizarItensModalEditarCompra();
+            recalcularTotalModalEditarCompra();
+            lucide.createIcons();
+        }
+
+        function recalcularTotalModalEditarCompra() {
+            const sub = itensEditandoCompraTemp.reduce((acc, i) => acc + ((Number(i.preco) || 0) * (Number(i.qtde) || 1)), 0);
+            const taxas = parsearMoedaMascara(document.getElementById('edit-compra-taxas').value, true);
+            const total = sub + taxas;
+            const prev = document.getElementById('edit-compra-total-preview');
+            if (prev) prev.textContent = formatarMoeda(total);
+        }
+
+        function salvarEdicaoCompraFechada(e) {
+            e.preventDefault();
+            editandoCampoMoeda = false;
+            const compraId = document.getElementById('edit-compra-id').value;
+            const idxHist = (estado.historicoCompras || []).findIndex((h, idx) => (h.id || ('hist_' + idx)) === compraId);
+            if (idxHist === -1) return;
+
+            const novoMercado = document.getElementById('edit-compra-mercado').value;
+            const novoPagamento = document.getElementById('edit-compra-pagamento').value;
+            const novasTaxas = parsearMoedaMascara(document.getElementById('edit-compra-taxas').value, true);
+            const novoSubtotal = itensEditandoCompraTemp.reduce((acc, i) => acc + ((Number(i.preco) || 0) * (Number(i.qtde) || 1)), 0);
+            const novoTotal = novoSubtotal + novasTaxas;
+
+            estado.historicoCompras[idxHist] = {
+                ...estado.historicoCompras[idxHist],
+                mercado: novoMercado,
+                formaPagamento: novoPagamento,
+                taxas: novasTaxas,
+                subtotal: novoSubtotal,
+                total: novoTotal,
+                itens: itensEditandoCompraTemp
+            };
+
+            fecharModal('modal-editar-compra');
+            salvarDados();
+            atualizarInterfaceCompleta();
+            mostrarToast('Compra atualizada com sucesso!');
+        }
+
+        function atualizarSelectsFormasPagamento(valorSelecionadoEdit) {
+            const formasOrd = [...estado.formasPagamento].sort(compararTextoPtBr);
+            const selPag = document.getElementById('select-forma-pagamento');
+            if (selPag) {
+                selPag.innerHTML = formasOrd.map(f =>
+                    '<option value="' + f + '" ' + (f === estado.formaPagamento ? 'selected' : '') + '>' + f + '</option>'
+                ).join('');
+            }
+            const selEdit = document.getElementById('edit-compra-pagamento');
+            if (selEdit) {
+                const atual = valorSelecionadoEdit || selEdit.value || estado.formaPagamento;
+                const listaEdit = atual && !formasOrd.includes(atual) ? [atual, ...formasOrd] : formasOrd;
+                selEdit.innerHTML = listaEdit.map(f =>
+                    '<option value="' + f + '" ' + (f === atual ? 'selected' : '') + '>' + f + '</option>'
+                ).join('');
+            }
+        }
+
+        function abrirModalNovaFormaPagamento() {
+            document.getElementById('input-nova-forma-pagamento').value = '';
+            renderizarListaFormasPagamentoModal();
+            document.getElementById('modal-forma-pagamento').classList.remove('hidden');
+            setTimeout(() => document.getElementById('input-nova-forma-pagamento').focus(), 60);
+        }
+
+        function renderizarListaFormasPagamentoModal() {
+            const cont = document.getElementById('lista-formas-pagamento-modal');
+            if (!cont) return;
+            const formasOrd = [...estado.formasPagamento].sort(compararTextoPtBr);
+            cont.innerHTML = formasOrd.map(f =>
+                '<div class="px-4 py-2.5 flex items-center justify-between text-xs font-extrabold">' +
+                    '<span>' + f + '</span>' +
+                    '<button type="button" onclick="removerFormaPagamento(\'' + f.replace(/'/g, "\\'") + '\')" class="text-gray-400 hover:text-red-600 p-1">' +
+                        '<i data-lucide="trash-2" class="w-4 h-4"></i>' +
+                    '</button>' +
+                '</div>'
+            ).join('');
+            lucide.createIcons();
+        }
+
+        function salvarNovaFormaPagamento(e) {
+            e.preventDefault();
+            const nova = String(document.getElementById('input-nova-forma-pagamento').value || '').trim();
+            if (!nova) return;
+            if (!estado.formasPagamento.some(f => compararTextoPtBr(f, nova) === 0)) {
+                estado.formasPagamento.push(nova);
+                estado.formasPagamento.sort(compararTextoPtBr);
+            }
+            estado.formaPagamento = nova;
+            document.getElementById('input-nova-forma-pagamento').value = '';
+            salvarDados();
+            renderizarListaFormasPagamentoModal();
+            atualizarSelectsFormasPagamento(nova);
+            mostrarToast('Forma de pagamento "' + nova + '" adicionada!');
+        }
+
+        function removerFormaPagamento(nomeForma) {
+            if (estado.formasPagamento.length <= 1) {
+                mostrarToast('Mantenha pelo menos uma forma de pagamento.');
+                return;
+            }
+            estado.formasPagamento = estado.formasPagamento.filter(f => f !== nomeForma);
+            if (estado.formaPagamento === nomeForma) {
+                estado.formaPagamento = estado.formasPagamento[0];
+            }
+            salvarDados();
+            renderizarListaFormasPagamentoModal();
+            atualizarSelectsFormasPagamento();
         }
 
         function alterarMercadoAtivo(novoMercado) {
@@ -2240,13 +2373,7 @@
                 inpTaxas.value = formatarNumeroMascara(estado.taxas, true);
             }
 
-            const selPag = document.getElementById('select-forma-pagamento');
-            if (selPag) {
-                const formas = ['Cartão de Crédito', 'Cartão de Débito', 'Dinheiro', 'Pix', 'Vale Alimentação (VA)'].sort(compararTextoPtBr);
-                selPag.innerHTML = formas.map(f =>
-                    '<option value="' + f + '" ' + (f === estado.formaPagamento ? 'selected' : '') + '>' + f + '</option>'
-                ).join('');
-            }
+            atualizarSelectsFormasPagamento();
 
             const listaEl = document.getElementById('lista-itens-carrinho-aba');
             if (pegos.length === 0) {
@@ -2665,4 +2792,4 @@
     </script>
 </body>
 </html>
-Deus seja Louvado
+::::::::::::::::::::::::DEUS SEJA LOUVADO::::::::::::::::::::::::
