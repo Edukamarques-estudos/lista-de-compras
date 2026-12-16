@@ -212,7 +212,7 @@
                 <!-- Badge de Versão Centralizado -->
                 <div class="order-3 sm:order-none w-full sm:w-auto flex items-center justify-center sm:absolute sm:left-1/2 sm:-translate-x-1/2 pointer-events-none pt-1.5 sm:pt-0 border-t border-white/10 sm:border-t-0">
                     <span id="header-app-version" class="px-3 py-0.5 rounded-full bg-white/10 border border-white/20 text-[10px] sm:text-xs font-extrabold tracking-wider text-white/95 whitespace-nowrap">
-                        v15122026-2
+                        v15122026-3
                     </span>
                 </div>
 
@@ -270,13 +270,15 @@
                                 </button>
                                 <button type="button" onclick="selecionarPaleta('vibrante')" data-paleta-btn="vibrante" class="w-full p-2 rounded-xl border-2 border-gray-200 flex items-center justify-between text-left bg-white">
                                     <div>
-                                <div class="flex items-center justify-between mb-1">
-                                    <label class="block text-xs font-bold opacity-70">Forma de Pagamento:</label>
-                                    <button type="button" onclick="abrirModalNovaFormaPagamento()" class="text-[11px] font-extrabold flex items-center gap-1 hover:underline" style="color: var(--cor-secundaria);">
-                                        <i data-lucide="plus-circle" class="w-3.5 h-3.5"></i> + Nova Forma
-                                    </button>
-                                </div>
-                                <select id="select-forma-pagamento" onchange="alterarFormaPagamento(this.value)" class="w-full px-3.5 py-2.5 rounded-2xl border-2 border-gray-200 text-xs font-extrabold bg-white focus:outline-none focus:border-[var(--cor-primaria)]"></select>
+                                        <span class="block text-xs font-extrabold">4. Magenta & Esmeralda</span>
+                                        <span class="block text-[10px] opacity-60">Vibrante</span>
+                                    </div>
+                                    <div class="flex -space-x-1">
+                                        <span class="w-3.5 h-3.5 rounded-full border border-white" style="background:#FF0A8F"></span>
+                                        <span class="w-3.5 h-3.5 rounded-full border border-white" style="background:#06D6A0"></span>
+                                        <span class="w-3.5 h-3.5 rounded-full border border-white" style="background:#1B1B3A"></span>
+                                    </div>
+                                </button>
                             </div>
                         </div>
                     </div>
@@ -556,7 +558,12 @@
                             </div>
 
                             <div>
-                                <label class="block text-xs font-bold opacity-70 mb-1">Forma de Pagamento:</label>
+                                <div class="flex items-center justify-between mb-1">
+                                    <label class="block text-xs font-bold opacity-70">Forma de Pagamento:</label>
+                                    <button type="button" onclick="abrirModalNovaFormaPagamento()" class="text-[11px] font-extrabold flex items-center gap-1 hover:underline" style="color: var(--cor-secundaria);">
+                                        <i data-lucide="plus-circle" class="w-3.5 h-3.5"></i> + Nova Forma
+                                    </button>
+                                </div>
                                 <select id="select-forma-pagamento" onchange="alterarFormaPagamento(this.value)" class="w-full px-3.5 py-2.5 rounded-2xl border-2 border-gray-200 text-xs font-extrabold bg-white focus:outline-none focus:border-[var(--cor-primaria)]">
                                     <option value="Cartão de Crédito">Cartão de Crédito</option>
                                     <option value="Cartão de Débito">Cartão de Débito</option>
@@ -579,6 +586,182 @@
                 </div>
             </section>
         </main>
+    </div>
+
+    <!-- =====================================================================
+         MODAL: CADASTRAR / EDITAR PRODUTO
+    ====================================================================== -->
+    <div id="modal-produto" class="hidden fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-3 sm:p-4 overflow-y-auto">
+        <div class="bg-white w-full max-w-lg rounded-3xl shadow-2xl overflow-hidden my-auto fade-in">
+            <div class="px-5 py-4 text-white flex items-center justify-between" style="background-color: var(--cor-escura);">
+                <h3 id="titulo-modal-produto" class="text-base font-black">Cadastrar Produto</h3>
+                <button type="button" onclick="fecharModal('modal-produto')" class="p-1.5 rounded-xl bg-white/10 hover:bg-white/20">
+                    <i data-lucide="x" class="w-4 h-4"></i>
+                </button>
+            </div>
+
+            <form onsubmit="salvarProdutoFormulario(event)" class="p-5 space-y-3.5 max-h-[82vh] overflow-y-auto">
+                <input type="hidden" id="prod-id-edicao">
+                <input type="hidden" id="prod-adicionar-lista-apos" value="0">
+
+                <div class="flex items-end gap-2">
+                    <div class="flex-1">
+                        <label class="block text-xs font-extrabold uppercase opacity-70 mb-1">Nome do Produto *</label>
+                        <input type="text" id="prod-nome" required placeholder="Ex: Arroz Branco 5kg" class="w-full px-3.5 py-2.5 rounded-2xl border-2 border-gray-200 text-sm font-bold focus:outline-none focus:border-[var(--cor-primaria)]">
+                    </div>
+                    <button type="button" onclick="toggleFavoritoNoModal()" id="btn-fav-modal" title="Marcar como favorito" class="p-3 rounded-2xl border-2 border-gray-200 bg-gray-50">
+                        <i data-lucide="star" id="icon-fav-modal" class="w-5 h-5 text-gray-400"></i>
+                    </button>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-extrabold uppercase opacity-70 mb-1">Marca</label>
+                        <input type="text" id="prod-marca" placeholder="Ex: Camil, Nestlé..." class="w-full px-3.5 py-2.5 rounded-2xl border-2 border-gray-200 text-sm font-bold focus:outline-none focus:border-[var(--cor-primaria)]">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-extrabold uppercase opacity-70 mb-1">Categoria</label>
+                        <select id="prod-categoria" class="w-full px-3.5 py-2.5 rounded-2xl border-2 border-gray-200 text-sm font-bold bg-white focus:outline-none focus:border-[var(--cor-primaria)]"></select>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-extrabold uppercase opacity-70 mb-1">Qtde Padrão</label>
+                        <input type="number" step="0.001" min="0.001" id="prod-qtde" value="1" class="w-full px-3.5 py-2.5 rounded-2xl border-2 border-gray-200 text-sm font-bold focus:outline-none focus:border-[var(--cor-primaria)]">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-extrabold uppercase opacity-70 mb-1">Unidade</label>
+                        <select id="prod-unidade" class="w-full px-3.5 py-2.5 rounded-2xl border-2 border-gray-200 text-sm font-bold bg-white focus:outline-none focus:border-[var(--cor-primaria)]">
+                            <option value="un">un (Unidade)</option>
+                            <option value="pct">pct (Pacote)</option>
+                            <option value="kg">kg (Quilo)</option>
+                            <option value="g">g (Gramas)</option>
+                            <option value="L">L (Litro)</option>
+                            <option value="ml">ml (Mililitros)</option>
+                            <option value="cx">cx (Caixa)</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="pt-2 border-t border-gray-100">
+                    <label class="block text-xs font-extrabold uppercase opacity-70 mb-2">Preços por Supermercado (R$)</label>
+                    <div id="container-precos-mercados-modal" class="space-y-2 max-h-44 overflow-y-auto pr-1"></div>
+                </div>
+
+                <div class="pt-3 flex items-center justify-end gap-2">
+                    <button type="button" onclick="fecharModal('modal-produto')" class="px-4 py-2.5 rounded-2xl border-2 border-gray-200 text-xs font-extrabold">Cancelar</button>
+                    <button type="submit" class="px-5 py-2.5 rounded-2xl text-white text-xs font-extrabold shadow-md" style="background-color: var(--cor-primaria);">Salvar Produto</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- =====================================================================
+         MODAL: GERENCIAR CATEGORIAS
+    ====================================================================== -->
+    <div id="modal-categorias" class="hidden fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4">
+        <div class="bg-white w-full max-w-md rounded-3xl shadow-2xl overflow-hidden fade-in">
+            <div class="px-5 py-4 text-white flex items-center justify-between" style="background-color: var(--cor-secundaria);">
+                <h3 class="text-base font-black">Gerenciar Categorias</h3>
+                <button type="button" onclick="fecharModal('modal-categorias')" class="p-1.5 rounded-xl bg-white/10 hover:bg-white/20">
+                    <i data-lucide="x" class="w-4 h-4"></i>
+                </button>
+            </div>
+            <div class="p-5 space-y-4">
+                <form onsubmit="adicionarNovaCategoria(event)" class="flex gap-2">
+                    <input type="text" id="input-nova-categoria" required placeholder="Nova categoria (ex: Pet Shop)" class="flex-1 px-3.5 py-2.5 rounded-2xl border-2 border-gray-200 text-sm font-bold focus:outline-none focus:border-[var(--cor-primaria)]">
+                    <button type="submit" class="px-4 py-2.5 rounded-2xl text-white text-xs font-extrabold" style="background-color: var(--cor-primaria);">Adicionar</button>
+                </form>
+                <div id="lista-categorias-modal" class="max-h-64 overflow-y-auto divide-y divide-gray-100 border border-gray-200 rounded-2xl"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- =====================================================================
+         MODAL: NOVO SUPERMERCADO
+    ====================================================================== -->
+    <div id="modal-mercado" class="hidden fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4">
+        <div class="bg-white w-full max-w-sm rounded-3xl shadow-2xl overflow-hidden fade-in">
+            <div class="px-5 py-4 text-white flex items-center justify-between" style="background-color: var(--cor-escura);">
+                <h3 class="text-base font-black">Novo Supermercado</h3>
+                <button type="button" onclick="fecharModal('modal-mercado')" class="p-1.5 rounded-xl bg-white/10 hover:bg-white/20">
+                    <i data-lucide="x" class="w-4 h-4"></i>
+                </button>
+            </div>
+            <form onsubmit="salvarNovoMercado(event)" class="p-5 space-y-4">
+                <div>
+                    <label class="block text-xs font-extrabold uppercase opacity-70 mb-1">Nome do Supermercado</label>
+                    <input type="text" id="input-nome-novo-mercado" required placeholder="Ex: Carrefour, Assaí..." class="w-full px-3.5 py-2.5 rounded-2xl border-2 border-gray-200 text-sm font-bold focus:outline-none focus:border-[var(--cor-primaria)]">
+                </div>
+                <div class="flex justify-end gap-2">
+                    <button type="button" onclick="fecharModal('modal-mercado')" class="px-4 py-2.5 rounded-2xl border-2 border-gray-200 text-xs font-extrabold">Cancelar</button>
+                    <button type="submit" class="px-5 py-2.5 rounded-2xl text-white text-xs font-extrabold" style="background-color: var(--cor-primaria);">Cadastrar</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- =====================================================================
+         MODAL: CUPOM FISCAL DA COMPRA (BOBINA TÉRMICA + EXPORTAÇÃO JPG WHATSAPP)
+    ====================================================================== -->
+    <div id="modal-cupom-fiscal" class="hidden fixed inset-0 z-50 bg-black/70 backdrop-blur-xs flex items-center justify-center p-3 sm:p-4 overflow-y-auto">
+        <div class="bg-white w-full max-w-md rounded-3xl shadow-2xl overflow-hidden my-auto fade-in">
+            <div class="px-5 py-4 text-white flex items-center justify-between" style="background-color: var(--cor-escura);">
+                <div class="flex items-center gap-2">
+                    <i data-lucide="receipt" class="w-5 h-5 text-amber-300"></i>
+                    <h3 class="text-base font-black">Cupom da Compra</h3>
+                </div>
+                <button type="button" onclick="fecharModal('modal-cupom-fiscal')" class="p-1.5 rounded-xl bg-white/10 hover:bg-white/20">
+                    <i data-lucide="x" class="w-4 h-4"></i>
+                </button>
+            </div>
+
+            <div class="p-4 sm:p-5 space-y-4 max-h-[82vh] overflow-y-auto">
+                <div class="bg-[#FFFDF2] border-2 border-dashed border-[#D6D2BE] rounded-xl p-3.5 shadow-inner overflow-x-auto">
+                    <pre id="cupom-preview-papel" class="font-mono text-[11px] leading-[1.35] text-[#1A1A1A] whitespace-pre select-all m-0"></pre>
+                </div>
+
+                <canvas id="canvas-cupom-jpg" class="hidden"></canvas>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                    <button type="button" onclick="enviarCupomWhatsAppJPG()" class="py-3 px-4 rounded-2xl bg-[#25D366] hover:bg-[#1EBE5D] text-white text-xs font-extrabold shadow-md flex items-center justify-center gap-2 active:scale-[0.99] transition-all">
+                        <i data-lucide="share-2" class="w-4 h-4"></i> Enviar Cupom JPG no WhatsApp
+                    </button>
+                    <button type="button" onclick="baixarCupomJPG()" class="py-3 px-4 rounded-2xl border-2 border-gray-300 hover:border-gray-500 text-xs font-extrabold flex items-center justify-center gap-2 bg-white">
+                        <i data-lucide="download" class="w-4 h-4"></i> Salvar Imagem JPG
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- =====================================================================
+         MODAL: INSTRUÇÕES DE INSTALAÇÃO NO ANDROID
+    ====================================================================== -->
+    <div id="modal-instalar-android" class="hidden fixed inset-0 z-50 bg-black/65 backdrop-blur-xs flex items-center justify-center p-4">
+        <div class="bg-white w-full max-w-md rounded-3xl shadow-2xl overflow-hidden fade-in">
+            <div class="px-5 py-4 text-white flex items-center justify-between" style="background-color: var(--cor-escura);">
+                <h3 class="text-base font-black flex items-center gap-2">
+                    <i data-lucide="smartphone" class="w-5 h-5"></i> Instalar no Android
+                </h3>
+                <button type="button" onclick="fecharModal('modal-instalar-android')" class="p-1.5 rounded-xl bg-white/10 hover:bg-white/20">
+                    <i data-lucide="x" class="w-4 h-4"></i>
+                </button>
+            </div>
+            <div class="p-5 space-y-3 text-xs sm:text-sm leading-relaxed">
+                <p class="font-semibold">Para adicionar o ícone do <strong>Compras do Mês</strong> na tela inicial do seu celular Android:</p>
+                <ol class="list-decimal pl-5 space-y-2 font-medium text-gray-700">
+                    <li>Abra este endereço no navegador <strong>Google Chrome</strong> do Android.</li>
+                    <li>Toque no menu de <strong>três pontinhos (⋮)</strong> no canto superior direito.</li>
+                    <li>Selecione <strong>"Instalar aplicativo"</strong> ou <strong>"Adicionar à tela inicial"</strong>.</li>
+                    <li>Confirme tocando em <strong>Instalar</strong>. O ícone aparecerá junto aos seus aplicativos!</li>
+                </ol>
+                <div class="pt-2 flex justify-end">
+                    <button type="button" onclick="fecharModal('modal-instalar-android')" class="px-5 py-2.5 rounded-2xl text-white text-xs font-extrabold" style="background-color: var(--cor-primaria);">Entendi</button>
+                </div>
+            </div>
+        </div>
     </div>
 
     <!-- =====================================================================
@@ -698,10 +881,23 @@
         // =========================================================================
         // 0. CONSTANTES GLOBAIS & VERSÃO
         // =========================================================================
-        const APP_VERSION = 'v15122026-2';
+        const APP_VERSION = 'v15122026-3';
         const FIREBASE_DB_URL = 'https://lista-de-compras-9b4c9-default-rtdb.firebaseio.com';
         let editandoCampoMoeda = false;
-// ... existing code ... -->
+        let deferredPromptPWA = null;
+        let ultimoCupomGerado = null;
+
+        // Inicializa Firebase Realtime Database
+        if (!firebase.apps.length) {
+            firebase.initializeApp({ databaseURL: FIREBASE_DB_URL });
+        }
+        const db = firebase.database();
+
+        const CATEGORIAS_INICIAIS = [
+            'Açougue e Peixaria', 'Bebidas', 'Congelados', 'Frios e Laticínios',
+            'Higiene Pessoal', 'Hortifruti', 'Limpeza', 'Mercearia', 'Padaria'
+        ];
+
         const MERCADOS_INICIAIS = [
             'Assaí Atacadista', 'Atacadão', 'Carrefour', 'Extra Mercado', 'Nagumo', 'Shibata'
         ];
