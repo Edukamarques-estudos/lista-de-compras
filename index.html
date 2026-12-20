@@ -295,6 +295,11 @@
                         </div>
                     </button>
 
+                    <!-- Botão Trocar Senha -->
+                    <button type="button" onclick="abrirModalTrocarSenha()" title="Trocar Senha" class="p-2 rounded-xl bg-white/10 hover:bg-amber-500/80 text-white border border-white/15 transition-colors">
+                        <i data-lucide="key-round" class="w-4 h-4"></i>
+                    </button>
+
                     <!-- Botão Sair -->
                     <button type="button" onclick="sairDaConta()" title="Sair da Conta" class="p-2 rounded-xl bg-white/10 hover:bg-red-600/80 text-white border border-white/15 transition-colors">
                         <i data-lucide="log-out" class="w-4 h-4"></i>
@@ -744,6 +749,11 @@
                 </div>
 
                 <div>
+                    <label class="block text-xs font-extrabold uppercase opacity-70 mb-1">Data da Compra</label>
+                    <input type="date" id="edit-compra-data" class="w-full px-3.5 py-2.5 rounded-2xl border-2 border-gray-200 text-xs font-extrabold bg-white focus:outline-none focus:border-[var(--cor-primaria)]">
+                </div>
+
+                <div>
                     <label class="block text-xs font-extrabold uppercase opacity-70 mb-2">Itens da Compra</label>
                     <div id="edit-compra-lista-itens" class="space-y-2 max-h-60 overflow-y-auto pr-1"></div>
                 </div>
@@ -783,6 +793,130 @@
         </div>
     </div>
 
+    <!-- =====================================================================
+         MODAL: TROCAR SENHA
+    ====================================================================== -->
+    <div id="modal-trocar-senha" class="hidden fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4">
+        <div class="bg-white w-full max-w-sm rounded-3xl shadow-2xl overflow-hidden fade-in">
+            <div class="px-5 py-4 text-white flex items-center justify-between" style="background-color: var(--cor-escura);">
+                <h3 class="text-base font-black flex items-center gap-2">
+                    <i data-lucide="key-round" class="w-4 h-4 text-amber-400"></i> Trocar Senha
+                </h3>
+                <button type="button" onclick="fecharModal('modal-trocar-senha')" class="p-1.5 rounded-xl bg-white/10 hover:bg-white/20">
+                    <i data-lucide="x" class="w-4 h-4"></i>
+                </button>
+            </div>
+            <form onsubmit="salvarNovaSenhaLogado(event)" class="p-5 space-y-3.5">
+                <div id="trocar-senha-feedback" class="hidden p-2.5 rounded-2xl text-xs font-bold border bg-red-50 border-red-200 text-red-700"></div>
+                <div>
+                    <label class="block text-xs font-extrabold uppercase opacity-70 mb-1">Nova Senha (mín. 4 caracteres)</label>
+                    <input type="password" id="input-trocar-nova-senha" required minlength="4" placeholder="Digite a nova senha" class="w-full px-3.5 py-2.5 rounded-2xl border-2 border-gray-200 text-sm font-bold focus:outline-none focus:border-[var(--cor-primaria)]">
+                </div>
+                <div>
+                    <label class="block text-xs font-extrabold uppercase opacity-70 mb-1">Confirmar Nova Senha</label>
+                    <input type="password" id="input-trocar-confirmar-senha" required minlength="4" placeholder="Repita a nova senha" class="w-full px-3.5 py-2.5 rounded-2xl border-2 border-gray-200 text-sm font-bold focus:outline-none focus:border-[var(--cor-primaria)]">
+                </div>
+                <div class="pt-1 flex justify-end gap-2">
+                    <button type="button" onclick="fecharModal('modal-trocar-senha')" class="px-4 py-2.5 rounded-2xl border-2 border-gray-200 text-xs font-extrabold">Cancelar</button>
+                    <button type="submit" id="btn-salvar-nova-senha" class="px-5 py-2.5 rounded-2xl text-white text-xs font-extrabold shadow-md" style="background-color: var(--cor-primaria);">Salvar Senha</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- =====================================================================
+         MODAL: CADASTRAR / EDITAR PRODUTO
+    ====================================================================== -->
+    <div id="modal-produto" class="hidden fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-3 sm:p-4 overflow-y-auto">
+        <div class="bg-white w-full max-w-lg rounded-3xl shadow-2xl overflow-hidden my-auto fade-in">
+            <div class="px-5 py-4 text-white flex items-center justify-between" style="background-color: var(--cor-escura);">
+                <h3 id="titulo-modal-produto" class="text-base font-black">Cadastrar Produto</h3>
+                <button type="button" onclick="fecharModal('modal-produto')" class="p-1.5 rounded-xl bg-white/10 hover:bg-white/20">
+                    <i data-lucide="x" class="w-4 h-4"></i>
+                </button>
+            </div>
+
+            <form onsubmit="salvarProdutoFormulario(event)" class="p-5 space-y-4 max-h-[82vh] overflow-y-auto">
+                <input type="hidden" id="prod-id-edicao">
+                <input type="hidden" id="prod-adicionar-lista-apos" value="0">
+
+                <div class="flex items-start gap-2">
+                    <div class="flex-1">
+                        <label class="block text-xs font-extrabold uppercase opacity-70 mb-1">Nome do Produto *</label>
+                        <input type="text" id="prod-nome" required placeholder="Ex: Arroz Branco Tipo 1 5kg" class="w-full px-3.5 py-2.5 rounded-2xl border-2 border-gray-200 text-sm font-bold focus:outline-none focus:border-[var(--cor-primaria)]">
+                    </div>
+                    <div class="pt-5">
+                        <button type="button" id="btn-toggle-fav-modal" onclick="toggleFavoritoNoModal()" title="Marcar como Favorito" class="p-2.5 rounded-2xl border-2 border-gray-200 hover:border-amber-400 bg-gray-50">
+                            <i data-lucide="star" id="icon-fav-modal" class="w-5 h-5 text-gray-400"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-extrabold uppercase opacity-70 mb-1">Marca</label>
+                        <input type="text" id="prod-marca" placeholder="Ex: Camil, Nestlé..." class="w-full px-3.5 py-2.5 rounded-2xl border-2 border-gray-200 text-sm font-bold focus:outline-none focus:border-[var(--cor-primaria)]">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-extrabold uppercase opacity-70 mb-1">Categoria</label>
+                        <select id="prod-categoria" class="w-full px-3.5 py-2.5 rounded-2xl border-2 border-gray-200 text-sm font-bold bg-white focus:outline-none focus:border-[var(--cor-primaria)]"></select>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-extrabold uppercase opacity-70 mb-1">Qtde Padrão</label>
+                        <input type="number" step="0.01" min="0.01" id="prod-qtde" value="1" class="w-full px-3.5 py-2.5 rounded-2xl border-2 border-gray-200 text-sm font-bold focus:outline-none focus:border-[var(--cor-primaria)]">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-extrabold uppercase opacity-70 mb-1">Unidade</label>
+                        <select id="prod-unidade" class="w-full px-3.5 py-2.5 rounded-2xl border-2 border-gray-200 text-sm font-bold bg-white focus:outline-none focus:border-[var(--cor-primaria)]">
+                            <option value="un">Unidade (un)</option>
+                            <option value="pct">Pacote (pct)</option>
+                            <option value="kg">Quilo (kg)</option>
+                            <option value="g">Gramas (g)</option>
+                            <option value="L">Litro (L)</option>
+                            <option value="ml">Mililitro (ml)</option>
+                            <option value="cx">Caixa (cx)</option>
+                            <option value="fd">Fardo (fd)</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="pt-2 border-t border-gray-200">
+                    <label class="block text-xs font-extrabold uppercase opacity-70 mb-2">Preços por Supermercado (R$)</label>
+                    <div id="container-precos-mercados-modal" class="space-y-2 max-h-48 overflow-y-auto pr-1"></div>
+                </div>
+
+                <div class="pt-2 flex items-center justify-end gap-2">
+                    <button type="button" onclick="fecharModal('modal-produto')" class="px-4 py-2.5 rounded-2xl border-2 border-gray-200 text-xs font-extrabold">Cancelar</button>
+                    <button type="submit" class="px-5 py-2.5 rounded-2xl text-white text-xs font-extrabold shadow-md" style="background-color: var(--cor-primaria);">Salvar Produto</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- =====================================================================
+         MODAL: GERENCIAR CATEGORIAS
+    ====================================================================== -->
+    <div id="modal-categorias" class="hidden fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4">
+        <div class="bg-white w-full max-w-md rounded-3xl shadow-2xl overflow-hidden fade-in">
+            <div class="px-5 py-4 text-white flex items-center justify-between" style="background-color: var(--cor-secundaria);">
+                <h3 class="text-base font-black">Gerenciar Categorias</h3>
+                <button type="button" onclick="fecharModal('modal-categorias')" class="p-1.5 rounded-xl bg-white/10 hover:bg-white/20">
+                    <i data-lucide="x" class="w-4 h-4"></i>
+                </button>
+            </div>
+            <div class="p-5 space-y-4">
+                <form onsubmit="adicionarNovaCategoria(event)" class="flex gap-2">
+                    <input type="text" id="input-nova-categoria" required placeholder="Nova categoria (ex: Pet Shop)" class="flex-1 px-3.5 py-2.5 rounded-2xl border-2 border-gray-200 text-sm font-bold focus:outline-none focus:border-[var(--cor-primaria)]">
+                    <button type="submit" class="px-4 py-2.5 rounded-2xl text-white text-xs font-extrabold" style="background-color: var(--cor-secundaria);">Adicionar</button>
+                </form>
+                <div id="lista-categorias-modal" class="max-h-60 overflow-y-auto divide-y divide-gray-100 border border-gray-200 rounded-2xl"></div>
+            </div>
+        </div>
+    </div>
+
     <!-- Toast de Notificação -->
     <div id="toast-notificacao" class="hidden fixed bottom-5 left-1/2 -translate-x-1/2 z-50 px-5 py-3 rounded-2xl text-white text-xs font-extrabold shadow-2xl flex items-center gap-2 fade-in" style="background-color: var(--cor-escura);">
         <i data-lucide="check-circle-2" class="w-4 h-4 text-emerald-400 shrink-0"></i>
@@ -796,7 +930,7 @@
         // =========================================================================
         // 0. CONSTANTES GLOBAIS & VERSÃO
         // =========================================================================
-        const APP_VERSION = 'v20122026-1';
+        const APP_VERSION = 'v20122026-5';
         const FIREBASE_DB_URL = 'https://lista-de-compras-9b4c9-default-rtdb.firebaseio.com';
         let editandoCampoMoeda = false;
         let deferredPromptPWA = null;
@@ -853,6 +987,56 @@
         // =========================================================================
         // 1. UTILITÁRIOS (ORDENAÇÃO ALFABÉTICA, BUSCA SEM ACENTO, MOEDA REAL)
         // =========================================================================
+        function parsearDataSeguraPtBr(valorData) {
+            if (!valorData) return new Date();
+            if (valorData instanceof Date) {
+                return isNaN(valorData.getTime()) ? new Date() : valorData;
+            }
+            if (typeof valorData === 'number') {
+                const dtNum = new Date(valorData);
+                return isNaN(dtNum.getTime()) ? new Date() : dtNum;
+            }
+            const str = String(valorData).trim();
+            // Trata formato brasileiro DD/MM/AAAA (ex: 02/12/2026 ou 03/12/2026 14:30)
+            const matchBr = str.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})(?:[,\s]+(\d{1,2}):(\d{1,2})(?::(\d{1,2}))?)?/);
+            if (matchBr) {
+                const dia = parseInt(matchBr[1], 10);
+                const mes = parseInt(matchBr[2], 10) - 1;
+                const ano = parseInt(matchBr[3], 10);
+                const hora = parseInt(matchBr[4] || '12', 10);
+                const min = parseInt(matchBr[5] || '0', 10);
+                const seg = parseInt(matchBr[6] || '0', 10);
+                return new Date(ano, mes, dia, hora, min, seg);
+            }
+            // Trata formato ISO YYYY-MM-DD sem deslocamento de fuso
+            const matchIsoData = str.match(/^(\d{4})-(\d{2})-(\d{2})$/);
+            if (matchIsoData) {
+                return new Date(parseInt(matchIsoData[1], 10), parseInt(matchIsoData[2], 10) - 1, parseInt(matchIsoData[3], 10), 12, 0, 0);
+            }
+            const dt = new Date(str);
+            return isNaN(dt.getTime()) ? new Date() : dt;
+        }
+
+        function extrairItensCompraHistorico(compra) {
+            if (!compra || typeof compra !== 'object') return [];
+            const bruto = compra.itens || compra.produtos || compra.items || compra.carrinho || [];
+            const arr = Array.isArray(bruto) ? bruto : Object.values(bruto || {});
+            return arr.filter(Boolean).map((it, idx) => {
+                if (typeof it === 'string') {
+                    return { nome: it, marca: '', categoria: 'Mercearia', preco: 0, qtde: 1, unidade: 'un' };
+                }
+                return {
+                    ...it,
+                    nome: String(it.nome || it.produto || it.descricao || ('Item ' + (idx + 1))).trim(),
+                    marca: String(it.marca || '').trim(),
+                    categoria: String(it.categoria || 'Mercearia').trim(),
+                    preco: Number(extrairValorNumericoPreco(it.preco !== undefined ? it.preco : (it.valorUnitario || it.valor || 0))) || 0,
+                    qtde: Number(it.qtde || it.quantidade || 1) || 1,
+                    unidade: String(it.unidade || 'un').trim()
+                };
+            });
+        }
+
         function normalizarTextoBusca(texto) {
             return String(texto || '')
                 .toLowerCase()
@@ -1115,6 +1299,20 @@
             conectarBancoUsuario(sessao.chave);
         }
 
+        function verificarSessaoSalva() {
+            try {
+                const raw = localStorage.getItem('compras_mes_sessao_v2');
+                if (raw) {
+                    const sessao = JSON.parse(raw);
+                    if (sessao && sessao.chave) {
+                        concluirLogin(sessao);
+                        return true;
+                    }
+                }
+            } catch (e) {}
+            return false;
+        }
+
         function sairDaConta() {
             if (refDadosUsuario) {
                 refDadosUsuario.off();
@@ -1127,460 +1325,63 @@
             lucide.createIcons();
         }
 
-        function verificarSessaoSalva() {
-            try {
-                const salva = JSON.parse(localStorage.getItem('compras_mes_sessao_v2') || 'null');
-                if (salva && salva.chave && salva.email) {
-                    concluirLogin(salva);
-                    return true;
-                }
-            } catch (e) {}
-            return false;
-        }
-
-        // =========================================================================
-        // 3. SINCRONIZAÇÃO COM FIREBASE & MIGRADOR DE PREÇOS ANTIGOS
-        // =========================================================================
-        function extrairValorNumericoPreco(val) {
-            if (typeof val === 'number' && !isNaN(val) && val > 0) return val;
-            if (typeof val === 'string') {
-                const limpo = val.replace(/[R$\s]/g, '').replace(/\./g, '').replace(',', '.');
-                const num = parseFloat(limpo);
-                if (!isNaN(num) && num > 0) return num;
-            }
-            return 0;
-        }
-
-        function normalizarEMigrarProdutos(rawProdutos, mercadosDisponiveis, historicoCompras, listaCompras) {
-            const listaBruta = Array.isArray(rawProdutos) ? rawProdutos : Object.values(rawProdutos || {});
-            let houveMigracao = false;
-
-            const mapaUltimoPrecoHistorico = {};
-            const listaHist = Array.isArray(historicoCompras) ? historicoCompras : Object.values(historicoCompras || {});
-            listaHist.slice().reverse().forEach(compra => {
-                const itensCompra = Array.isArray(compra && compra.itens) ? compra.itens : Object.values((compra && compra.itens) || {});
-                itensCompra.forEach(it => {
-                    const pVal = extrairValorNumericoPreco(it && it.preco);
-                    if (pVal > 0 && it.nome) {
-                        const chaveNome = String(it.nome).trim().toLowerCase();
-                        if (!mapaUltimoPrecoHistorico[chaveNome]) mapaUltimoPrecoHistorico[chaveNome] = {};
-                        const merc = compra.mercado || estado.mercadoAtivo || mercadosDisponiveis[0] || 'Nagumo';
-                        mapaUltimoPrecoHistorico[chaveNome][merc] = pVal;
-                    }
-                });
-            });
-
-            const listaAtiva = Array.isArray(listaCompras) ? listaCompras : Object.values(listaCompras || {});
-            listaAtiva.forEach(it => {
-                const pVal = extrairValorNumericoPreco(it && it.preco);
-                if (pVal > 0 && it.nome) {
-                    const chaveNome = String(it.nome).trim().toLowerCase();
-                    if (!mapaUltimoPrecoHistorico[chaveNome]) mapaUltimoPrecoHistorico[chaveNome] = {};
-                    const merc = estado.mercadoAtivo || mercadosDisponiveis[0] || 'Nagumo';
-                    mapaUltimoPrecoHistorico[chaveNome][merc] = pVal;
-                }
-            });
-
-            const produtosNormalizados = listaBruta.filter(Boolean).map((p, idx) => {
-                const precosMercados = {};
-
-                if (p.precosMercados && typeof p.precosMercados === 'object') {
-                    Object.keys(p.precosMercados).forEach(m => {
-                        const v = extrairValorNumericoPreco(p.precosMercados[m]);
-                        if (v > 0) precosMercados[m] = v;
-                    });
-                }
-
-                ['precos', 'cotacoes', 'mercados', 'precosPorMercado'].forEach(campoMapa => {
-                    if (p[campoMapa] && typeof p[campoMapa] === 'object') {
-                        Object.keys(p[campoMapa]).forEach(m => {
-                            const v = extrairValorNumericoPreco(p[campoMapa][m]);
-                            if (v > 0 && !precosMercados[m]) {
-                                precosMercados[m] = v;
-                                houveMigracao = true;
-                            }
-                        });
-                    }
-                });
-
-                if (Object.keys(precosMercados).length === 0) {
-                    let precoLegado = 0;
-                    ['preco', 'precoBase', 'precoUnitario', 'valor', 'ultimoPreco', 'price'].forEach(campo => {
-                        if (precoLegado === 0) {
-                            precoLegado = extrairValorNumericoPreco(p[campo]);
-                        }
-                    });
-
-                    if (precoLegado === 0 && p.historicoPrecos) {
-                        const hist = Array.isArray(p.historicoPrecos) ? p.historicoPrecos : Object.values(p.historicoPrecos);
-                        for (let i = hist.length - 1; i >= 0; i--) {
-                            const h = hist[i];
-                            const v = typeof h === 'object' ? extrairValorNumericoPreco(h.preco || h.valor) : extrairValorNumericoPreco(h);
-                            if (v > 0) {
-                                precoLegado = v;
-                                if (h && h.mercado) {
-                                    precosMercados[h.mercado] = v;
-                                }
-                                break;
-                            }
-                        }
-                    }
-
-                    if (precoLegado > 0 && Object.keys(precosMercados).length === 0) {
-                        const destinoMercados = mercadosDisponiveis.length > 0 ? mercadosDisponiveis : [estado.mercadoAtivo || 'Nagumo'];
-                        destinoMercados.forEach(m => {
-                            precosMercados[m] = precoLegado;
-                        });
-                        houveMigracao = true;
-                    }
-                }
-
-                if (Object.keys(precosMercados).length === 0 && p.nome) {
-                    const chaveNome = String(p.nome).trim().toLowerCase();
-                    if (mapaUltimoPrecoHistorico[chaveNome]) {
-                        Object.assign(precosMercados, mapaUltimoPrecoHistorico[chaveNome]);
-                        houveMigracao = true;
-                    }
-                }
-
-                return {
-                    id: p.id || ('prod_' + Date.now() + '_' + idx),
-                    nome: String(p.nome || 'Produto sem nome').trim(),
-                    marca: String(p.marca || 'Genérico').trim(),
-                    categoria: String(p.categoria || 'Mercearia').trim(),
-                    qtde: Number(p.qtde) > 0 ? Number(p.qtde) : 1,
-                    unidade: String(p.unidade || 'un').trim(),
-                    favorito: Boolean(p.favorito),
-                    precosMercados
-                };
-            });
-
-            return { produtos: produtosNormalizados, houveMigracao };
-        }
-
-        function extrairListaNomesNormalizados(rawColecao, fallbackLista) {
-            const itens = Array.isArray(rawColecao) ? rawColecao : Object.values(rawColecao || {});
-            const mapaIdParaNome = {};
-            const nomes = [];
-
-            itens.forEach(item => {
-                if (!item) return;
-                if (typeof item === 'string') {
-                    const limpo = item.trim();
-                    if (limpo && !nomes.some(n => compararTextoPtBr(n, limpo) === 0)) {
-                        nomes.push(limpo);
-                    }
-                } else if (typeof item === 'object') {
-                    const nomeObj = String(item.nome || item.name || item.titulo || item.label || '').trim();
-                    if (nomeObj) {
-                        if (item.id) mapaIdParaNome[String(item.id)] = nomeObj;
-                        if (!nomes.some(n => compararTextoPtBr(n, nomeObj) === 0)) {
-                            nomes.push(nomeObj);
-                        }
-                    }
-                }
-            });
-
-            if (nomes.length === 0 && Array.isArray(fallbackLista)) {
-                fallbackLista.forEach(f => nomes.push(f));
-            }
-
-            return { nomes: nomes.sort(compararTextoPtBr), mapaIdParaNome };
-        }
-
-        function conectarBancoUsuario(chaveUsuario) {
-            if (refDadosUsuario) refDadosUsuario.off();
-            refDadosUsuario = db.ref('usuarios/' + chaveUsuario);
-
-            refDadosUsuario.on('value', (snapshot) => {
-                if (editandoCampoMoeda) return;
-
-                const dados = snapshot.val();
-                const dot = document.getElementById('status-sync-dot');
-                if (dot) dot.className = 'w-2 h-2 rounded-full bg-emerald-400 shrink-0';
-
-                if (dados && (dados.produtos || dados.listaCompras || dados.categorias || dados.supermercados)) {
-                    const catInfo = extrairListaNomesNormalizados(dados.categorias, CATEGORIAS_INICIAIS);
-                    const mercInfo = extrairListaNomesNormalizados(dados.supermercados, MERCADOS_INICIAIS);
-
-                    estado.supermercados = mercInfo.nomes;
-
-                    const mercAtivoRaw = typeof dados.mercadoAtivo === 'object' && dados.mercadoAtivo
-                        ? (dados.mercadoAtivo.nome || dados.mercadoAtivo.id)
-                        : dados.mercadoAtivo;
-                    const mercAtivoResolvido = mercInfo.mapaIdParaNome[String(mercAtivoRaw || '')] || String(mercAtivoRaw || '');
-                    estado.mercadoAtivo = mercAtivoResolvido && estado.supermercados.includes(mercAtivoResolvido)
-                        ? mercAtivoResolvido
-                        : estado.supermercados[0];
-
-                    estado.historicoCompras = Array.isArray(dados.historicoCompras) ? dados.historicoCompras : Object.values(dados.historicoCompras || {});
-                    const listaRaw = Array.isArray(dados.listaCompras) ? dados.listaCompras : Object.values(dados.listaCompras || {});
-
-                    const resultadoProd = normalizarEMigrarProdutos(dados.produtos, estado.supermercados, estado.historicoCompras, listaRaw);
-                    const nomesCategorias = [...catInfo.nomes];
-
-                    resultadoProd.produtos.forEach(p => {
-                        const catResolvida = catInfo.mapaIdParaNome[String(p.categoria || '')] || String(p.categoria || '').trim() || 'Mercearia';
-                        p.categoria = catResolvida;
-                        if (catResolvida && !nomesCategorias.some(c => compararTextoPtBr(c, catResolvida) === 0)) {
-                            nomesCategorias.push(catResolvida);
-                        }
-                    });
-
-                    estado.categorias = nomesCategorias.sort(compararTextoPtBr);
-                    estado.produtos = resultadoProd.produtos;
-
-                    if (
-                        estado.filtroCategoriaCatalogo !== 'Todas' &&
-                        estado.filtroCategoriaCatalogo !== 'Favoritos' &&
-                        !estado.categorias.includes(estado.filtroCategoriaCatalogo)
-                    ) {
-                        estado.filtroCategoriaCatalogo = 'Todas';
-                    }
-
-                    estado.listaCompras = listaRaw.filter(Boolean).map(it => {
-                        const prodRef = estado.produtos.find(p => p.id === it.produtoId || compararTextoPtBr(p.nome, it.nome) === 0);
-                        let precoItem = extrairValorNumericoPreco(it.preco);
-                        if (precoItem === 0 && prodRef && prodRef.precosMercados) {
-                            precoItem = extrairValorNumericoPreco(prodRef.precosMercados[estado.mercadoAtivo]);
-                        }
-                        const catItemRaw = String(it.categoria || (prodRef ? prodRef.categoria : 'Mercearia')).trim();
-                        const catItemResolvida = catInfo.mapaIdParaNome[catItemRaw] || catItemRaw;
-
-                        return {
-                            uid: it.uid || ('item_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6)),
-                            produtoId: it.produtoId || (prodRef ? prodRef.id : ''),
-                            nome: it.nome || (prodRef ? prodRef.nome : 'Item'),
-                            marca: it.marca !== undefined ? it.marca : (prodRef ? prodRef.marca : 'Genérico'),
-                            categoria: catItemResolvida,
-                            preco: precoItem,
-                            qtde: Number(it.qtde) > 0 ? Number(it.qtde) : 1,
-                            unidade: it.unidade || (prodRef ? prodRef.unidade : 'un'),
-                            pego: Boolean(it.pego),
-                            generico: Boolean(it.generico)
-                        };
-                    });
-
-                    estado.taxas = Number(dados.taxas || 0);
-                    const formasInfo = extrairListaNomesNormalizados(dados.formasPagamento, FORMAS_PAGAMENTO_INICIAIS);
-                    estado.formasPagamento = formasInfo.nomes;
-                    estado.formaPagamento = dados.formaPagamento && estado.formasPagamento.includes(dados.formaPagamento)
-                        ? dados.formaPagamento
-                        : estado.formasPagamento[0];
-                    if (dados.paletaCores) aplicarPaletaVisual(dados.paletaCores);
-
-                    const houveNormalizacaoColecoes =
-                        Array.isArray(dados.categorias) && dados.categorias.some(c => typeof c === 'object') ||
-                        Array.isArray(dados.supermercados) && dados.supermercados.some(m => typeof m === 'object');
-
-                    if (resultadoProd.houveMigracao || houveNormalizacaoColecoes) {
-                        salvarDados();
-                    }
-                } else {
-                    estado.produtos = JSON.parse(JSON.stringify(PRODUTOS_INICIAIS));
-                    estado.categorias = [...CATEGORIAS_INICIAIS].sort(compararTextoPtBr);
-                    estado.supermercados = [...MERCADOS_INICIAIS].sort(compararTextoPtBr);
-                    estado.formasPagamento = [...FORMAS_PAGAMENTO_INICIAIS].sort(compararTextoPtBr);
-                    estado.mercadoAtivo = estado.supermercados[0];
-                    estado.listaCompras = [];
-                    estado.historicoCompras = [];
-                    estado.taxas = 0;
-                    estado.formaPagamento = estado.formasPagamento[0];
-                    salvarDados();
-                }
-
-                atualizarInterfaceCompleta();
-            }, (err) => {
-                const dot = document.getElementById('status-sync-dot');
-                if (dot) dot.className = 'w-2 h-2 rounded-full bg-red-500 shrink-0';
-                console.error('Erro Firebase:', err);
-            });
-        }
-
-        function salvarDados() {
-            if (!refDadosUsuario) return;
-            const dot = document.getElementById('status-sync-dot');
-            if (dot) dot.className = 'w-2 h-2 rounded-full bg-amber-400 shrink-0';
-
-            refDadosUsuario.update({
-                produtos: estado.produtos,
-                listaCompras: estado.listaCompras,
-                categorias: estado.categorias,
-                supermercados: estado.supermercados,
-                formasPagamento: estado.formasPagamento,
-                mercadoAtivo: estado.mercadoAtivo,
-                historicoCompras: estado.historicoCompras,
-                taxas: estado.taxas,
-                formaPagamento: estado.formaPagamento,
-                paletaCores: estado.paletaCores
-            }).then(() => {
-                if (dot) dot.className = 'w-2 h-2 rounded-full bg-emerald-400 shrink-0';
-            }).catch((e) => {
-                if (dot) dot.className = 'w-2 h-2 rounded-full bg-red-500 shrink-0';
-                console.error('Erro ao salvar:', e);
-            });
-        }
-
-        // =========================================================================
-        // 4. TEMAS DE CORES & NAVEGAÇÃO
-        // =========================================================================
-        function toggleMenuPaletas() {
-            document.getElementById('menu-paletas').classList.toggle('hidden');
-        }
-
-        function aplicarPaletaVisual(nomePaleta) {
-            const validas = ['padrao', 'elegante', 'turquesa', 'vibrante'];
-            const paleta = validas.includes(nomePaleta) ? nomePaleta : 'padrao';
-            estado.paletaCores = paleta;
-            document.body.setAttribute('data-tema', paleta);
-            localStorage.setItem('compras_mes_paleta_preferida', paleta);
-
-            const coresBarra = { padrao: '#1C1B1E', elegante: '#355070', turquesa: '#0B1320', vibrante: '#1B1B3A' };
-            const metaTheme = document.getElementById('meta-theme-color');
-            if (metaTheme) metaTheme.setAttribute('content', coresBarra[paleta]);
-
-            document.querySelectorAll('[data-paleta-btn]').forEach(btn => {
-                if (btn.getAttribute('data-paleta-btn') === paleta) {
-                    btn.classList.add('ring-2', 'ring-offset-1', 'ring-gray-800', 'bg-gray-50');
-                } else {
-                    btn.classList.remove('ring-2', 'ring-offset-1', 'ring-gray-800', 'bg-gray-50');
-                }
-            });
-            atualizarManifestoPWA(paleta);
-        }
-
-        function selecionarPaleta(nomePaleta) {
-            aplicarPaletaVisual(nomePaleta);
-            document.getElementById('menu-paletas').classList.add('hidden');
-            salvarDados();
-            mostrarToast('Tema atualizado!');
-        }
-
-        document.addEventListener('click', (e) => {
-            const cont = document.getElementById('container-seletor-paleta');
-            const menu = document.getElementById('menu-paletas');
-            if (cont && menu && !cont.contains(e.target)) {
-                menu.classList.add('hidden');
-            }
-        });
-
-        function mudarAba(nomeAba) {
-            estado.abaAtual = nomeAba;
-            document.querySelectorAll('.aba-conteudo').forEach(sec => sec.classList.add('hidden'));
-            const alvo = document.getElementById('aba-' + nomeAba);
-            if (alvo) alvo.classList.remove('hidden');
-
-            document.querySelectorAll('.tab-btn').forEach(btn => {
-                if (btn.getAttribute('data-tab') === nomeAba) {
-                    btn.classList.add('border-white', 'bg-black/20');
-                    btn.classList.remove('border-transparent', 'opacity-80');
-                } else {
-                    btn.classList.remove('border-white', 'bg-black/20');
-                    btn.classList.add('border-transparent', 'opacity-80');
-                }
-            });
-
-            atualizarInterfaceCompleta();
-        }
-
-        // =========================================================================
-        // 5. ATUALIZAÇÃO GLOBAL DA INTERFACE
-        // =========================================================================
-        function atualizarInterfaceCompleta() {
-            const pegos = estado.listaCompras.filter(i => i.pego);
-            const pendentes = estado.listaCompras.filter(i => !i.pego);
-            const subPegos = pegos.reduce((acc, i) => acc + ((Number(i.preco) || 0) * (Number(i.qtde) || 1)), 0);
-            const totalCarrinho = subPegos + (Number(estado.taxas) || 0);
-
-            document.getElementById('badge-carrinho-header').textContent = pegos.length;
-            document.getElementById('total-header').textContent = formatarMoeda(totalCarrinho);
-            document.getElementById('badge-lista-nav').textContent = pendentes.length;
-
-            renderizarInicio();
-            renderizarListaCompras();
-            renderizarCatalogoProdutos();
-            renderizarCarrinhoAba();
-
+        function abrirModalTrocarSenha() {
+            if (!usuarioAtual || !usuarioAtual.chave) return;
+            document.getElementById('input-trocar-nova-senha').value = '';
+            document.getElementById('input-trocar-confirmar-senha').value = '';
+            document.getElementById('trocar-senha-feedback').classList.add('hidden');
+            document.getElementById('modal-trocar-senha').classList.remove('hidden');
             lucide.createIcons();
+            setTimeout(() => document.getElementById('input-trocar-nova-senha').focus(), 60);
         }
 
-        // =========================================================================
-        // 6. ABA INÍCIO (DASHBOARD, SUPERMERCADOS & HISTÓRICO)
-        // =========================================================================
-        function renderizarInicio() {
-            const totalProds = estado.produtos.length;
-            const totalCats = estado.categorias.length;
-            const pendentes = estado.listaCompras.filter(i => !i.pego);
-            const pegos = estado.listaCompras.filter(i => i.pego);
+        async function salvarNovaSenhaLogado(e) {
+            e.preventDefault();
+            if (!usuarioAtual || !usuarioAtual.chave) return;
 
-            const subPendentes = pendentes.reduce((acc, i) => acc + ((Number(i.preco) || 0) * (Number(i.qtde) || 1)), 0);
-            const subPegos = pegos.reduce((acc, i) => acc + ((Number(i.preco) || 0) * (Number(i.qtde) || 1)), 0);
-            const totalCarrinho = subPegos + (Number(estado.taxas) || 0);
+            const novaSenha = String(document.getElementById('input-trocar-nova-senha').value || '').trim();
+            const confirmarSenha = String(document.getElementById('input-trocar-confirmar-senha').value || '').trim();
+            const fb = document.getElementById('trocar-senha-feedback');
+            const btn = document.getElementById('btn-salvar-nova-senha');
 
-            document.getElementById('dash-badge-produtos').textContent = totalProds + ' itens';
-            document.getElementById('dash-total-produtos').textContent = totalProds + ' Produtos';
-            document.getElementById('dash-sub-categorias').textContent = totalCats + ' categorias';
+            if (novaSenha.length < 4) {
+                fb.textContent = 'A nova senha deve ter pelo menos 4 caracteres.';
+                fb.classList.remove('hidden');
+                return;
+            }
 
-            document.getElementById('dash-badge-pendentes').textContent = pendentes.length + ' pendentes';
-            document.getElementById('dash-total-lista').textContent = estado.listaCompras.length + ' Itens';
-            document.getElementById('dash-previsao-lista').textContent = 'Previsão: ' + formatarMoeda(subPendentes);
+            if (novaSenha !== confirmarSenha) {
+                fb.textContent = 'As senhas digitadas não coincidem.';
+                fb.classList.remove('hidden');
+                return;
+            }
 
-            document.getElementById('dash-badge-pegos').textContent = pegos.length + ' pegos';
-            document.getElementById('dash-total-carrinho').textContent = formatarMoeda(totalCarrinho);
-            document.getElementById('dash-mercado-carrinho').textContent = 'Mercado: ' + estado.mercadoAtivo;
+            fb.classList.add('hidden');
+            btn.disabled = true;
+            btn.textContent = 'Salvando...';
 
-            const gridMercados = document.getElementById('grid-mercados-inicio');
-            const mercadosOrdenados = [...estado.supermercados].sort(compararTextoPtBr);
-            gridMercados.innerHTML = mercadosOrdenados.map(m => {
-                const ativo = m === estado.mercadoAtivo;
-                const mEsc = m.replace(/'/g, "\\'");
-                return '<div class="inline-flex items-center rounded-2xl border-2 transition-all overflow-hidden ' +
-                    (ativo ? 'text-white shadow-md scale-[1.01]' : 'bg-white border-gray-200 hover:border-gray-400') + '" ' +
-                    (ativo ? 'style="background-color: var(--cor-primaria); border-color: var(--cor-primaria);"' : '') + '>' +
-                    '<button type="button" onclick="alterarMercadoAtivo(\'' + mEsc + '\')" ' +
-                        'class="pl-3.5 pr-2.5 py-2.5 text-xs font-extrabold flex items-center gap-2">' +
-                        '<i data-lucide="store" class="w-4 h-4"></i> ' + m +
-                        (ativo ? ' <span class="px-1.5 py-0.5 rounded-md bg-black/25 text-[10px]">Ativo</span>' : '') +
-                    '</button>' +
-                    '<div class="flex items-center pr-1.5 gap-0.5 border-l ' + (ativo ? 'border-white/20' : 'border-gray-200') + ' pl-1">' +
-                        '<button type="button" onclick="abrirModalEditarMercado(\'' + mEsc + '\')" title="Editar supermercado" ' +
-                            'class="p-1.5 rounded-xl transition-colors ' + (ativo ? 'hover:bg-white/20 text-white' : 'hover:bg-gray-100 text-gray-600') + '">' +
-                            '<i data-lucide="edit-3" class="w-3.5 h-3.5"></i>' +
-                        '</button>' +
-                        '<button type="button" onclick="excluirSupermercado(\'' + mEsc + '\')" title="Excluir supermercado" ' +
-                            'class="p-1.5 rounded-xl transition-colors ' + (ativo ? 'hover:bg-black/25 text-white' : 'hover:bg-red-50 text-red-600') + '">' +
-                            '<i data-lucide="trash-2" class="w-3.5 h-3.5"></i>' +
-                        '</button>' +
-                    '</div>' +
-                '</div>';
-            }).join('');
+            try {
+                const { chave, email, nome } = usuarioAtual;
+                await db.ref('contas/' + chave).update({
+                    nome: nome || email.split('@')[0],
+                    email,
+                    senha: novaSenha,
+                    atualizadoEm: new Date().toISOString()
+                });
+                await db.ref('usuarios/' + chave + '/perfil').update({
+                    nome: nome || email.split('@')[0],
+                    email,
+                    senha: novaSenha
+                });
 
-            renderizarResumoMensalCompras();
-
-            const histEl = document.getElementById('lista-historico-inicio');
-            if (!estado.historicoCompras || estado.historicoCompras.length === 0) {
-                histEl.innerHTML = '<p class="text-xs opacity-60 py-4 text-center">Nenhuma compra finalizada ainda.</p>';
-            } else {
-                histEl.innerHTML = estado.historicoCompras.slice(0, 10).map((h, idx) => {
-                    const compraId = h.id || ('hist_' + idx);
-                    const dataFmt = h.data ? new Date(h.data).toLocaleDateString('pt-BR') : '-';
-                    const itensArr = Array.isArray(h.itens) ? h.itens : Object.values(h.itens || {});
-                    return '<div class="p-3.5 rounded-2xl bg-gray-50 border border-gray-200 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">' +
-                        '<div>' +
-                            '<div class="text-xs font-black">' + (h.mercado || 'Supermercado') + ' • ' + dataFmt + '</div>' +
-                            '<div class="text-[11px] opacity-70">' + itensArr.length + ' itens • ' + (h.formaPagamento || '') + '</div>' +
-                        '</div>' +
-                        '<div class="flex items-center justify-between sm:justify-end gap-2">' +
-                            '<span class="text-sm font-black mr-1" style="color: var(--cor-primaria);">' + formatarMoeda(h.total) + '</span>' +
-                            '<button type="button" onclick="abrirModalEditarCompra(\'' + compraId + '\')" title="Editar compra fechada" class="px-2.5 py-1.5 rounded-xl bg-white border border-gray-300 hover:border-gray-500 text-[11px] font-extrabold flex items-center gap-1">' +
-                                '<i data-lucide="edit-3" class="w-3.5 h-3.5"></i> Editar' +
-                            '</button>' +
-                            '<button type="button" onclick="reenviarCupomHistoricoWhatsApp(\'' + compraId + '\')" title="Enviar cupom JPG no WhatsApp" class="px-2.5 py-1.5 rounded-xl bg-[#25D366] hover:bg-[#1EBE5D] text-white text-[11px] font-extrabold flex items-center gap-1 shadow-2xs">' +
-                                '<i data-lucide="share-2" class="w-3.5 h-3.5"></i> WhatsApp' +
-                            '</button>' +
-                        '</div>' +
-                    '</div>';
-                }).join('');
+                fecharModal('modal-trocar-senha');
+                mostrarToast('Senha alterada com sucesso!');
+            } catch (err) {
+                fb.textContent = 'Erro ao atualizar senha: ' + err.message;
+                fb.classList.remove('hidden');
+            } finally {
+                btn.disabled = false;
+                btn.textContent = 'Salvar Senha';
             }
         }
 
@@ -1597,7 +1398,7 @@
             const mapaMeses = {};
 
             estado.historicoCompras.forEach(h => {
-                const dt = h.data ? new Date(h.data) : new Date();
+                const dt = parsearDataSeguraPtBr(h.data);
                 if (isNaN(dt.getTime())) return;
                 const ano = dt.getFullYear();
                 const mesIdx = dt.getMonth();
@@ -1634,14 +1435,14 @@
         function reenviarCupomHistoricoWhatsApp(compraId) {
             const h = obterCompraHistoricoPorId(compraId);
             if (!h) return;
-            const itensArr = Array.isArray(h.itens) ? h.itens : Object.values(h.itens || {});
+            const itensArr = extrairItensCompraHistorico(h);
             const sub = h.subtotal !== undefined
                 ? Number(h.subtotal)
                 : itensArr.reduce((acc, i) => acc + ((Number(i.preco) || 0) * (Number(i.qtde) || 1)), 0);
 
             const dadosCupom = {
                 numero: String(h.id || Date.now()).replace(/\D/g, '').slice(-6).padStart(6, '0'),
-                dataHora: h.data ? new Date(h.data) : new Date(),
+                dataHora: parsearDataSeguraPtBr(h.data),
                 mercado: h.mercado || 'Supermercado',
                 cliente: (usuarioAtual && (usuarioAtual.nome || usuarioAtual.email)) || 'CONSUMIDOR',
                 subtotal: sub,
@@ -1671,7 +1472,13 @@
             const inpTaxas = document.getElementById('edit-compra-taxas');
             inpTaxas.value = formatarNumeroMascara(Number(h.taxas) || 0, true);
 
-            const itensArr = Array.isArray(h.itens) ? h.itens : Object.values(h.itens || {});
+            const dtCompra = parsearDataSeguraPtBr(h.data);
+            const yyyy = dtCompra.getFullYear();
+            const mm = String(dtCompra.getMonth() + 1).padStart(2, '0');
+            const dd = String(dtCompra.getDate()).padStart(2, '0');
+            document.getElementById('edit-compra-data').value = yyyy + '-' + mm + '-' + dd;
+
+            const itensArr = extrairItensCompraHistorico(h);
             itensEditandoCompraTemp = JSON.parse(JSON.stringify(itensArr));
 
             renderizarItensModalEditarCompra();
@@ -1771,11 +1578,16 @@
             const novoMercado = document.getElementById('edit-compra-mercado').value;
             const novoPagamento = document.getElementById('edit-compra-pagamento').value;
             const novasTaxas = parsearMoedaMascara(document.getElementById('edit-compra-taxas').value, true);
+            const novaDataStr = document.getElementById('edit-compra-data').value;
+            const dataAtualizadaIso = novaDataStr
+                ? parsearDataSeguraPtBr(novaDataStr).toISOString()
+                : estado.historicoCompras[idxHist].data;
             const novoSubtotal = itensEditandoCompraTemp.reduce((acc, i) => acc + ((Number(i.preco) || 0) * (Number(i.qtde) || 1)), 0);
             const novoTotal = novoSubtotal + novasTaxas;
 
             estado.historicoCompras[idxHist] = {
                 ...estado.historicoCompras[idxHist],
+                data: dataAtualizadaIso,
                 mercado: novoMercado,
                 formaPagamento: novoPagamento,
                 taxas: novasTaxas,
@@ -1967,845 +1779,399 @@
         }
 
         // =========================================================================
-        // 7. ABA LISTA DE COMPRAS (PESO LIVRE + EDITAR/COPIAR + AUTOCOMPLETAR)
+        // 3. SINCRONIZAÇÃO COM FIREBASE REALTIME DATABASE
         // =========================================================================
-        function renderizarListaCompras() {
-            const selMerc = document.getElementById('select-mercado-lista');
-            if (selMerc) {
-                const mercsOrd = [...estado.supermercados].sort(compararTextoPtBr);
-                selMerc.innerHTML = mercsOrd.map(m =>
-                    '<option value="' + m + '" ' + (m === estado.mercadoAtivo ? 'selected' : '') + '>' + m + '</option>'
-                ).join('');
+        function extrairValorNumericoPreco(val) {
+            if (val === null || val === undefined) return 0;
+            if (typeof val === 'number') return isNaN(val) ? 0 : val;
+            if (typeof val === 'string') {
+                const limpo = val.replace(/[R$\s]/g, '').replace(/\./g, '').replace(',', '.');
+                const num = parseFloat(limpo);
+                return isNaN(num) ? 0 : num;
             }
-
-            const pendentes = estado.listaCompras.filter(i => !i.pego).sort((a, b) => compararTextoPtBr(a.nome, b.nome));
-            const pegos = estado.listaCompras.filter(i => i.pego).sort((a, b) => compararTextoPtBr(a.nome, b.nome));
-
-            document.getElementById('count-pendentes').textContent = pendentes.length;
-            document.getElementById('count-pegos').textContent = pegos.length;
-
-            const subPend = pendentes.reduce((acc, i) => acc + ((Number(i.preco) || 0) * (Number(i.qtde) || 1)), 0);
-            const subPegos = pegos.reduce((acc, i) => acc + ((Number(i.preco) || 0) * (Number(i.qtde) || 1)), 0);
-
-            document.getElementById('subtotal-pendentes').textContent = 'Previsto: ' + formatarMoeda(subPend);
-            document.getElementById('subtotal-pegos').textContent = 'No Carrinho: ' + formatarMoeda(subPegos);
-
-            const contPend = document.getElementById('container-itens-pendentes');
-            if (pendentes.length === 0) {
-                contPend.innerHTML = '<div class="bg-white/70 rounded-3xl p-6 text-center text-xs opacity-65 border border-dashed border-gray-300">Nenhum item pendente na lista. Use a busca acima para adicionar produtos!</div>';
-            } else {
-                contPend.innerHTML = pendentes.map(item => criarCardItemLista(item)).join('');
+            if (typeof val === 'object') {
+                const candidatos = ['preco', 'valor', 'price', 'ultimoPreco', 'precoBase', 'precoUnitario', 'valorUnitario'];
+                for (const k of candidatos) {
+                    if (val[k] !== undefined) {
+                        const n = extrairValorNumericoPreco(val[k]);
+                        if (n > 0) return n;
+                    }
+                }
             }
-
-            const contPegos = document.getElementById('container-itens-pegos');
-            if (pegos.length === 0) {
-                contPegos.innerHTML = '<div class="bg-white/60 rounded-3xl p-5 text-center text-xs opacity-60 border border-dashed border-gray-300">Marque a bolinha ao lado do item quando colocar no carrinho.</div>';
-            } else {
-                contPegos.innerHTML = pegos.map(item => criarCardItemLista(item)).join('');
-            }
+            return 0;
         }
 
-        function filtrarSugestoesLista() {
-            const termo = String(document.getElementById('input-busca-lista').value || '').trim();
-            const btnLimpar = document.getElementById('btn-limpar-busca-lista');
-            const drop = document.getElementById('dropdown-sugestoes-lista');
-
-            if (termo.length > 0) btnLimpar.classList.remove('hidden');
-            else btnLimpar.classList.add('hidden');
-
-            if (termo.length === 0) {
-                drop.classList.add('hidden');
-                return;
-            }
-
-            const termoNorm = normalizarTextoBusca(termo);
-            const similares = estado.produtos
-                .filter(p =>
-                    normalizarTextoBusca(p.nome).includes(termoNorm) ||
-                    normalizarTextoBusca(p.marca).includes(termoNorm)
-                )
-                .sort((a, b) => compararTextoPtBr(a.nome, b.nome))
-                .slice(0, 12);
-
-            if (similares.length === 0) {
-                drop.innerHTML = '<div class="p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2">' +
-                    '<span class="text-xs opacity-75">Nenhuma marca cadastrada para "<strong>' + termo + '</strong>"</span>' +
-                    '<div class="flex items-center gap-1.5">' +
-                        '<button type="button" onclick="adicionarItemGenericoNaLista()" class="px-3 py-1.5 rounded-xl text-white text-xs font-extrabold" style="background-color: var(--cor-secundaria);">+ Anotar "' + termo + '"</button>' +
-                        '<button type="button" onclick="abrirModalProduto(null, \'' + termo.replace(/'/g, "\\'") + '\', true); limparBuscaLista();" class="px-3 py-1.5 rounded-xl text-white text-xs font-extrabold" style="background-color: var(--cor-primaria);">+ Cadastrar Marca</button>' +
-                    '</div>' +
-                '</div>';
-            } else {
-                const cabecalhoAnotar = '<div class="p-2.5 bg-gray-50 flex items-center justify-between gap-2">' +
-                    '<span class="text-[11px] font-bold opacity-75">Quer escolher a marca só no mercado?</span>' +
-                    '<button type="button" onclick="adicionarItemGenericoNaLista()" class="px-3 py-1.5 rounded-xl text-white text-[11px] font-extrabold flex items-center gap-1 shadow-2xs" style="background-color: var(--cor-secundaria);">' +
-                        '<i data-lucide="list-plus" class="w-3.5 h-3.5"></i> Anotar apenas "' + termo + '"' +
-                    '</button>' +
-                '</div>';
-                drop.innerHTML = cabecalhoAnotar + similares.map(p => {
-                    const precoMerc = (p.precosMercados && p.precosMercados[estado.mercadoAtivo]) || 0;
-                    return '<div class="p-3 flex items-center justify-between gap-2 hover:bg-gray-50">' +
-                        '<div class="min-w-0 flex-1">' +
-                            '<div class="text-xs font-black truncate">' + p.nome + '</div>' +
-                            '<div class="flex items-center gap-1.5 flex-wrap mt-1">' +
-                                '<span class="px-2 py-0.5 rounded-md text-[10px] font-black text-white shadow-2xs" style="background-color: var(--cor-secundaria);">' + (p.marca || 'Genérico') + '</span>' +
-                                '<span class="text-[11px] font-normal opacity-60">' + p.categoria + '</span>' +
-                                '<span class="text-[11px] font-bold" style="color: var(--cor-primaria);">• ' + formatarMoeda(precoMerc) + '</span>' +
-                            '</div>' +
-                        '</div>' +
-                        '<div class="flex items-center gap-1 shrink-0">' +
-                            '<button type="button" onclick="abrirModalProduto(\'' + p.id + '\'); limparBuscaLista();" title="Editar produto" class="p-1.5 rounded-xl border border-gray-200 text-gray-600 hover:text-gray-900 hover:bg-gray-100">' +
-                                '<i data-lucide="edit-3" class="w-3.5 h-3.5"></i>' +
-                            '</button>' +
-                            '<button type="button" onclick="copiarProdutoParaNovo(\'' + p.id + '\')" title="Copiar para novo produto" class="p-1.5 rounded-xl border border-gray-200 text-gray-600 hover:text-gray-900 hover:bg-gray-100">' +
-                                '<i data-lucide="copy" class="w-3.5 h-3.5"></i>' +
-                            '</button>' +
-                            '<button type="button" onclick="adicionarProdutoNaLista(\'' + p.id + '\'); limparBuscaLista();" class="px-2.5 py-1.5 rounded-xl text-white text-xs font-extrabold flex items-center gap-1" style="background-color: var(--cor-primaria);">' +
-                                '<i data-lucide="plus" class="w-3.5 h-3.5"></i> Lista' +
-                            '</button>' +
-                        '</div>' +
-                    '</div>';
-                }).join('');
-            }
-
-            drop.classList.remove('hidden');
-            lucide.createIcons();
-        }
-
-        function limparBuscaLista() {
-            const inp = document.getElementById('input-busca-lista');
-            const btn = document.getElementById('btn-limpar-busca-lista');
-            const drop = document.getElementById('dropdown-sugestoes-lista');
-            if (inp) inp.value = '';
-            if (btn) btn.classList.add('hidden');
-            if (drop) drop.classList.add('hidden');
-        }
-
-        function adicionarItemGenericoNaLista() {
-            const input = document.getElementById('input-busca-lista');
-            const termo = String(input ? input.value : '').trim();
-            if (!termo) {
-                mostrarToast('Digite o nome do item (ex: Açúcar, Feijão, Arroz...)');
-                if (input) input.focus();
-                return;
-            }
-
-            const opcoes = buscarOpcoesCadastradasParaItem({ nome: termo });
-            const catSugerida = opcoes.length > 0 ? (opcoes[0].categoria || 'Mercearia') : 'Mercearia';
-            const unSugerida = opcoes.length > 0 ? (opcoes[0].unidade || 'un') : 'un';
-            const novoUid = 'item_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6);
-
-            estado.listaCompras.push({
-                uid: novoUid,
-                produtoId: '',
-                nome: termo,
-                marca: '',
-                categoria: catSugerida,
-                preco: 0,
-                qtde: 1,
-                unidade: unSugerida,
-                pego: false,
-                generico: true
-            });
-
-            if (opcoes.length > 0) {
-                itensExpandidosMarca[novoUid] = true;
-            }
-
-            limparBuscaLista();
-            salvarDados();
-            atualizarInterfaceCompleta();
-            mostrarToast('"' + termo + '" anotado! Use a seta no item para escolher a marca no mercado.');
-        }
-
-        function buscarOpcoesCadastradasParaItem(item) {
-            const norm = (s) => String(s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim();
-            const termoBase = norm(item.termoBusca || item.nome);
-            if (!termoBase) return [];
-
-            const palavras = termoBase.split(/\s+/).filter(w => w.length >= 2);
-            const chaveBusca = palavras.length > 0 ? palavras[0] : termoBase;
-
-            return estado.produtos
-                .filter(p => {
-                    const nomeProd = norm(p.nome);
-                    const marcaProd = norm(p.marca);
-                    return nomeProd.includes(chaveBusca) || marcaProd.includes(chaveBusca) || chaveBusca.includes(nomeProd);
+        function normalizarCategorias(listaBruta) {
+            const base = Array.isArray(listaBruta) ? listaBruta : Object.values(listaBruta || {});
+            const nomes = base
+                .map(c => {
+                    if (typeof c === 'string') return c.trim();
+                    if (c && typeof c === 'object') return String(c.nome || c.titulo || c.descricao || '').trim();
+                    return '';
                 })
-                .sort((a, b) => {
-                    const precoA = Number((a.precosMercados && a.precosMercados[estado.mercadoAtivo]) || 0);
-                    const precoB = Number((b.precosMercados && b.precosMercados[estado.mercadoAtivo]) || 0);
-                    if (precoA > 0 && precoB > 0 && precoA !== precoB) return precoA - precoB;
-                    if (precoA > 0 && precoB === 0) return -1;
-                    if (precoB > 0 && precoA === 0) return 1;
-                    return compararTextoPtBr(a.marca, b.marca);
+                .filter(Boolean);
+            return nomes.length > 0 ? Array.from(new Set(nomes)) : [...CATEGORIAS_INICIAIS];
+        }
+
+        function normalizarSupermercados(listaBruta) {
+            const base = Array.isArray(listaBruta) ? listaBruta : Object.values(listaBruta || {});
+            const nomes = base
+                .map(m => {
+                    if (typeof m === 'string') return m.trim();
+                    if (m && typeof m === 'object') return String(m.nome || m.titulo || '').trim();
+                    return '';
+                })
+                .filter(Boolean);
+            return nomes.length > 0 ? Array.from(new Set(nomes)) : [...MERCADOS_INICIAIS];
+        }
+
+        function normalizarFormasPagamento(listaBruta) {
+            const base = Array.isArray(listaBruta) ? listaBruta : Object.values(listaBruta || {});
+            const nomes = base
+                .map(f => {
+                    if (typeof f === 'string') return f.trim();
+                    if (f && typeof f === 'object') return String(f.nome || f.titulo || '').trim();
+                    return '';
+                })
+                .filter(Boolean);
+            const combinadas = Array.from(new Set([...FORMAS_PAGAMENTO_INICIAIS, ...nomes]));
+            return combinadas.length > 0 ? combinadas : [...FORMAS_PAGAMENTO_INICIAIS];
+        }
+
+        function normalizarProdutos(listaBruta, mercadosDisponiveis, mercadoPadrao) {
+            const arr = Array.isArray(listaBruta) ? listaBruta : Object.values(listaBruta || {});
+            let houveMigracao = false;
+
+            const resultado = arr.filter(Boolean).map((p, idx) => {
+                const precos = {};
+
+                if (p.precosMercados && typeof p.precosMercados === 'object') {
+                    Object.keys(p.precosMercados).forEach(m => {
+                        const n = extrairValorNumericoPreco(p.precosMercados[m]);
+                        if (n > 0) precos[m] = n;
+                    });
+                }
+
+                ['precos', 'cotacoes', 'mercados', 'supermercados', 'precosPorMercado'].forEach(campoMapa => {
+                    if (p[campoMapa] && typeof p[campoMapa] === 'object' && !Array.isArray(p[campoMapa])) {
+                        Object.keys(p[campoMapa]).forEach(m => {
+                            const n = extrairValorNumericoPreco(p[campoMapa][m]);
+                            if (n > 0 && !precos[m]) {
+                                precos[m] = n;
+                                houveMigracao = true;
+                            }
+                        });
+                    }
                 });
-        }
 
-        function alternarPainelMarcasItem(uid) {
-            itensExpandidosMarca[uid] = !itensExpandidosMarca[uid];
-            renderizarListaCompras();
-            lucide.createIcons();
-        }
-
-        function vincularProdutoCadastradoAoItem(uid, produtoId) {
-            const item = estado.listaCompras.find(i => i.uid === uid);
-            const prod = estado.produtos.find(p => p.id === produtoId);
-            if (!item || !prod) return;
-
-            if (!item.termoBusca) {
-                item.termoBusca = item.nome;
-            }
-            item.produtoId = prod.id;
-            item.nome = prod.nome;
-            item.marca = prod.marca || 'Genérico';
-            item.categoria = prod.categoria || 'Mercearia';
-            item.unidade = prod.unidade || 'un';
-            item.generico = false;
-
-            const precoNoMercado = (prod.precosMercados && prod.precosMercados[estado.mercadoAtivo]) || 0;
-            if (Number(precoNoMercado) > 0) {
-                item.preco = Number(precoNoMercado);
-            }
-
-            itensExpandidosMarca[uid] = false;
-            salvarDados();
-            atualizarInterfaceCompleta();
-            mostrarToast('Marca escolhida: ' + prod.nome + ' (' + item.marca + ')!');
-        }
-
-        function adicionarProdutoNaLista(produtoId) {
-            const prod = estado.produtos.find(p => p.id === produtoId);
-            if (!prod) return;
-
-            const existente = estado.listaCompras.find(i => i.produtoId === produtoId && !i.pego);
-            if (existente) {
-                existente.qtde = Number((Number(existente.qtde) + 1).toFixed(3));
-                salvarDados();
-                atualizarInterfaceCompleta();
-                mostrarToast('Quantidade atualizada: ' + prod.nome);
-                return;
-            }
-
-            const precoNoMercado = (prod.precosMercados && prod.precosMercados[estado.mercadoAtivo]) || 0;
-            estado.listaCompras.push({
-                uid: 'item_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
-                produtoId: prod.id,
-                nome: prod.nome,
-                marca: prod.marca || 'Genérico',
-                categoria: prod.categoria || 'Mercearia',
-                preco: Number(precoNoMercado) || 0,
-                qtde: Number(prod.qtde) || 1,
-                unidade: prod.unidade || 'un',
-                pego: false
-            });
-
-            salvarDados();
-            atualizarInterfaceCompleta();
-            mostrarToast('"' + prod.nome + '" adicionado à lista!');
-        }
-
-        function criarCardItemLista(item) {
-            const prod = estado.produtos.find(p => p.id === item.produtoId);
-            const isFav = prod ? prod.favorito : false;
-            const subtotal = (Number(item.preco) || 0) * (Number(item.qtde) || 1);
-            const isPesoOuVolume = (item.unidade === 'kg' || item.unidade === 'L');
-            const qtdeExibida = isPesoOuVolume
-                ? Number(item.qtde || 0).toLocaleString('pt-BR', { minimumFractionDigits: 0, maximumFractionDigits: 3 })
-                : String(item.qtde || 1);
-
-            const opcoesMarca = buscarOpcoesCadastradasParaItem(item);
-            const painelAberto = Boolean(itensExpandidosMarca[item.uid]);
-            const semMarcaDefinida = Boolean(item.generico || !item.marca);
-
-            const badgeMarcaHtml = semMarcaDefinida
-                ? '<button type="button" onclick="alternarPainelMarcasItem(\'' + item.uid + '\')" class="px-2.5 py-0.5 rounded-lg text-xs font-black tracking-wide bg-amber-100 text-amber-900 border border-amber-300 flex items-center gap-1">' +
-                    '<span>Escolher marca (' + opcoesMarca.length + ')</span>' +
-                    '<i data-lucide="' + (painelAberto ? 'chevron-up' : 'chevron-down') + '" class="w-3.5 h-3.5"></i>' +
-                  '</button>'
-                : '<button type="button" onclick="alternarPainelMarcasItem(\'' + item.uid + '\')" title="Ver ou trocar marca disponível no mercado" class="px-2.5 py-0.5 rounded-lg text-xs font-black tracking-wide text-white shadow-2xs flex items-center gap-1" style="background-color: var(--cor-secundaria);">' +
-                    '<span>' + item.marca + '</span>' +
-                    '<i data-lucide="' + (painelAberto ? 'chevron-up' : 'chevron-down') + '" class="w-3.5 h-3.5"></i>' +
-                  '</button>';
-
-            let painelMarcasHtml = '';
-            if (painelAberto) {
-                const listaOpcoesHtml = opcoesMarca.length === 0
-                    ? '<div class="text-[11px] opacity-70 py-1">Nenhuma marca cadastrada encontrada para "' + (item.termoBusca || item.nome) + '".</div>'
-                    : opcoesMarca.map(op => {
-                        const precoOp = Number((op.precosMercados && op.precosMercados[estado.mercadoAtivo]) || 0);
-                        const selecionado = op.id === item.produtoId;
-                        return '<button type="button" onclick="vincularProdutoCadastradoAoItem(\'' + item.uid + '\', \'' + op.id + '\')" ' +
-                            'class="w-full p-2 rounded-xl border text-left flex items-center justify-between gap-2 transition-all ' +
-                            (selecionado ? 'bg-emerald-50 border-emerald-400' : 'bg-white border-gray-200 hover:border-gray-400') + '">' +
-                            '<div class="min-w-0 flex-1">' +
-                                '<div class="flex items-center gap-1.5 flex-wrap">' +
-                                    '<span class="px-2 py-0.5 rounded-md text-[11px] font-black text-white" style="background-color: var(--cor-secundaria);">' + (op.marca || 'Genérico') + '</span>' +
-                                    '<span class="text-xs font-bold truncate">' + op.nome + '</span>' +
-                                    (op.favorito ? '<i data-lucide="star" class="w-3 h-3 fill-amber-400 text-amber-500 shrink-0"></i>' : '') +
-                                '</div>' +
-                            '</div>' +
-                            '<div class="flex items-center gap-1.5 shrink-0">' +
-                                '<span class="text-xs font-black" style="color: var(--cor-primaria);">' + (precoOp > 0 ? formatarMoeda(precoOp) : 'Sem preço') + '</span>' +
-                                '<span class="px-2 py-1 rounded-lg text-[10px] font-extrabold text-white" style="background-color: var(--cor-escura);">' + (selecionado ? 'Atual' : 'Pegar') + '</span>' +
-                            '</div>' +
-                        '</button>';
-                    }).join('');
-
-                painelMarcasHtml = '<div class="mt-2.5 p-2.5 rounded-2xl bg-gray-50 border border-gray-200 space-y-1.5">' +
-                    '<div class="flex items-center justify-between gap-2">' +
-                        '<span class="text-[11px] font-extrabold uppercase opacity-70">Marcas cadastradas (' + estado.mercadoAtivo + '):</span>' +
-                        '<button type="button" onclick="abrirModalProduto(null, \'' + String(item.termoBusca || item.nome).replace(/'/g, "\\'") + ' \', false)" class="text-[11px] font-extrabold underline" style="color: var(--cor-primaria);">+ Cadastrar outra marca</button>' +
-                    '</div>' +
-                    '<div class="space-y-1.5 max-h-48 overflow-y-auto">' + listaOpcoesHtml + '</div>' +
-                '</div>';
-            }
-
-            return '<div class="bg-white rounded-3xl p-3.5 sm:p-4 shadow-xs border transition-all ' + (item.pego ? 'border-emerald-300 bg-emerald-50/30' : 'border-black/5') + '">' +
-                '<div class="flex items-start justify-between gap-2">' +
-                    '<button type="button" onclick="alternarItemPego(\'' + item.uid + '\')" class="mt-0.5 w-7 h-7 rounded-full border-2 flex items-center justify-center shrink-0 transition-all ' +
-                        (item.pego ? 'bg-emerald-600 border-emerald-600 text-white' : 'border-gray-300 hover:border-[var(--cor-primaria)]') + '">' +
-                        (item.pego ? '<i data-lucide="check" class="w-4 h-4"></i>' : '') +
-                    '</button>' +
-
-                    '<div class="flex-1 min-w-0">' +
-                        '<div class="flex items-center gap-1.5 flex-wrap">' +
-                            '<span class="text-sm font-black ' + (item.pego ? 'line-through opacity-60' : '') + '">' + item.nome + '</span>' +
-                            (prod ? '<button type="button" onclick="alternarFavoritoProduto(\'' + prod.id + '\')" class="p-0.5"><i data-lucide="star" class="w-3.5 h-3.5 ' + (isFav ? 'fill-amber-400 text-amber-500' : 'text-gray-300') + '"></i></button>' : '') +
-                        '</div>' +
-                        '<div class="flex items-center gap-2 flex-wrap mt-1">' +
-                            badgeMarcaHtml +
-                            '<span class="text-xs font-normal opacity-60">' + item.categoria + '</span>' +
-                        '</div>' +
-                    '</div>' +
-
-                    '<div class="flex items-center gap-1 shrink-0">' +
-                        '<button type="button" onclick="alternarPainelMarcasItem(\'' + item.uid + '\')" title="Ver marcas disponíveis" class="p-1.5 rounded-xl border border-gray-200 text-gray-700 hover:bg-gray-100">' +
-                            '<i data-lucide="' + (painelAberto ? 'chevron-up' : 'chevron-down') + '" class="w-4 h-4"></i>' +
-                        '</button>' +
-                        '<button type="button" onclick="editarProdutoDoItemLista(\'' + item.uid + '\')" title="Editar produto" class="p-1.5 rounded-xl text-gray-500 hover:text-gray-900 hover:bg-gray-100">' +
-                            '<i data-lucide="edit-3" class="w-4 h-4"></i>' +
-                        '</button>' +
-                        '<button type="button" onclick="copiarProdutoDoItemLista(\'' + item.uid + '\')" title="Copiar para novo produto" class="p-1.5 rounded-xl text-gray-500 hover:text-gray-900 hover:bg-gray-100">' +
-                            '<i data-lucide="copy" class="w-4 h-4"></i>' +
-                        '</button>' +
-                        '<button type="button" onclick="removerItemLista(\'' + item.uid + '\')" title="Excluir da lista" class="px-2 py-1.5 rounded-xl bg-red-50 text-red-600 hover:bg-red-100 text-[11px] font-extrabold flex items-center gap-1">' +
-                            '<i data-lucide="trash-2" class="w-3.5 h-3.5"></i> Excluir' +
-                        '</button>' +
-                    '</div>' +
-                '</div>' +
-
-                painelMarcasHtml +
-
-                '<div class="mt-3 pt-2.5 border-t border-gray-100 flex flex-wrap items-center justify-between gap-2">' +
-                    '<div class="flex items-center gap-1 bg-gray-100 rounded-xl p-1">' +
-                        '<button type="button" onclick="alterarQtdeItemLista(\'' + item.uid + '\', -1)" class="w-7 h-7 rounded-lg bg-white font-black text-sm shadow-2xs flex items-center justify-center">-</button>' +
-                        '<div class="flex items-center px-1">' +
-                            '<input type="text" inputmode="decimal" value="' + qtdeExibida + '"' +
-                                ' title="Digite o peso ou quantidade exata (ex: 0,745 ou 1,280)"' +
-                                ' onfocus="this.select()"' +
-                                ' oninput="digitarQtdeLivreItemLista(this, \'' + item.uid + '\')"' +
-                                ' onblur="finalizarQtdeLivreItemLista(this, \'' + item.uid + '\')"' +
-                                ' class="w-16 text-center text-xs font-black bg-white border border-gray-300 focus:border-[var(--cor-primaria)] focus:outline-none rounded-lg py-1 px-1">' +
-                            '<span class="ml-1 text-[11px] font-extrabold opacity-75">' + item.unidade + '</span>' +
-                        '</div>' +
-                        '<button type="button" onclick="alterarQtdeItemLista(\'' + item.uid + '\', 1)" class="w-7 h-7 rounded-lg bg-white font-black text-sm shadow-2xs flex items-center justify-center">+</button>' +
-                    '</div>' +
-
-                    '<div class="flex items-center gap-2 ml-auto">' +
-                        '<div class="relative flex items-center w-28 sm:w-32">' +
-                            '<span class="absolute left-2.5 text-[11px] font-bold opacity-55">R$</span>' +
-                            '<input type="text" inputmode="numeric" data-item-uid="' + item.uid + '"' +
-                                ' value="' + formatarNumeroMascara(item.preco, false) + '"' +
-                                ' onfocus="focarCampoMoeda(this, false)"' +
-                                ' oninput="digitarCampoMoeda(this, false)"' +
-                                ' onblur="finalizarEdicaoMoedaItem(this)"' +
-                                ' class="w-full pl-8 pr-2.5 py-1.5 rounded-xl border-2 border-gray-200 focus:outline-none focus:border-[var(--cor-primaria)] text-xs font-black text-right bg-white">' +
-                        '</div>' +
-                        '<div class="text-right min-w-[74px]">' +
-                            '<span class="block text-[9px] font-bold uppercase opacity-50">Subtotal</span>' +
-                            '<span id="sub-item-' + item.uid + '" class="text-xs sm:text-sm font-black" style="color: var(--cor-primaria);">' + formatarMoeda(subtotal) + '</span>' +
-                        '</div>' +
-                    '</div>' +
-                '</div>' +
-            '</div>';
-        }
-
-        function digitarQtdeLivreItemLista(input, uid) {
-            editandoCampoMoeda = true;
-            const limpo = String(input.value || '').replace(/[^0-9.,]/g, '').replace(',', '.');
-            const partes = limpo.split('.');
-            const normalizado = partes.length > 2 ? (partes[0] + '.' + partes.slice(1).join('')) : limpo;
-            const num = parseFloat(normalizado);
-
-            const item = estado.listaCompras.find(i => i.uid === uid);
-            if (item && !isNaN(num) && num >= 0) {
-                item.qtde = num;
-                const subEl = document.getElementById('sub-item-' + uid);
-                if (subEl) {
-                    subEl.textContent = formatarMoeda((Number(item.preco) || 0) * num);
-                }
-                atualizarTotaisNaTelaSemReRender();
-            }
-        }
-
-        function finalizarQtdeLivreItemLista(input, uid) {
-            editandoCampoMoeda = false;
-            const limpo = String(input.value || '').replace(/[^0-9.,]/g, '').replace(',', '.');
-            const num = parseFloat(limpo);
-            const item = estado.listaCompras.find(i => i.uid === uid);
-            if (!item) return;
-
-            if (isNaN(num) || num <= 0) {
-                const isPesoOuVolume = (item.unidade === 'kg' || item.unidade === 'L');
-                input.value = isPesoOuVolume
-                    ? Number(item.qtde || 1).toLocaleString('pt-BR', { minimumFractionDigits: 0, maximumFractionDigits: 3 })
-                    : String(item.qtde || 1);
-                atualizarTotaisNaTelaSemReRender();
-                return;
-            }
-
-            item.qtde = Number(num.toFixed(3));
-            salvarDados();
-            atualizarInterfaceCompleta();
-        }
-
-        function editarProdutoDoItemLista(uid) {
-            const item = estado.listaCompras.find(i => i.uid === uid);
-            if (!item) return;
-            if (item.produtoId && estado.produtos.some(p => p.id === item.produtoId)) {
-                abrirModalProduto(item.produtoId);
-            } else {
-                abrirModalProduto(null, item.nome, false);
-                document.getElementById('prod-marca').value = item.marca || '';
-                document.getElementById('prod-categoria').value = item.categoria || 'Mercearia';
-                document.getElementById('prod-qtde').value = item.qtde || 1;
-                document.getElementById('prod-unidade').value = item.unidade || 'un';
-            }
-        }
-
-        function copiarProdutoDoItemLista(uid) {
-            const item = estado.listaCompras.find(i => i.uid === uid);
-            if (!item) return;
-            if (item.produtoId && estado.produtos.some(p => p.id === item.produtoId)) {
-                copiarProdutoParaNovo(item.produtoId);
-            } else {
-                abrirModalProduto(null, item.nome + ' ', true);
-                document.getElementById('prod-marca').value = item.marca || '';
-                document.getElementById('prod-categoria').value = item.categoria || 'Mercearia';
-                document.getElementById('prod-qtde').value = item.qtde || 1;
-                document.getElementById('prod-unidade').value = item.unidade || 'un';
-            }
-        }
-
-        function alternarItemPego(uid) {
-            const item = estado.listaCompras.find(i => i.uid === uid);
-            if (!item) return;
-            item.pego = !item.pego;
-            salvarDados();
-            atualizarInterfaceCompleta();
-        }
-
-        function alterarQtdeItemLista(uid, delta) {
-            const item = estado.listaCompras.find(i => i.uid === uid);
-            if (!item) return;
-            const passo = (item.unidade === 'kg' || item.unidade === 'L') ? 0.1 : 1;
-            const nova = Number((Number(item.qtde) + (delta * passo)).toFixed(3));
-            if (nova <= 0) {
-                removerItemLista(uid);
-                return;
-            }
-            item.qtde = nova;
-            salvarDados();
-            atualizarInterfaceCompleta();
-        }
-
-        function removerItemLista(uid) {
-            estado.listaCompras = estado.listaCompras.filter(i => i.uid !== uid);
-            salvarDados();
-            atualizarInterfaceCompleta();
-            mostrarToast('Item removido da lista.');
-        }
-
-        // =========================================================================
-        // 8. ABA CADASTROS (CATÁLOGO DE PRODUTOS, FAVORITOS & EDIÇÃO)
-        // =========================================================================
-        function alternarFavoritoProduto(produtoId) {
-            const prod = estado.produtos.find(p => p.id === produtoId);
-            if (!prod) return;
-            prod.favorito = !prod.favorito;
-            salvarDados();
-            atualizarInterfaceCompleta();
-            mostrarToast(prod.favorito ? 'Adicionado aos favoritos!' : 'Removido dos favoritos.');
-        }
-
-        function renderizarCatalogoProdutos() {
-            const filtrosEl = document.getElementById('filtros-categorias-catalogo');
-            if (!filtrosEl) return;
-
-            const catsOrd = [...estado.categorias].sort(compararTextoPtBr);
-            const abasFiltro = ['Todas', 'Favoritos', ...catsOrd];
-
-            filtrosEl.innerHTML = abasFiltro.map(cat => {
-                const ativo = estado.filtroCategoriaCatalogo === cat;
-                const icone = cat === 'Favoritos' ? '<i data-lucide="star" class="w-3.5 h-3.5 inline mr-1"></i>' : '';
-                return '<button type="button" onclick="selecionarFiltroCatalogo(\'' + cat.replace(/'/g, "\\'") + '\')" ' +
-                    'class="px-3.5 py-1.5 rounded-full text-xs font-extrabold whitespace-nowrap border transition-all ' +
-                    (ativo ? 'text-white border-transparent shadow-xs' : 'bg-gray-50 border-gray-200 hover:border-gray-400') + '" ' +
-                    (ativo ? 'style="background-color: var(--cor-secundaria);"' : '') + '>' +
-                    icone + cat +
-                    '</button>';
-            }).join('');
-
-            const termoNorm = normalizarTextoBusca(document.getElementById('input-busca-catalogo').value);
-            let filtrados = estado.produtos.filter(p => {
-                const bateTexto = !termoNorm ||
-                    normalizarTextoBusca(p.nome).includes(termoNorm) ||
-                    normalizarTextoBusca(p.marca).includes(termoNorm) ||
-                    normalizarTextoBusca(p.categoria).includes(termoNorm);
-
-                if (!bateTexto) return false;
-                if (estado.filtroCategoriaCatalogo === 'Todas') return true;
-                if (estado.filtroCategoriaCatalogo === 'Favoritos') return Boolean(p.favorito);
-                return p.categoria === estado.filtroCategoriaCatalogo;
-            });
-
-            filtrados.sort((a, b) => {
-                if (estado.filtroCategoriaCatalogo === 'Todas' && Boolean(a.favorito) !== Boolean(b.favorito)) {
-                    return a.favorito ? -1 : 1;
-                }
-                return compararTextoPtBr(a.nome, b.nome);
-            });
-
-            const grid = document.getElementById('grid-produtos-catalogo');
-            if (filtrados.length === 0) {
-                grid.innerHTML = '<div class="col-span-full bg-white rounded-3xl p-8 text-center text-xs opacity-65">Nenhum produto encontrado nesta seleção.</div>';
-                return;
-            }
-
-            grid.innerHTML = filtrados.map(p => {
-                const precoAtual = (p.precosMercados && p.precosMercados[estado.mercadoAtivo]) || 0;
-                return '<div class="bg-white rounded-3xl p-4 shadow-xs border border-black/5 flex flex-col justify-between gap-3">' +
-                    '<div>' +
-                        '<div class="flex items-start justify-between gap-2">' +
-                            '<div class="min-w-0">' +
-                                '<h4 class="text-sm font-black leading-snug">' + p.nome + '</h4>' +
-                                '<div class="flex items-center gap-2 flex-wrap mt-1.5">' +
-                                    '<span class="px-2.5 py-0.5 rounded-lg text-xs font-black tracking-wide text-white shadow-2xs" style="background-color: var(--cor-secundaria);">' + (p.marca || 'Genérico') + '</span>' +
-                                    '<span class="text-xs font-normal opacity-60">' + p.categoria + '</span>' +
-                                '</div>' +
-                            '</div>' +
-                            '<button type="button" onclick="alternarFavoritoProduto(\'' + p.id + '\')" title="Favoritar" class="p-1.5 rounded-xl bg-gray-50 hover:bg-amber-50 shrink-0">' +
-                                '<i data-lucide="star" class="w-4 h-4 ' + (p.favorito ? 'fill-amber-400 text-amber-500' : 'text-gray-300') + '"></i>' +
-                            '</button>' +
-                        '</div>' +
-
-                        '<div class="mt-3 flex items-center justify-between text-xs">' +
-                            '<span class="opacity-65 font-semibold">Padrão: ' + p.qtde + ' ' + p.unidade + '</span>' +
-                            '<span class="font-black" style="color: var(--cor-primaria);">' + estado.mercadoAtivo + ': ' + formatarMoeda(precoAtual) + '</span>' +
-                        '</div>' +
-                    '</div>' +
-
-                    '<div class="pt-3 border-t border-gray-100 flex items-center justify-between gap-1.5">' +
-                        '<button type="button" onclick="abrirModalProduto(\'' + p.id + '\')" class="flex-1 py-2 px-2 rounded-xl border-2 border-gray-200 hover:border-gray-400 text-xs font-extrabold flex items-center justify-center gap-1">' +
-                            '<i data-lucide="edit-3" class="w-3.5 h-3.5"></i> Editar' +
-                        '</button>' +
-                        '<button type="button" onclick="copiarProdutoParaNovo(\'' + p.id + '\')" title="Copiar produto" class="py-2 px-2 rounded-xl border-2 border-gray-200 hover:border-gray-400 text-xs font-extrabold flex items-center justify-center gap-1">' +
-                            '<i data-lucide="copy" class="w-3.5 h-3.5"></i> Copiar' +
-                        '</button>' +
-                        '<button type="button" onclick="excluirProdutoCatalogo(\'' + p.id + '\')" title="Excluir produto" class="py-2 px-2 rounded-xl border-2 border-red-200 bg-red-50 hover:bg-red-100 text-red-600 text-xs font-extrabold flex items-center justify-center gap-1">' +
-                            '<i data-lucide="trash-2" class="w-3.5 h-3.5"></i> Excluir' +
-                        '</button>' +
-                        '<button type="button" onclick="adicionarProdutoNaLista(\'' + p.id + '\')" class="py-2 px-2.5 rounded-xl text-white text-xs font-extrabold flex items-center gap-1" style="background-color: var(--cor-primaria);">' +
-                            '<i data-lucide="plus" class="w-3.5 h-3.5"></i> Lista' +
-                        '</button>' +
-                    '</div>' +
-                '</div>';
-            }).join('');
-        }
-
-        function excluirProdutoCatalogo(produtoId) {
-            const prod = estado.produtos.find(p => p.id === produtoId);
-            if (!prod) return;
-
-            abrirConfirmacao(
-                'Excluir Produto',
-                'Deseja excluir "' + prod.nome + '" permanentemente do catálogo e da lista?',
-                () => {
-                    estado.produtos = estado.produtos.filter(p => p.id !== produtoId);
-                    estado.listaCompras = estado.listaCompras.filter(i => i.produtoId !== produtoId);
-                    salvarDados();
-                    atualizarInterfaceCompleta();
-                    mostrarToast('Produto "' + prod.nome + '" excluído!');
-                }
-            );
-        }
-
-        function selecionarFiltroCatalogo(cat) {
-            estado.filtroCategoriaCatalogo = cat;
-            renderizarCatalogoProdutos();
-            lucide.createIcons();
-        }
-
-        // =========================================================================
-        // 9. MODAL DE CADASTRO / EDIÇÃO / CÓPIA DE PRODUTO
-        // =========================================================================
-        function abrirModalProduto(produtoId, nomeSugerido, adicionarNaListaApos) {
-            const selCat = document.getElementById('prod-categoria');
-            const catsOrd = [...estado.categorias].sort(compararTextoPtBr);
-            selCat.innerHTML = catsOrd.map(c => '<option value="' + c + '">' + c + '</option>').join('');
-
-            const mercsOrd = [...estado.supermercados].sort(compararTextoPtBr);
-            const contMercados = document.getElementById('container-precos-mercados-modal');
-
-            if (produtoId) {
-                const prod = estado.produtos.find(p => p.id === produtoId);
-                if (!prod) return;
-
-                document.getElementById('titulo-modal-produto').textContent = 'Editar Produto';
-                document.getElementById('prod-id-edicao').value = prod.id;
-                document.getElementById('prod-adicionar-lista-apos').value = '0';
-                document.getElementById('prod-nome').value = prod.nome;
-                document.getElementById('prod-marca').value = prod.marca || '';
-                selCat.value = catsOrd.includes(prod.categoria) ? prod.categoria : catsOrd[0];
-                document.getElementById('prod-qtde').value = prod.qtde || 1;
-                document.getElementById('prod-unidade').value = prod.unidade || 'un';
-                modalFavoritoAtivo = Boolean(prod.favorito);
-
-                contMercados.innerHTML = mercsOrd.map(m => {
-                    const val = (prod.precosMercados && prod.precosMercados[m]) || 0;
-                    return '<div class="flex items-center justify-between gap-2 bg-gray-50 px-3 py-2 rounded-xl border border-gray-200">' +
-                        '<span class="text-xs font-extrabold truncate">' + m + '</span>' +
-                        '<div class="relative w-32 shrink-0">' +
-                            '<span class="absolute left-2.5 top-1/2 -translate-y-1/2 text-[11px] font-bold opacity-60">R$</span>' +
-                            '<input type="text" inputmode="numeric" data-mercado-preco="' + m + '" value="' + formatarNumeroMascara(val, false) + '" ' +
-                                'onfocus="focarCampoMoeda(this, false)" oninput="digitarCampoMoeda(this, false)" ' +
-                                'class="w-full pl-8 pr-2.5 py-1.5 rounded-lg border border-gray-300 text-xs font-black text-right bg-white">' +
-                        '</div>' +
-                    '</div>';
-                }).join('');
-            } else {
-                document.getElementById('titulo-modal-produto').textContent = 'Cadastrar Novo Produto';
-                document.getElementById('prod-id-edicao').value = '';
-                document.getElementById('prod-adicionar-lista-apos').value = adicionarNaListaApos ? '1' : '0';
-                document.getElementById('prod-nome').value = nomeSugerido || '';
-                document.getElementById('prod-marca').value = '';
-                document.getElementById('prod-qtde').value = 1;
-                document.getElementById('prod-unidade').value = 'un';
-                modalFavoritoAtivo = false;
-
-                contMercados.innerHTML = mercsOrd.map(m =>
-                    '<div class="flex items-center justify-between gap-2 bg-gray-50 px-3 py-2 rounded-xl border border-gray-200">' +
-                        '<span class="text-xs font-extrabold truncate">' + m + '</span>' +
-                        '<div class="relative w-32 shrink-0">' +
-                            '<span class="absolute left-2.5 top-1/2 -translate-y-1/2 text-[11px] font-bold opacity-60">R$</span>' +
-                            '<input type="text" inputmode="numeric" data-mercado-preco="' + m + '" value="0,00" ' +
-                                'onfocus="focarCampoMoeda(this, false)" oninput="digitarCampoMoeda(this, false)" ' +
-                                'class="w-full pl-8 pr-2.5 py-1.5 rounded-lg border border-gray-300 text-xs font-black text-right bg-white">' +
-                        '</div>' +
-                    '</div>'
-                ).join('');
-            }
-
-            atualizarVisualEstrelaModal();
-            document.getElementById('modal-produto').classList.remove('hidden');
-            lucide.createIcons();
-        }
-
-        function copiarProdutoParaNovo(produtoId) {
-            const orig = estado.produtos.find(p => p.id === produtoId);
-            if (!orig) return;
-            limparBuscaLista();
-            abrirModalProduto(null, orig.nome + ' ', true);
-            document.getElementById('titulo-modal-produto').textContent = 'Copiar Produto para Novo';
-            document.getElementById('prod-marca').value = orig.marca || '';
-            document.getElementById('prod-categoria').value = orig.categoria || 'Mercearia';
-            document.getElementById('prod-qtde').value = orig.qtde || 1;
-            document.getElementById('prod-unidade').value = orig.unidade || 'un';
-            setTimeout(() => document.getElementById('prod-nome').focus(), 60);
-        }
-
-        function toggleFavoritoNoModal() {
-            modalFavoritoAtivo = !modalFavoritoAtivo;
-            atualizarVisualEstrelaModal();
-        }
-
-        function atualizarVisualEstrelaModal() {
-            const icon = document.getElementById('icon-fav-modal');
-            if (!icon) return;
-            if (modalFavoritoAtivo) {
-                icon.classList.add('fill-amber-400', 'text-amber-500');
-                icon.classList.remove('text-gray-400');
-            } else {
-                icon.classList.remove('fill-amber-400', 'text-amber-500');
-                icon.classList.add('text-gray-400');
-            }
-        }
-
-        function salvarProdutoFormulario(e) {
-            e.preventDefault();
-            editandoCampoMoeda = false;
-
-            const idEdicao = document.getElementById('prod-id-edicao').value;
-            const addListaApos = document.getElementById('prod-adicionar-lista-apos').value === '1';
-            const nome = String(document.getElementById('prod-nome').value || '').trim();
-            const marca = String(document.getElementById('prod-marca').value || '').trim() || 'Genérico';
-            const categoria = document.getElementById('prod-categoria').value || 'Mercearia';
-            const qtde = Number(document.getElementById('prod-qtde').value) || 1;
-            const unidade = document.getElementById('prod-unidade').value || 'un';
-
-            const precosMercados = {};
-            document.querySelectorAll('[data-mercado-preco]').forEach(inp => {
-                const m = inp.getAttribute('data-mercado-preco');
-                const val = parsearMoedaMascara(inp.value, false);
-                if (val > 0) precosMercados[m] = val;
-            });
-
-            if (idEdicao) {
-                const prod = estado.produtos.find(p => p.id === idEdicao);
-                if (prod) {
-                    prod.nome = nome;
-                    prod.marca = marca;
-                    prod.categoria = categoria;
-                    prod.qtde = qtde;
-                    prod.unidade = unidade;
-                    prod.favorito = modalFavoritoAtivo;
-                    prod.precosMercados = precosMercados;
-
-                    estado.listaCompras.forEach(item => {
-                        if (item.produtoId === idEdicao) {
-                            item.nome = nome;
-                            item.marca = marca;
-                            item.categoria = categoria;
-                            item.unidade = unidade;
-                            if (precosMercados[estado.mercadoAtivo] !== undefined) {
-                                item.preco = precosMercados[estado.mercadoAtivo];
+                if (Array.isArray(p.historicoPrecos)) {
+                    p.historicoPrecos.forEach(reg => {
+                        if (reg && typeof reg === 'object') {
+                            const mReg = reg.mercado || reg.supermercado || mercadoPadrao;
+                            const nReg = extrairValorNumericoPreco(reg);
+                            if (nReg > 0 && !precos[mReg]) {
+                                precos[mReg] = nReg;
+                                houveMigracao = true;
                             }
                         }
                     });
                 }
-                mostrarToast('Produto atualizado com sucesso!');
-            } else {
-                const novoId = 'prod_' + Date.now();
-                estado.produtos.push({
-                    id: novoId,
-                    nome,
-                    marca,
-                    categoria,
-                    qtde,
-                    unidade,
-                    favorito: modalFavoritoAtivo,
-                    precosMercados
-                });
-                if (addListaApos) {
-                    adicionarProdutoNaLista(novoId);
-                } else {
-                    mostrarToast('Produto cadastrado!');
+
+                const camposDiretos = ['preco', 'precoBase', 'valor', 'ultimoPreco', 'precoAtual', 'precoUnitario', 'valorUnitario', 'price'];
+                let precoAvulso = 0;
+                for (const campo of camposDiretos) {
+                    if (p[campo] !== undefined) {
+                        const n = extrairValorNumericoPreco(p[campo]);
+                        if (n > 0) {
+                            precoAvulso = n;
+                            break;
+                        }
+                    }
                 }
-            }
 
-            fecharModal('modal-produto');
-            salvarDados();
-            atualizarInterfaceCompleta();
+                if (precoAvulso > 0 && Object.keys(precos).length === 0) {
+                    const destino = p.mercado || p.supermercado || mercadoPadrao;
+                    precos[destino] = precoAvulso;
+                    houveMigracao = true;
+                }
+
+                return {
+                    ...p,
+                    id: p.id || ('prod_' + idx + '_' + Date.now()),
+                    nome: String(p.nome || p.descricao || p.produto || 'Produto').trim(),
+                    marca: String(p.marca || 'Genérico').trim(),
+                    categoria: (typeof p.categoria === 'object' && p.categoria !== null)
+                        ? String(p.categoria.nome || 'Mercearia').trim()
+                        : String(p.categoria || 'Mercearia').trim(),
+                    qtde: Number(p.qtde || p.quantidade) || 1,
+                    unidade: String(p.unidade || 'un').trim(),
+                    favorito: Boolean(p.favorito),
+                    precosMercados: precos
+                };
+            });
+
+            return { produtos: resultado, houveMigracao };
         }
 
-        // =========================================================================
-        // 10. GERENCIAMENTO DE CATEGORIAS
-        // =========================================================================
-        function abrirModalCategorias() {
-            renderizarListaCategoriasModal();
-            document.getElementById('modal-categorias').classList.remove('hidden');
-            lucide.createIcons();
-        }
+        function conectarBancoUsuario(chaveUsuario) {
+            if (refDadosUsuario) refDadosUsuario.off();
+            refDadosUsuario = db.ref('usuarios/' + chaveUsuario);
 
-        function renderizarListaCategoriasModal() {
-            const lista = document.getElementById('lista-categorias-modal');
-            const catsOrd = [...estado.categorias].sort(compararTextoPtBr);
-            lista.innerHTML = catsOrd.map(c =>
-                '<div class="px-4 py-2.5 flex items-center justify-between text-xs font-extrabold">' +
-                    '<span>' + c + '</span>' +
-                    '<button type="button" onclick="removerCategoria(\'' + c.replace(/'/g, "\\'") + '\')" class="text-gray-400 hover:text-red-600 p-1">' +
-                        '<i data-lucide="trash-2" class="w-4 h-4"></i>' +
-                    '</button>' +
-                '</div>'
-            ).join('');
-            lucide.createIcons();
-        }
+            refDadosUsuario.on('value', (snapshot) => {
+                if (editandoCampoMoeda) return;
 
-        function adicionarNovaCategoria(e) {
-            e.preventDefault();
-            const nova = String(document.getElementById('input-nova-categoria').value || '').trim();
-            if (!nova) return;
-            if (!estado.categorias.some(c => compararTextoPtBr(c, nova) === 0)) {
-                estado.categorias.push(nova);
-                estado.categorias.sort(compararTextoPtBr);
-                salvarDados();
-                renderizarListaCategoriasModal();
+                const dot = document.getElementById('status-sync-dot');
+                if (dot) dot.className = 'w-2 h-2 rounded-full bg-emerald-400 shrink-0';
+
+                const dados = snapshot.val();
+                if (dados) {
+                    const mercadosNorm = normalizarSupermercados(dados.supermercados);
+                    const mercadoAtivoNorm = dados.mercadoAtivo || mercadosNorm[0] || 'Nagumo';
+                    const normProd = normalizarProdutos(dados.produtos, mercadosNorm, mercadoAtivoNorm);
+
+                    let categoriasNorm = normalizarCategorias(dados.categorias);
+                    normProd.produtos.forEach(p => {
+                        if (p.categoria && !categoriasNorm.includes(p.categoria)) {
+                            categoriasNorm.push(p.categoria);
+                        }
+                    });
+                    categoriasNorm.sort(compararTextoPtBr);
+
+                    const listaNorm = (Array.isArray(dados.listaCompras) ? dados.listaCompras : Object.values(dados.listaCompras || []))
+                        .filter(Boolean)
+                        .map((item, idx) => ({
+                            ...item,
+                            uid: item.uid || ('item_' + idx + '_' + Date.now()),
+                            nome: String(item.nome || 'Item').trim(),
+                            marca: item.generico ? String(item.marca || '').trim() : String(item.marca || 'Genérico').trim(),
+                            categoria: (typeof item.categoria === 'object' && item.categoria !== null)
+                                ? String(item.categoria.nome || 'Mercearia').trim()
+                                : String(item.categoria || 'Mercearia').trim(),
+                            preco: Number(extrairValorNumericoPreco(item.preco)) || 0,
+                            qtde: Number(item.qtde) || 1,
+                            unidade: String(item.unidade || 'un').trim(),
+                            pego: Boolean(item.pego)
+                        }));
+
+                    const historicoNorm = (Array.isArray(dados.historicoCompras) ? dados.historicoCompras : Object.values(dados.historicoCompras || [])).filter(Boolean);
+                    const formasNorm = normalizarFormasPagamento(dados.formasPagamento).sort(compararTextoPtBr);
+
+                    estado.produtos = normProd.produtos;
+                    estado.listaCompras = listaNorm;
+                    estado.categorias = categoriasNorm;
+                    estado.supermercados = mercadosNorm.sort(compararTextoPtBr);
+                    estado.formasPagamento = formasNorm;
+                    estado.mercadoAtivo = mercadoAtivoNorm;
+                    estado.taxas = Number(dados.taxas) || 0;
+                    estado.formaPagamento = dados.formaPagamento || formasNorm[0] || 'Cartão de Débito';
+                    estado.historicoCompras = historicoNorm;
+
+                    if (dados.paletaCores) {
+                        aplicarPaletaVisual(dados.paletaCores);
+                    }
+
+                    if (normProd.houveMigracao) {
+                        salvarDados();
+                    }
+                } else {
+                    estado.produtos = JSON.parse(JSON.stringify(PRODUTOS_INICIAIS));
+                    estado.listaCompras = [];
+                    estado.categorias = [...CATEGORIAS_INICIAIS].sort(compararTextoPtBr);
+                    estado.supermercados = [...MERCADOS_INICIAIS].sort(compararTextoPtBr);
+                    estado.formasPagamento = [...FORMAS_PAGAMENTO_INICIAIS].sort(compararTextoPtBr);
+                    estado.mercadoAtivo = estado.supermercados[0] || 'Nagumo';
+                    estado.taxas = 0;
+                    estado.formaPagamento = 'Cartão de Débito';
+                    estado.historicoCompras = [];
+                    estado.paletaCores = localStorage.getItem('compras_mes_paleta_preferida') || 'padrao';
+                    aplicarPaletaVisual(estado.paletaCores);
+                    salvarDados();
+                }
+
                 atualizarInterfaceCompleta();
-                mostrarToast('Categoria adicionada!');
-            }
-            document.getElementById('input-nova-categoria').value = '';
+            }, () => {
+                const dot = document.getElementById('status-sync-dot');
+                if (dot) dot.className = 'w-2 h-2 rounded-full bg-red-500 shrink-0';
+            });
         }
 
-        function removerCategoria(cat) {
-            if (estado.categorias.length <= 1) {
-                mostrarToast('Mantenha pelo menos uma categoria.');
-                return;
-            }
-            estado.categorias = estado.categorias.filter(c => c !== cat);
+        function salvarDados() {
+            if (!refDadosUsuario) return;
+            const dot = document.getElementById('status-sync-dot');
+            if (dot) dot.className = 'w-2 h-2 rounded-full bg-amber-400 animate-pulse shrink-0';
+
+            refDadosUsuario.update({
+                produtos: estado.produtos,
+                listaCompras: estado.listaCompras,
+                categorias: estado.categorias,
+                supermercados: estado.supermercados,
+                formasPagamento: estado.formasPagamento,
+                mercadoAtivo: estado.mercadoAtivo,
+                taxas: estado.taxas,
+                formaPagamento: estado.formaPagamento,
+                historicoCompras: estado.historicoCompras,
+                paletaCores: estado.paletaCores
+            }).then(() => {
+                if (dot) dot.className = 'w-2 h-2 rounded-full bg-emerald-400 shrink-0';
+            }).catch(() => {
+                if (dot) dot.className = 'w-2 h-2 rounded-full bg-red-500 shrink-0';
+            });
+        }
+
+        // =========================================================================
+        // 4. PALETAS DE CORES & NAVEGAÇÃO ENTRE ABAS
+        // =========================================================================
+        function toggleMenuPaletas() {
+            const menu = document.getElementById('menu-paletas');
+            if (menu) menu.classList.toggle('hidden');
+        }
+
+        function aplicarPaletaVisual(nomePaleta) {
+            const validas = ['padrao', 'elegante', 'turquesa', 'vibrante'];
+            const paleta = validas.includes(nomePaleta) ? nomePaleta : 'padrao';
+            estado.paletaCores = paleta;
+            document.body.setAttribute('data-tema', paleta);
+            localStorage.setItem('compras_mes_paleta_preferida', paleta);
+
+            const coresMeta = { padrao: '#1C1B1E', elegante: '#355070', turquesa: '#0B1320', vibrante: '#1B1B3A' };
+            const metaTheme = document.getElementById('meta-theme-color');
+            if (metaTheme) metaTheme.setAttribute('content', coresMeta[paleta]);
+
+            document.querySelectorAll('[data-paleta-btn]').forEach(btn => {
+                if (btn.getAttribute('data-paleta-btn') === paleta) {
+                    btn.classList.add('ring-2', 'ring-offset-1', 'font-black');
+                } else {
+                    btn.classList.remove('ring-2', 'ring-offset-1', 'font-black');
+                }
+            });
+
+            atualizarManifestoPWA(paleta);
+        }
+
+        function selecionarPaleta(nomePaleta) {
+            aplicarPaletaVisual(nomePaleta);
+            const menu = document.getElementById('menu-paletas');
+            if (menu) menu.classList.add('hidden');
             salvarDados();
-            renderizarListaCategoriasModal();
+            mostrarToast('Tema atualizado!');
+        }
+
+        document.addEventListener('click', (e) => {
+            const cont = document.getElementById('container-seletor-paleta');
+            const menu = document.getElementById('menu-paletas');
+            if (cont && menu && !cont.contains(e.target)) {
+                menu.classList.add('hidden');
+            }
+        });
+
+        function mudarAba(nomeAba) {
+            estado.abaAtual = nomeAba;
+            document.querySelectorAll('.aba-conteudo').forEach(sec => sec.classList.add('hidden'));
+            const alvo = document.getElementById('aba-' + nomeAba);
+            if (alvo) alvo.classList.remove('hidden');
+
+            document.querySelectorAll('.tab-btn').forEach(btn => {
+                if (btn.getAttribute('data-tab') === nomeAba) {
+                    btn.classList.add('border-white', 'text-white', 'bg-white/10');
+                    btn.classList.remove('border-transparent', 'text-white/75');
+                } else {
+                    btn.classList.remove('border-white', 'text-white', 'bg-white/10');
+                    btn.classList.add('border-transparent', 'text-white/75');
+                }
+            });
+
             atualizarInterfaceCompleta();
         }
 
+        function atualizarInterfaceCompleta() {
+            const vBadge = document.getElementById('header-app-version');
+            if (vBadge) vBadge.textContent = APP_VERSION;
+
+            const pendentes = estado.listaCompras.filter(i => !i.pego);
+            const pegos = estado.listaCompras.filter(i => i.pego);
+            const totalPegos = pegos.reduce((acc, i) => acc + ((Number(i.preco) || 0) * (Number(i.qtde) || 1)), 0);
+            const totalGeral = totalPegos + (Number(estado.taxas) || 0);
+
+            document.getElementById('badge-carrinho-header').textContent = pegos.length;
+            document.getElementById('total-header').textContent = formatarMoeda(totalGeral);
+            document.getElementById('badge-lista-nav').textContent = pendentes.length;
+
+            renderizarInicio();
+            renderizarListaCompras();
+            renderizarCatalogoProdutos();
+            renderizarCarrinhoAba();
+
+            lucide.createIcons();
+        }
+
         // =========================================================================
-        // 11. ABA CARRINHO & FINALIZAÇÃO COM CUPOM FISCAL JPG
+        // 5. ABA INÍCIO (DASHBOARD, SUPERMERCADOS & HISTÓRICO)
         // =========================================================================
-        function renderizarCarrinhoAba() {
-            const pegos = estado.listaCompras.filter(i => i.pego).sort((a, b) => compararTextoPtBr(a.nome, b.nome));
-            const subPegos = pegos.reduce((acc, i) => acc + ((Number(i.preco) || 0) * (Number(i.qtde) || 1)), 0);
-            const totalFinal = subPegos + (Number(estado.taxas) || 0);
+        function renderizarInicio() {
+            const pendentes = estado.listaCompras.filter(i => !i.pego);
+            const pegos = estado.listaCompras.filter(i => i.pego);
+            const prevLista = pendentes.reduce((acc, i) => acc + ((Number(i.preco) || 0) * (Number(i.qtde) || 1)), 0);
+            const totCarrinho = pegos.reduce((acc, i) => acc + ((Number(i.preco) || 0) * (Number(i.qtde) || 1)), 0) + (Number(estado.taxas) || 0);
 
-            document.getElementById('carrinho-mercado-badge').textContent = estado.mercadoAtivo;
-            document.getElementById('fechamento-subtotal').textContent = formatarMoeda(subPegos);
-            document.getElementById('fechamento-total-final').textContent = formatarMoeda(totalFinal);
+            document.getElementById('dash-badge-produtos').textContent = estado.produtos.length + ' itens';
+            document.getElementById('dash-total-produtos').textContent = estado.produtos.length + ' Produtos';
+            document.getElementById('dash-sub-categorias').textContent = estado.categorias.length + ' categorias';
 
-            const inpTaxas = document.getElementById('input-taxas-carrinho');
-            if (inpTaxas && !editandoCampoMoeda) {
-                inpTaxas.value = formatarNumeroMascara(estado.taxas, true);
-            }
+            document.getElementById('dash-badge-pendentes').textContent = pendentes.length + ' pendentes';
+            document.getElementById('dash-total-lista').textContent = estado.listaCompras.length + ' Itens';
+            document.getElementById('dash-previsao-lista').textContent = 'Previsão: ' + formatarMoeda(prevLista);
 
-            atualizarSelectsFormasPagamento();
+            document.getElementById('dash-badge-pegos').textContent = pegos.length + ' pegos';
+            document.getElementById('dash-total-carrinho').textContent = formatarMoeda(totCarrinho);
+            document.getElementById('dash-mercado-carrinho').textContent = 'Mercado: ' + estado.mercadoAtivo;
 
-            const listaEl = document.getElementById('lista-itens-carrinho-aba');
-            if (pegos.length === 0) {
-                listaEl.innerHTML = '<div class="py-8 text-center text-xs opacity-60">Nenhum item marcado como pego no carrinho ainda.</div>';
+            const gridMercados = document.getElementById('grid-mercados-inicio');
+            const mercadosOrdenados = [...estado.supermercados].sort(compararTextoPtBr);
+            gridMercados.innerHTML = mercadosOrdenados.map(m => {
+                const ativo = m === estado.mercadoAtivo;
+                const mEsc = m.replace(/'/g, "\\'");
+                return '<div class="inline-flex items-center rounded-2xl border-2 transition-all overflow-hidden ' +
+                    (ativo ? 'text-white border-transparent shadow-md' : 'bg-gray-50 border-gray-200 hover:border-gray-400') + '" ' +
+                    (ativo ? 'style="background-color: var(--cor-primaria);"' : '') + '>' +
+                    '<button type="button" onclick="alterarMercadoAtivo(\'' + mEsc + '\')" class="px-3.5 py-2.5 text-xs font-extrabold flex items-center gap-1.5">' +
+                        (ativo ? '<i data-lucide="check-circle-2" class="w-4 h-4"></i>' : '<i data-lucide="store" class="w-4 h-4 opacity-60"></i>') +
+                        '<span>' + m + '</span>' +
+                    '</button>' +
+                    '<div class="flex items-center pr-2 gap-0.5 ' + (ativo ? 'border-l border-white/25 pl-1.5' : 'border-l border-gray-200 pl-1.5') + '">' +
+                        '<button type="button" onclick="abrirModalEditarMercado(\'' + mEsc + '\')" class="p-1.5 rounded-lg transition-colors ' + (ativo ? 'hover:bg-white/20 text-white' : 'hover:bg-gray-200 text-gray-600') + '">' +
+                            '<i data-lucide="pencil" class="w-3.5 h-3.5"></i>' +
+                        '</button>' +
+                        '<button type="button" onclick="excluirSupermercado(\'' + mEsc + '\')" class="p-1.5 rounded-lg transition-colors ' + (ativo ? 'hover:bg-white/20 text-white' : 'hover:bg-red-100 text-red-600') + '">' +
+                            '<i data-lucide="trash-2" class="w-3.5 h-3.5"></i>' +
+                        '</button>' +
+                    '</div>' +
+                '</div>';
+            }).join('');
+
+            renderizarResumoMensalCompras();
+
+            const histEl = document.getElementById('lista-historico-inicio');
+            if (!estado.historicoCompras || estado.historicoCompras.length === 0) {
+                histEl.innerHTML = '<p class="text-xs opacity-60 py-2">Nenhuma compra finalizada ainda.</p>';
             } else {
-                listaEl.innerHTML = pegos.map(it => {
-                    const sub = (Number(it.preco) || 0) * (Number(it.qtde) || 1);
-                    const qFmt = (it.unidade === 'kg' || it.unidade === 'L')
-                        ? Number(it.qtde || 0).toLocaleString('pt-BR', { minimumFractionDigits: 0, maximumFractionDigits: 3 })
-                        : String(it.qtde || 1);
-
-                    return '<div class="p-3 rounded-2xl bg-gray-50 border border-gray-200 flex items-center justify-between gap-2">' +
-                        '<div class="min-w-0 flex-1">' +
-                            '<div class="text-xs font-black truncate">' + it.nome + '</div>' +
-                            '<div class="flex items-center gap-2 flex-wrap mt-1">' +
-                                '<span class="px-2 py-0.5 rounded-md text-[11px] font-black text-white shadow-2xs" style="background-color: var(--cor-secundaria);">' + (it.marca || 'Genérico') + '</span>' +
-                                '<span class="text-[11px] font-normal opacity-60">' + it.categoria + '</span>' +
-                                '<span class="text-[11px] font-semibold opacity-75">• ' + qFmt + ' ' + it.unidade + ' x ' + formatarMoeda(it.preco) + '</span>' +
-                            '</div>' +
+                histEl.innerHTML = estado.historicoCompras.slice(0, 10).map((h, idx) => {
+                    const compraId = h.id || ('hist_' + idx);
+                    const dt = parsearDataSeguraPtBr(h.data);
+                    const dataFmt = dt.toLocaleDateString('pt-BR');
+                    const itensArr = extrairItensCompraHistorico(h);
+                    const qtdItens = itensArr.length;
+                    return '<div class="p-3 rounded-2xl bg-gray-50 border border-gray-200/80 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">' +
+                        '<div class="min-w-0">' +
+                            '<span class="block text-xs font-black truncate">' + (h.mercado || 'Supermercado') + ' • ' + dataFmt + '</span>' +
+                            '<span class="block text-[11px] opacity-65">' + qtdItens + (qtdItens === 1 ? ' item' : ' itens') + ' • ' + (h.formaPagamento || '') + '</span>' +
                         '</div>' +
-                        '<div class="flex items-center gap-1.5 shrink-0">' +
-                            '<span class="text-xs font-black mr-1" style="color: var(--cor-primaria);">' + formatarMoeda(sub) + '</span>' +
-                            '<button type="button" onclick="editarProdutoDoItemLista(\'' + it.uid + '\')" title="Editar produto" class="p-1.5 rounded-lg text-gray-500 hover:text-gray-900 hover:bg-gray-200">' +
-                                '<i data-lucide="edit-3" class="w-3.5 h-3.5"></i>' +
+                        '<div class="flex items-center justify-between sm:justify-end gap-2 shrink-0">' +
+                            '<span class="text-sm font-black mr-1" style="color: var(--cor-primaria);">' + formatarMoeda(h.total) + '</span>' +
+                            '<button type="button" onclick="abrirModalEditarCompra(\'' + compraId + '\')" title="Editar compra fechada" class="px-2.5 py-1.5 rounded-xl border border-gray-300 bg-white hover:bg-gray-100 text-[11px] font-extrabold flex items-center gap-1">' +
+                                '<i data-lucide="edit-3" class="w-3.5 h-3.5"></i> Editar' +
                             '</button>' +
-                            '<button type="button" onclick="copiarProdutoDoItemLista(\'' + it.uid + '\')" title="Copiar para novo produto" class="p-1.5 rounded-lg text-gray-500 hover:text-gray-900 hover:bg-gray-200">' +
-                                '<i data-lucide="copy" class="w-3.5 h-3.5"></i>' +
-                            '</button>' +
-                            '<button type="button" onclick="alternarItemPego(\'' + it.uid + '\')" title="Devolver para lista" class="p-1.5 rounded-lg text-gray-400 hover:text-red-600">' +
-                                '<i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i>' +
+                            '<button type="button" onclick="reenviarCupomHistoricoWhatsApp(\'' + compraId + '\')" title="Enviar cupom JPG no WhatsApp" class="px-2.5 py-1.5 rounded-xl bg-[#25D366] hover:bg-[#1EBE5D] text-white text-[11px] font-extrabold flex items-center gap-1 shadow-2xs">' +
+                                '<i data-lucide="share-2" class="w-3.5 h-3.5"></i> WhatsApp' +
                             '</button>' +
                         '</div>' +
                     '</div>';
@@ -2868,6 +2234,695 @@
             atualizarInterfaceCompleta();
             abrirCupomFiscalCompra(dadosCupom);
             mostrarToast('Compra de ' + formatarMoeda(totalFinal) + ' finalizada!');
+        }
+
+        // =========================================================================
+        // 6. ABA LISTA DE COMPRAS (GENÉRICO COM SETA DE MARCAS + PESO LIVRE)
+        // =========================================================================
+        function renderizarListaCompras() {
+            const selMerc = document.getElementById('select-mercado-lista');
+            if (selMerc) {
+                const mercadosOrd = [...estado.supermercados].sort(compararTextoPtBr);
+                selMerc.innerHTML = mercadosOrd.map(m =>
+                    '<option value="' + m + '" ' + (m === estado.mercadoAtivo ? 'selected' : '') + '>' + m + '</option>'
+                ).join('');
+            }
+
+            const pendentes = estado.listaCompras
+                .filter(i => !i.pego)
+                .sort((a, b) => compararTextoPtBr(a.nome, b.nome));
+            const pegos = estado.listaCompras
+                .filter(i => i.pego)
+                .sort((a, b) => compararTextoPtBr(a.nome, b.nome));
+
+            document.getElementById('count-pendentes').textContent = pendentes.length;
+            document.getElementById('count-pegos').textContent = pegos.length;
+
+            const subPend = pendentes.reduce((acc, i) => acc + ((Number(i.preco) || 0) * (Number(i.qtde) || 1)), 0);
+            const subPegos = pegos.reduce((acc, i) => acc + ((Number(i.preco) || 0) * (Number(i.qtde) || 1)), 0);
+
+            document.getElementById('subtotal-pendentes').textContent = 'Previsto: ' + formatarMoeda(subPend);
+            document.getElementById('subtotal-pegos').textContent = 'No Carrinho: ' + formatarMoeda(subPegos);
+
+            const contPend = document.getElementById('container-itens-pendentes');
+            if (pendentes.length === 0) {
+                contPend.innerHTML = '<div class="bg-white rounded-3xl p-6 text-center border border-dashed border-gray-300 text-xs opacity-65 font-semibold">Nenhum item pendente na lista. Use a busca acima para anotar ou adicionar produtos!</div>';
+            } else {
+                contPend.innerHTML = pendentes.map(item => criarCardItemLista(item, false)).join('');
+            }
+
+            const contPegos = document.getElementById('container-itens-pegos');
+            if (pegos.length === 0) {
+                contPegos.innerHTML = '<div class="bg-white/70 rounded-3xl p-4 text-center border border-dashed border-gray-300 text-xs opacity-60 font-semibold">Os itens que você marcar na prateleira aparecerão aqui.</div>';
+            } else {
+                contPegos.innerHTML = pegos.map(item => criarCardItemLista(item, true)).join('');
+            }
+        }
+
+        function obterProdutosCorrespondentesGenerico(item) {
+            const termo = normalizarTextoBusca(item.termoBase || item.nome);
+            if (!termo) return [];
+            const palavras = termo.split(/\s+/).filter(Boolean);
+            return estado.produtos
+                .filter(p => {
+                    const alvo = normalizarTextoBusca((p.nome || '') + ' ' + (p.marca || '') + ' ' + (p.categoria || ''));
+                    return palavras.every(pal => alvo.includes(pal));
+                })
+                .sort((a, b) => {
+                    const pa = Number((a.precosMercados && a.precosMercados[estado.mercadoAtivo]) || 0);
+                    const pb = Number((b.precosMercados && b.precosMercados[estado.mercadoAtivo]) || 0);
+                    if (pa > 0 && pb > 0 && pa !== pb) return pa - pb;
+                    if (pa > 0 && pb === 0) return -1;
+                    if (pb > 0 && pa === 0) return 1;
+                    return compararTextoPtBr(a.marca || a.nome, b.marca || b.nome);
+                });
+        }
+
+        function toggleExpandirMarcaItem(uid) {
+            itensExpandidosMarca[uid] = !itensExpandidosMarca[uid];
+            renderizarListaCompras();
+            lucide.createIcons();
+        }
+
+        function escolherMarcaParaItemGenerico(uid, produtoId) {
+            const item = estado.listaCompras.find(i => i.uid === uid);
+            const prod = estado.produtos.find(p => p.id === produtoId);
+            if (!item || !prod) return;
+
+            const precoMercado = Number((prod.precosMercados && prod.precosMercados[estado.mercadoAtivo]) || 0);
+            item.termoBase = item.termoBase || item.nome;
+            item.produtoId = prod.id;
+            item.nome = prod.nome;
+            item.marca = prod.marca || 'Genérico';
+            item.categoria = prod.categoria || 'Mercearia';
+            item.unidade = prod.unidade || item.unidade || 'un';
+            item.preco = precoMercado;
+            item.generico = false;
+
+            itensExpandidosMarca[uid] = false;
+            salvarDados();
+            atualizarInterfaceCompleta();
+            mostrarToast('Selecionado: ' + prod.nome + ' (' + (prod.marca || 'Genérico') + ')');
+        }
+
+        function adicionarItemGenericoNaLista() {
+            const inp = document.getElementById('input-busca-lista');
+            const texto = String(inp ? inp.value : '').trim();
+            if (!texto) {
+                mostrarToast('Digite o nome do item para anotar na lista.');
+                return;
+            }
+
+            const uid = 'item_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6);
+            estado.listaCompras.push({
+                uid,
+                produtoId: null,
+                termoBase: texto,
+                nome: texto,
+                marca: '',
+                categoria: 'Mercearia',
+                preco: 0,
+                qtde: 1,
+                unidade: 'un',
+                pego: false,
+                generico: true
+            });
+
+            limparBuscaLista();
+            salvarDados();
+            atualizarInterfaceCompleta();
+            mostrarToast('"' + texto + '" anotado na lista!');
+        }
+
+        function filtrarSugestoesLista() {
+            const inp = document.getElementById('input-busca-lista');
+            const drop = document.getElementById('dropdown-sugestoes-lista');
+            const btnLimpar = document.getElementById('btn-limpar-busca-lista');
+            if (!inp || !drop) return;
+
+            const raw = String(inp.value || '').trim();
+            const termo = normalizarTextoBusca(raw);
+
+            if (btnLimpar) {
+                if (raw.length > 0) btnLimpar.classList.remove('hidden');
+                else btnLimpar.classList.add('hidden');
+            }
+
+            if (!termo) {
+                drop.classList.add('hidden');
+                drop.innerHTML = '';
+                return;
+            }
+
+            const palavras = termo.split(/\s+/).filter(Boolean);
+            const filtrados = estado.produtos
+                .filter(p => {
+                    const alvo = normalizarTextoBusca((p.nome || '') + ' ' + (p.marca || '') + ' ' + (p.categoria || ''));
+                    return palavras.every(pal => alvo.includes(pal));
+                })
+                .sort((a, b) => compararTextoPtBr(a.nome, b.nome))
+                .slice(0, 15);
+
+            const opcaoGenericaHtml =
+                '<div class="p-3 bg-amber-50/80 hover:bg-amber-100/70 flex items-center justify-between gap-2 cursor-pointer" onclick="adicionarItemGenericoNaLista()">' +
+                    '<div class="min-w-0">' +
+                        '<span class="block text-xs font-black text-amber-950">Anotar apenas "' + raw + '" (escolher marca no mercado)</span>' +
+                        '<span class="block text-[10px] text-amber-800">Cria item flexível com seta para selecionar a marca na prateleira</span>' +
+                    '</div>' +
+                    '<span class="px-2.5 py-1.5 rounded-xl text-white text-[11px] font-extrabold shrink-0" style="background-color: var(--cor-secundaria);">+ Anotar</span>' +
+                '</div>';
+
+            const itensHtml = filtrados.map(p => {
+                const preco = Number((p.precosMercados && p.precosMercados[estado.mercadoAtivo]) || 0);
+                const marca = p.marca || 'Genérico';
+                return '<div class="p-3 hover:bg-gray-50 flex items-center justify-between gap-2">' +
+                    '<div class="min-w-0 flex-1 cursor-pointer" onclick="adicionarProdutoNaLista(\'' + p.id + '\')">' +
+                        '<div class="flex items-center gap-1.5 flex-wrap">' +
+                            '<span class="text-xs font-black truncate">' + p.nome + '</span>' +
+                            '<span class="px-2 py-0.5 rounded-md text-[10px] font-black text-white" style="background-color: var(--cor-secundaria);">' + marca + '</span>' +
+                            '<span class="text-[10px] font-normal opacity-60">' + (p.categoria || 'Mercearia') + '</span>' +
+                        '</div>' +
+                        '<div class="text-[11px] font-extrabold mt-0.5" style="color: var(--cor-primaria);">' +
+                            (preco > 0 ? formatarMoeda(preco) + ' / ' + (p.unidade || 'un') : 'Sem preço em ' + estado.mercadoAtivo) +
+                        '</div>' +
+                    '</div>' +
+                    '<div class="flex items-center gap-1 shrink-0">' +
+                        '<button type="button" onclick="abrirModalProduto(\'' + p.id + '\')" title="Editar produto" class="p-1.5 rounded-xl border border-gray-200 hover:bg-gray-100 text-gray-600">' +
+                            '<i data-lucide="pencil" class="w-3.5 h-3.5"></i>' +
+                        '</button>' +
+                        '<button type="button" onclick="copiarProdutoParaNovo(\'' + p.id + '\')" title="Copiar produto" class="p-1.5 rounded-xl border border-gray-200 hover:bg-gray-100 text-gray-600">' +
+                            '<i data-lucide="copy" class="w-3.5 h-3.5"></i>' +
+                        '</button>' +
+                        '<button type="button" onclick="adicionarProdutoNaLista(\'' + p.id + '\')" class="px-2.5 py-1.5 rounded-xl text-white text-[11px] font-extrabold" style="background-color: var(--cor-primaria);">+ Lista</button>' +
+                    '</div>' +
+                '</div>';
+            }).join('');
+
+            drop.innerHTML = opcaoGenericaHtml + itensHtml;
+            drop.classList.remove('hidden');
+            lucide.createIcons();
+        }
+
+        function limparBuscaLista() {
+            const inp = document.getElementById('input-busca-lista');
+            const drop = document.getElementById('dropdown-sugestoes-lista');
+            const btnLimpar = document.getElementById('btn-limpar-busca-lista');
+            if (inp) inp.value = '';
+            if (drop) {
+                drop.classList.add('hidden');
+                drop.innerHTML = '';
+            }
+            if (btnLimpar) btnLimpar.classList.add('hidden');
+        }
+
+        function adicionarProdutoNaLista(produtoId) {
+            const prod = estado.produtos.find(p => p.id === produtoId);
+            if (!prod) return;
+
+            const precoMercado = Number((prod.precosMercados && prod.precosMercados[estado.mercadoAtivo]) || 0);
+            const existente = estado.listaCompras.find(i => !i.pego && i.produtoId === prod.id);
+
+            if (existente) {
+                existente.qtde = Number((Number(existente.qtde || 1) + 1).toFixed(3));
+            } else {
+                estado.listaCompras.push({
+                    uid: 'item_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+                    produtoId: prod.id,
+                    termoBase: prod.nome,
+                    nome: prod.nome,
+                    marca: prod.marca || 'Genérico',
+                    categoria: prod.categoria || 'Mercearia',
+                    preco: precoMercado,
+                    qtde: Number(prod.qtde) || 1,
+                    unidade: prod.unidade || 'un',
+                    pego: false,
+                    generico: false
+                });
+            }
+
+            limparBuscaLista();
+            salvarDados();
+            atualizarInterfaceCompleta();
+            mostrarToast('"' + prod.nome + '" adicionado à lista!');
+        }
+
+        function criarCardItemLista(item, isPego) {
+            const preco = Number(item.preco) || 0;
+            const qtde = Number(item.qtde) || 1;
+            const sub = preco * qtde;
+            const opcoesMarca = obterProdutosCorrespondentesGenerico(item);
+            const expandido = Boolean(itensExpandidosMarca[item.uid]);
+            const semMarcaDefinida = item.generico || !item.marca || item.marca === 'Genérico';
+
+            let gavetaMarcasHtml = '';
+            if (expandido) {
+                if (opcoesMarca.length === 0) {
+                    gavetaMarcasHtml =
+                        '<div class="mt-2.5 pt-2.5 border-t border-dashed border-gray-200 flex items-center justify-between gap-2 text-xs">' +
+                            '<span class="opacity-70">Nenhuma marca cadastrada para "' + (item.termoBase || item.nome) + '".</span>' +
+                            '<button type="button" onclick="abrirModalProduto(null, \'' + (item.termoBase || item.nome).replace(/'/g, "\\'") + '\', false)" class="px-2.5 py-1 rounded-xl text-white font-extrabold text-[11px]" style="background-color: var(--cor-primaria);">+ Cadastrar Marca</button>' +
+                        '</div>';
+                } else {
+                    gavetaMarcasHtml =
+                        '<div class="mt-2.5 pt-2.5 border-t border-dashed border-gray-200 space-y-1.5">' +
+                            '<div class="text-[10px] font-extrabold uppercase opacity-65">Escolha a marca disponível na prateleira (' + estado.mercadoAtivo + '):</div>' +
+                            opcoesMarca.map(op => {
+                                const pMerc = Number((op.precosMercados && op.precosMercados[estado.mercadoAtivo]) || 0);
+                                const selecionado = item.produtoId === op.id;
+                                return '<div class="p-2 rounded-xl border flex items-center justify-between gap-2 ' + (selecionado ? 'bg-emerald-50 border-emerald-400' : 'bg-gray-50 border-gray-200') + '">' +
+                                    '<div class="min-w-0">' +
+                                        '<div class="flex items-center gap-1.5 flex-wrap">' +
+                                            '<span class="px-2 py-0.5 rounded-md text-[10px] font-black text-white" style="background-color: var(--cor-secundaria);">' + (op.marca || 'Genérico') + '</span>' +
+                                            '<span class="text-xs font-bold truncate">' + op.nome + '</span>' +
+                                        '</div>' +
+                                        '<span class="text-[11px] font-extrabold" style="color: var(--cor-primaria);">' + (pMerc > 0 ? formatarMoeda(pMerc) : 'Sem preço cadastrado') + '</span>' +
+                                    '</div>' +
+                                    '<button type="button" onclick="escolherMarcaParaItemGenerico(\'' + item.uid + '\', \'' + op.id + '\')" class="px-3 py-1.5 rounded-xl text-white text-[11px] font-extrabold shrink-0" style="background-color: var(--cor-primaria);">' +
+                                        (selecionado ? 'Selecionado' : 'Pegar') +
+                                    '</button>' +
+                                '</div>';
+                            }).join('') +
+                        '</div>';
+                }
+            }
+
+            return '<div class="bg-white rounded-3xl p-3.5 sm:p-4 shadow-sm border border-black/5 transition-all ' + (isPego ? 'opacity-80 bg-emerald-50/30' : '') + '">' +
+                '<div class="flex items-start justify-between gap-2">' +
+                    '<div class="flex items-start gap-2.5 min-w-0 flex-1">' +
+                        '<button type="button" onclick="alternarItemPego(\'' + item.uid + '\')" class="mt-0.5 w-6 h-6 rounded-xl border-2 flex items-center justify-center shrink-0 transition-all ' +
+                            (isPego ? 'bg-emerald-500 border-emerald-500 text-white' : 'border-gray-300 hover:border-[var(--cor-primaria)]') + '">' +
+                            (isPego ? '<i data-lucide="check" class="w-4 h-4"></i>' : '') +
+                        '</button>' +
+                        '<div class="min-w-0 flex-1">' +
+                            '<div class="flex items-center gap-1.5 flex-wrap">' +
+                                '<span class="text-sm font-black ' + (isPego ? 'line-through opacity-65' : '') + '">' + item.nome + '</span>' +
+                                (semMarcaDefinida
+                                    ? '<button type="button" onclick="toggleExpandirMarcaItem(\'' + item.uid + '\')" class="px-2 py-0.5 rounded-lg bg-amber-100 text-amber-900 border border-amber-300 text-[10px] font-black inline-flex items-center gap-1">' +
+                                        '<span>Escolher marca (' + opcoesMarca.length + ')</span>' +
+                                        '<i data-lucide="' + (expandido ? 'chevron-up' : 'chevron-down') + '" class="w-3 h-3"></i>' +
+                                      '</button>'
+                                    : '<button type="button" onclick="toggleExpandirMarcaItem(\'' + item.uid + '\')" title="Trocar marca" class="px-2 py-0.5 rounded-lg text-[10px] font-black text-white inline-flex items-center gap-1" style="background-color: var(--cor-secundaria);">' +
+                                        '<span>' + item.marca + '</span>' +
+                                        (opcoesMarca.length > 1 ? '<i data-lucide="' + (expandido ? 'chevron-up' : 'chevron-down') + '" class="w-3 h-3"></i>' : '') +
+                                      '</button>') +
+                                '<span class="text-[11px] font-normal opacity-60">' + (item.categoria || 'Mercearia') + '</span>' +
+                            '</div>' +
+                        '</div>' +
+                    '</div>' +
+                    '<div class="flex items-center gap-1 shrink-0">' +
+                        (item.produtoId
+                            ? '<button type="button" onclick="abrirModalProduto(\'' + item.produtoId + '\')" title="Editar cadastro" class="px-2 py-1 rounded-xl border border-gray-200 hover:bg-gray-100 text-[10px] font-extrabold text-gray-700 flex items-center gap-1">' +
+                                '<i data-lucide="pencil" class="w-3 h-3"></i><span class="hidden sm:inline">Editar</span>' +
+                              '</button>' +
+                              '<button type="button" onclick="copiarProdutoParaNovo(\'' + item.produtoId + '\')" title="Copiar produto" class="px-2 py-1 rounded-xl border border-gray-200 hover:bg-gray-100 text-[10px] font-extrabold text-gray-700 flex items-center gap-1">' +
+                                '<i data-lucide="copy" class="w-3 h-3"></i><span class="hidden sm:inline">Copiar</span>' +
+                              '</button>'
+                            : '') +
+                        '<button type="button" onclick="removerItemLista(\'' + item.uid + '\')" title="Excluir da lista" class="px-2 py-1 rounded-xl border border-red-200 bg-red-50 hover:bg-red-100 text-[10px] font-extrabold text-red-600 flex items-center gap-1">' +
+                            '<i data-lucide="trash-2" class="w-3 h-3"></i><span class="hidden sm:inline">Excluir</span>' +
+                        '</button>' +
+                    '</div>' +
+                '</div>' +
+
+                '<div class="mt-3 pt-2.5 border-t border-gray-100 flex flex-wrap items-center justify-between gap-2">' +
+                    '<div class="flex items-center gap-1.5">' +
+                        '<button type="button" onclick="alterarQtdeItemLista(\'' + item.uid + '\', -1)" class="w-7 h-7 rounded-xl bg-gray-100 hover:bg-gray-200 font-black text-sm flex items-center justify-center">-</button>' +
+                        '<input type="number" step="0.001" min="0.001" value="' + qtde + '" onchange="definirQtdeLivreItemLista(\'' + item.uid + '\', this.value)" class="w-16 py-1 px-1.5 rounded-xl border border-gray-200 text-xs font-black text-center bg-gray-50">' +
+                        '<span class="text-[11px] font-bold opacity-65">' + (item.unidade || 'un') + '</span>' +
+                        '<button type="button" onclick="alterarQtdeItemLista(\'' + item.uid + '\', 1)" class="w-7 h-7 rounded-xl bg-gray-100 hover:bg-gray-200 font-black text-sm flex items-center justify-center">+</button>' +
+                    '</div>' +
+
+                    '<div class="flex items-center gap-2">' +
+                        '<div class="relative w-28">' +
+                            '<span class="absolute left-2.5 top-1/2 -translate-y-1/2 text-[10px] font-extrabold opacity-60">R$</span>' +
+                            '<input type="text" inputmode="numeric" data-item-uid="' + item.uid + '" value="' + formatarNumeroMascara(preco, false) + '" ' +
+                                'onfocus="focarCampoMoeda(this, false)" ' +
+                                'oninput="digitarCampoMoeda(this, false)" ' +
+                                'onblur="finalizarEdicaoMoedaItem(this)" ' +
+                                'class="w-full pl-7 pr-2.5 py-1.5 rounded-xl border-2 border-gray-200 focus:outline-none focus:border-[var(--cor-primaria)] text-xs font-black text-right">' +
+                        '</div>' +
+                        '<div class="text-right min-w-[74px]">' +
+                            '<span class="block text-[9px] uppercase font-bold opacity-55">Subtotal</span>' +
+                            '<span id="sub-item-' + item.uid + '" class="text-xs font-black" style="color: var(--cor-primaria);">' + formatarMoeda(sub) + '</span>' +
+                        '</div>' +
+                    '</div>' +
+                '</div>' +
+                gavetaMarcasHtml +
+            '</div>';
+        }
+
+        function alternarItemPego(uid) {
+            const item = estado.listaCompras.find(i => i.uid === uid);
+            if (!item) return;
+            item.pego = !item.pego;
+            salvarDados();
+            atualizarInterfaceCompleta();
+        }
+
+        function alterarQtdeItemLista(uid, delta) {
+            const item = estado.listaCompras.find(i => i.uid === uid);
+            if (!item) return;
+            const passo = (item.unidade === 'kg' || item.unidade === 'L') ? 0.25 : 1;
+            const nova = Math.max(0.001, Number(((Number(item.qtde) || 1) + (delta * passo)).toFixed(3)));
+            item.qtde = nova;
+            salvarDados();
+            atualizarInterfaceCompleta();
+        }
+
+        function definirQtdeLivreItemLista(uid, valorStr) {
+            const item = estado.listaCompras.find(i => i.uid === uid);
+            if (!item) return;
+            const num = parseFloat(String(valorStr).replace(',', '.'));
+            if (!isNaN(num) && num > 0) {
+                item.qtde = Number(num.toFixed(3));
+                salvarDados();
+                atualizarInterfaceCompleta();
+            }
+        }
+
+        function removerItemLista(uid) {
+            estado.listaCompras = estado.listaCompras.filter(i => i.uid !== uid);
+            salvarDados();
+            atualizarInterfaceCompleta();
+            mostrarToast('Item removido da lista.');
+        }
+
+        // =========================================================================
+        // 7. ABA CADASTROS (CATÁLOGO DE PRODUTOS & CATEGORIAS)
+        // =========================================================================
+        function renderizarCatalogoProdutos() {
+            const filtrosEl = document.getElementById('filtros-categorias-catalogo');
+            if (filtrosEl) {
+                const cats = ['Todas', 'Favoritos', ...[...estado.categorias].sort(compararTextoPtBr)];
+                filtrosEl.innerHTML = cats.map(cat => {
+                    const ativa = estado.filtroCategoriaCatalogo === cat;
+                    const catEsc = cat.replace(/'/g, "\\'");
+                    return '<button type="button" onclick="definirFiltroCategoria(\'' + catEsc + '\')" class="px-3 py-1.5 rounded-xl text-xs font-extrabold whitespace-nowrap transition-all border ' +
+                        (ativa ? 'text-white border-transparent shadow-xs' : 'bg-gray-50 border-gray-200 hover:border-gray-400') + '" ' +
+                        (ativa ? 'style="background-color: var(--cor-secundaria);"' : '') + '>' +
+                        (cat === 'Favoritos' ? '★ Favoritos' : cat) +
+                    '</button>';
+                }).join('');
+            }
+
+            const buscaRaw = document.getElementById('input-busca-catalogo') ? document.getElementById('input-busca-catalogo').value : '';
+            const termo = normalizarTextoBusca(buscaRaw);
+            const palavras = termo ? termo.split(/\s+/).filter(Boolean) : [];
+
+            const filtrados = estado.produtos
+                .filter(p => {
+                    if (estado.filtroCategoriaCatalogo === 'Favoritos' && !p.favorito) return false;
+                    if (estado.filtroCategoriaCatalogo !== 'Todas' && estado.filtroCategoriaCatalogo !== 'Favoritos' && p.categoria !== estado.filtroCategoriaCatalogo) return false;
+                    if (palavras.length > 0) {
+                        const alvo = normalizarTextoBusca((p.nome || '') + ' ' + (p.marca || '') + ' ' + (p.categoria || ''));
+                        return palavras.every(pal => alvo.includes(pal));
+                    }
+                    return true;
+                })
+                .sort((a, b) => {
+                    if (estado.filtroCategoriaCatalogo !== 'Favoritos' && a.favorito !== b.favorito) {
+                        return a.favorito ? -1 : 1;
+                    }
+                    return compararTextoPtBr(a.nome, b.nome);
+                });
+
+            const grid = document.getElementById('grid-produtos-catalogo');
+            if (!grid) return;
+
+            if (filtrados.length === 0) {
+                grid.innerHTML = '<div class="col-span-full bg-white rounded-3xl p-8 text-center border border-dashed border-gray-300 text-xs opacity-65 font-semibold">Nenhum produto encontrado para este filtro.</div>';
+                return;
+            }
+
+            grid.innerHTML = filtrados.map(p => {
+                const precoAtivo = Number((p.precosMercados && p.precosMercados[estado.mercadoAtivo]) || 0);
+                const marca = p.marca || 'Genérico';
+                return '<div class="bg-white rounded-3xl p-4 shadow-sm border border-black/5 flex flex-col justify-between gap-3">' +
+                    '<div>' +
+                        '<div class="flex items-start justify-between gap-2">' +
+                            '<h4 class="text-sm font-black leading-snug">' + p.nome + '</h4>' +
+                            '<button type="button" onclick="toggleFavoritoProduto(\'' + p.id + '\')" title="Favoritar" class="p-1.5 rounded-xl hover:bg-amber-50 shrink-0">' +
+                                '<i data-lucide="star" class="w-4 h-4 ' + (p.favorito ? 'fill-amber-400 text-amber-400' : 'text-gray-300') + '"></i>' +
+                            '</button>' +
+                        '</div>' +
+                        '<div class="mt-1.5 flex items-center gap-2 flex-wrap">' +
+                            '<span class="px-2.5 py-0.5 rounded-lg text-[11px] font-black text-white shadow-2xs" style="background-color: var(--cor-secundaria);">' + marca + '</span>' +
+                            '<span class="text-xs font-normal opacity-60">' + (p.categoria || 'Mercearia') + '</span>' +
+                        '</div>' +
+                        '<div class="mt-2.5 text-xs font-extrabold" style="color: var(--cor-primaria);">' +
+                            (precoAtivo > 0 ? formatarMoeda(precoAtivo) + ' (' + estado.mercadoAtivo + ')' : 'Sem preço em ' + estado.mercadoAtivo) +
+                        '</div>' +
+                    '</div>' +
+                    '<div class="pt-2.5 border-t border-gray-100 flex items-center justify-between gap-1.5">' +
+                        '<div class="flex items-center gap-1">' +
+                            '<button type="button" onclick="abrirModalProduto(\'' + p.id + '\')" class="px-2.5 py-1.5 rounded-xl border border-gray-200 hover:bg-gray-100 text-[11px] font-extrabold flex items-center gap-1">' +
+                                '<i data-lucide="pencil" class="w-3 h-3"></i> Editar' +
+                            '</button>' +
+                            '<button type="button" onclick="copiarProdutoParaNovo(\'' + p.id + '\')" class="px-2.5 py-1.5 rounded-xl border border-gray-200 hover:bg-gray-100 text-[11px] font-extrabold flex items-center gap-1">' +
+                                '<i data-lucide="copy" class="w-3 h-3"></i> Copiar' +
+                            '</button>' +
+                            '<button type="button" onclick="excluirProdutoCatalogo(\'' + p.id + '\')" class="p-1.5 rounded-xl border border-red-200 bg-red-50 hover:bg-red-100 text-red-600" title="Excluir produto">' +
+                                '<i data-lucide="trash-2" class="w-3.5 h-3.5"></i>' +
+                            '</button>' +
+                        '</div>' +
+                        '<button type="button" onclick="adicionarProdutoNaLista(\'' + p.id + '\')" class="px-3 py-1.5 rounded-xl text-white text-[11px] font-extrabold shadow-2xs" style="background-color: var(--cor-primaria);">+ Lista</button>' +
+                    '</div>' +
+                '</div>';
+            }).join('');
+        }
+
+        function definirFiltroCategoria(cat) {
+            estado.filtroCategoriaCatalogo = cat;
+            renderizarCatalogoProdutos();
+            lucide.createIcons();
+        }
+
+        function toggleFavoritoProduto(prodId) {
+            const prod = estado.produtos.find(p => p.id === prodId);
+            if (!prod) return;
+            prod.favorito = !prod.favorito;
+            salvarDados();
+            atualizarInterfaceCompleta();
+        }
+
+        function abrirModalProduto(prodId, nomeInicial, adicionarNaListaApos) {
+            const prod = prodId ? estado.produtos.find(p => p.id === prodId) : null;
+            document.getElementById('titulo-modal-produto').textContent = prod ? 'Editar Produto' : 'Cadastrar Produto';
+            document.getElementById('prod-id-edicao').value = prod ? prod.id : '';
+            document.getElementById('prod-adicionar-lista-apos').value = adicionarNaListaApos ? '1' : '0';
+
+            document.getElementById('prod-nome').value = prod ? prod.nome : (nomeInicial || '');
+            document.getElementById('prod-marca').value = prod ? (prod.marca || '') : '';
+            document.getElementById('prod-qtde').value = prod ? (prod.qtde || 1) : 1;
+            document.getElementById('prod-unidade').value = prod ? (prod.unidade || 'un') : 'un';
+
+            modalFavoritoAtivo = prod ? Boolean(prod.favorito) : false;
+            atualizarIconeFavoritoModal();
+
+            const selCat = document.getElementById('prod-categoria');
+            const catsOrd = [...estado.categorias].sort(compararTextoPtBr);
+            const catAtual = prod ? prod.categoria : (catsOrd[0] || 'Mercearia');
+            selCat.innerHTML = catsOrd.map(c =>
+                '<option value="' + c + '" ' + (c === catAtual ? 'selected' : '') + '>' + c + '</option>'
+            ).join('');
+
+            const contPrecos = document.getElementById('container-precos-mercados-modal');
+            const mercsOrd = [...estado.supermercados].sort(compararTextoPtBr);
+            contPrecos.innerHTML = mercsOrd.map(m => {
+                const val = prod && prod.precosMercados ? (Number(prod.precosMercados[m]) || 0) : 0;
+                return '<div class="flex items-center justify-between gap-2 p-2 rounded-xl bg-gray-50 border border-gray-200">' +
+                    '<span class="text-xs font-extrabold truncate">' + m + '</span>' +
+                    '<div class="relative w-32 shrink-0">' +
+                        '<span class="absolute left-2.5 top-1/2 -translate-y-1/2 text-[11px] font-bold opacity-60">R$</span>' +
+                        '<input type="text" inputmode="numeric" data-mercado-preco="' + m + '" value="' + formatarNumeroMascara(val, false) + '" ' +
+                            'onfocus="focarCampoMoeda(this, false)" ' +
+                            'oninput="digitarCampoMoeda(this, false)" ' +
+                            'class="w-full pl-7 pr-2.5 py-1.5 rounded-xl border border-gray-300 text-xs font-black text-right bg-white">' +
+                    '</div>' +
+                '</div>';
+            }).join('');
+
+            document.getElementById('modal-produto').classList.remove('hidden');
+            lucide.createIcons();
+        }
+
+        function copiarProdutoParaNovo(prodId) {
+            const prod = estado.produtos.find(p => p.id === prodId);
+            if (!prod) return;
+            abrirModalProduto(null, prod.nome + ' (Cópia)', false);
+            document.getElementById('prod-marca').value = prod.marca || '';
+            document.getElementById('prod-categoria').value = prod.categoria || 'Mercearia';
+            document.getElementById('prod-qtde').value = prod.qtde || 1;
+            document.getElementById('prod-unidade').value = prod.unidade || 'un';
+            modalFavoritoAtivo = Boolean(prod.favorito);
+            atualizarIconeFavoritoModal();
+        }
+
+        function toggleFavoritoNoModal() {
+            modalFavoritoAtivo = !modalFavoritoAtivo;
+            atualizarIconeFavoritoModal();
+        }
+
+        function atualizarIconeFavoritoModal() {
+            const icon = document.getElementById('icon-fav-modal');
+            if (!icon) return;
+            if (modalFavoritoAtivo) {
+                icon.classList.add('fill-amber-400', 'text-amber-400');
+                icon.classList.remove('text-gray-400');
+            } else {
+                icon.classList.remove('fill-amber-400', 'text-amber-400');
+                icon.classList.add('text-gray-400');
+            }
+        }
+
+        function salvarProdutoFormulario(e) {
+            e.preventDefault();
+            editandoCampoMoeda = false;
+            const idEdicao = document.getElementById('prod-id-edicao').value;
+            const addListaApos = document.getElementById('prod-adicionar-lista-apos').value === '1';
+
+            const nome = String(document.getElementById('prod-nome').value || '').trim();
+            const marca = String(document.getElementById('prod-marca').value || '').trim() || 'Genérico';
+            const categoria = document.getElementById('prod-categoria').value || 'Mercearia';
+            const qtde = parseFloat(document.getElementById('prod-qtde').value) || 1;
+            const unidade = document.getElementById('prod-unidade').value || 'un';
+
+            const precosMercados = {};
+            document.querySelectorAll('[data-mercado-preco]').forEach(inp => {
+                const merc = inp.getAttribute('data-mercado-preco');
+                const val = parsearMoedaMascara(inp.value, false);
+                if (val > 0) precosMercados[merc] = val;
+            });
+
+            let prodSalvoId = idEdicao;
+            if (idEdicao) {
+                const idx = estado.produtos.findIndex(p => p.id === idEdicao);
+                if (idx !== -1) {
+                    estado.produtos[idx] = {
+                        ...estado.produtos[idx],
+                        nome, marca, categoria, qtde, unidade,
+                        favorito: modalFavoritoAtivo,
+                        precosMercados
+                    };
+                }
+            } else {
+                prodSalvoId = 'prod_' + Date.now();
+                estado.produtos.push({
+                    id: prodSalvoId,
+                    nome, marca, categoria, qtde, unidade,
+                    favorito: modalFavoritoAtivo,
+                    precosMercados
+                });
+            }
+
+            fecharModal('modal-produto');
+            if (addListaApos && prodSalvoId) {
+                adicionarProdutoNaLista(prodSalvoId);
+                return;
+            }
+            salvarDados();
+            atualizarInterfaceCompleta();
+            mostrarToast('Produto salvo com sucesso!');
+        }
+
+        function excluirProdutoCatalogo(prodId) {
+            const prod = estado.produtos.find(p => p.id === prodId);
+            if (!prod) return;
+            abrirConfirmacao(
+                'Excluir Produto',
+                'Deseja realmente excluir "' + prod.nome + '" do catálogo?',
+                () => {
+                    estado.produtos = estado.produtos.filter(p => p.id !== prodId);
+                    salvarDados();
+                    atualizarInterfaceCompleta();
+                    mostrarToast('Produto excluído do catálogo.');
+                }
+            );
+        }
+
+        function abrirModalCategorias() {
+            document.getElementById('input-nova-categoria').value = '';
+            renderizarListaCategoriasModal();
+            document.getElementById('modal-categorias').classList.remove('hidden');
+            setTimeout(() => document.getElementById('input-nova-categoria').focus(), 60);
+        }
+
+        function renderizarListaCategoriasModal() {
+            const cont = document.getElementById('lista-categorias-modal');
+            if (!cont) return;
+            const catsOrd = [...estado.categorias].sort(compararTextoPtBr);
+            cont.innerHTML = catsOrd.map(c =>
+                '<div class="px-4 py-2.5 flex items-center justify-between text-xs font-extrabold">' +
+                    '<span>' + c + '</span>' +
+                    '<button type="button" onclick="removerCategoria(\'' + c.replace(/'/g, "\\'") + '\')" class="text-gray-400 hover:text-red-600 p-1">' +
+                        '<i data-lucide="trash-2" class="w-4 h-4"></i>' +
+                    '</button>' +
+                '</div>'
+            ).join('');
+            lucide.createIcons();
+        }
+
+        function adicionarNovaCategoria(e) {
+            e.preventDefault();
+            const nova = String(document.getElementById('input-nova-categoria').value || '').trim();
+            if (!nova) return;
+            if (!estado.categorias.some(c => compararTextoPtBr(c, nova) === 0)) {
+                estado.categorias.push(nova);
+                estado.categorias.sort(compararTextoPtBr);
+            }
+            document.getElementById('input-nova-categoria').value = '';
+            salvarDados();
+            renderizarListaCategoriasModal();
+            atualizarInterfaceCompleta();
+            mostrarToast('Categoria "' + nova + '" adicionada!');
+        }
+
+        function removerCategoria(nomeCat) {
+            if (estado.categorias.length <= 1) {
+                mostrarToast('Mantenha pelo menos uma categoria.');
+                return;
+            }
+            estado.categorias = estado.categorias.filter(c => c !== nomeCat);
+            if (estado.filtroCategoriaCatalogo === nomeCat) {
+                estado.filtroCategoriaCatalogo = 'Todas';
+            }
+            salvarDados();
+            renderizarListaCategoriasModal();
+            atualizarInterfaceCompleta();
+        }
+
+        // =========================================================================
+        // 8. ABA CARRINHO & FECHAMENTO
+        // =========================================================================
+        function renderizarCarrinhoAba() {
+            const badgeMerc = document.getElementById('carrinho-mercado-badge');
+            if (badgeMerc) badgeMerc.textContent = estado.mercadoAtivo;
+
+            atualizarSelectsFormasPagamento();
+
+            const inpTaxas = document.getElementById('input-taxas-carrinho');
+            if (inpTaxas && !editandoCampoMoeda) {
+                inpTaxas.value = formatarNumeroMascara(estado.taxas, true);
+            }
+
+            const pegos = estado.listaCompras
+                .filter(i => i.pego)
+                .sort((a, b) => compararTextoPtBr(a.nome, b.nome));
+
+            const subtotal = pegos.reduce((acc, i) => acc + ((Number(i.preco) || 0) * (Number(i.qtde) || 1)), 0);
+            const totalFinal = subtotal + (Number(estado.taxas) || 0);
+
+            document.getElementById('fechamento-subtotal').textContent = formatarMoeda(subtotal);
+            document.getElementById('fechamento-total-final').textContent = formatarMoeda(totalFinal);
+
+            const listaEl = document.getElementById('lista-itens-carrinho-aba');
+            if (!listaEl) return;
+
+            if (pegos.length === 0) {
+                listaEl.innerHTML = '<div class="p-6 text-center rounded-2xl bg-gray-50 border border-dashed border-gray-300 text-xs opacity-65 font-semibold">Seu carrinho está vazio. Vá até a aba "Lista" e marque os produtos que pegou.</div>';
+            } else {
+                listaEl.innerHTML = pegos.map(item => criarCardItemLista(item, true)).join('');
+            }
         }
 
         // =========================================================================
