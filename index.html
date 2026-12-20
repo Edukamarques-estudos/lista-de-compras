@@ -109,7 +109,7 @@
                 <h1 class="text-2xl font-black tracking-tight">Compras do Mês</h1>
                 <p class="text-xs text-white/85 mt-1 font-medium">Sua lista inteligente sincronizada na nuvem</p>
                 <div class="mt-3 flex items-center justify-center gap-2 flex-wrap">
-                    <span class="px-2.5 py-0.5 rounded-full bg-black/25 text-[10px] font-bold tracking-wider text-white/95">v15122026-2</span>
+                    <span class="px-2.5 py-0.5 rounded-full bg-black/25 text-[10px] font-bold tracking-wider text-white/95">v19122026-1</span>
                     <button type="button" id="btn-instalar-login" onclick="acionarInstalacaoAndroid()" class="px-2.5 py-0.5 rounded-full bg-white text-[var(--cor-escura)] text-[10px] font-extrabold tracking-wide flex items-center gap-1 shadow-xs hover:bg-white/90 transition-colors">
                         <i data-lucide="download" class="w-3 h-3"></i> Instalar App
                     </button>
@@ -212,7 +212,7 @@
                 <!-- Badge de Versão Centralizado -->
                 <div class="order-3 sm:order-none w-full sm:w-auto flex items-center justify-center sm:absolute sm:left-1/2 sm:-translate-x-1/2 pointer-events-none pt-1.5 sm:pt-0 border-t border-white/10 sm:border-t-0">
                     <span id="header-app-version" class="px-3 py-0.5 rounded-full bg-white/10 border border-white/20 text-[10px] sm:text-xs font-extrabold tracking-wider text-white/95 whitespace-nowrap">
-                        v15122026-3
+                        v19122026-1
                     </span>
                 </div>
 
@@ -444,12 +444,15 @@
                         <div class="flex items-center gap-2">
                             <div class="relative flex-1">
                                 <i data-lucide="search" class="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 opacity-45"></i>
-                                <input type="text" id="input-busca-lista" oninput="filtrarSugestoesLista()" onfocus="filtrarSugestoesLista()" placeholder="Buscar produto cadastrado ou criar novo..." class="w-full pl-10 pr-9 py-3 rounded-2xl border-2 border-gray-200 focus:outline-none focus:border-[var(--cor-primaria)] text-sm font-semibold">
+                                <input type="text" id="input-busca-lista" oninput="filtrarSugestoesLista()" onfocus="filtrarSugestoesLista()" onkeydown="if(event.key==='Enter'){ event.preventDefault(); adicionarItemGenericoNaLista(); }" placeholder="Anotar item genérico (ex: Açúcar) ou buscar marca..." class="w-full pl-10 pr-9 py-3 rounded-2xl border-2 border-gray-200 focus:outline-none focus:border-[var(--cor-primaria)] text-sm font-semibold">
                                 <button type="button" id="btn-limpar-busca-lista" onclick="limparBuscaLista()" class="hidden absolute right-3 top-1/2 -translate-y-1/2 opacity-50 hover:opacity-100">
                                     <i data-lucide="x" class="w-4 h-4"></i>
                                 </button>
                             </div>
-                            <button type="button" onclick="abrirModalProduto(null, document.getElementById('input-busca-lista').value, true)" class="px-3.5 py-3 rounded-2xl text-white text-xs font-extrabold whitespace-nowrap shadow-sm flex items-center gap-1" style="background-color: var(--cor-primaria);">
+                            <button type="button" onclick="adicionarItemGenericoNaLista()" title="Anotar apenas o nome na lista para escolher a marca no mercado" class="px-3 py-3 rounded-2xl text-white text-xs font-extrabold whitespace-nowrap shadow-sm flex items-center gap-1" style="background-color: var(--cor-secundaria);">
+                                <i data-lucide="list-plus" class="w-4 h-4"></i> Anotar
+                            </button>
+                            <button type="button" onclick="abrirModalProduto(null, document.getElementById('input-busca-lista').value, true)" class="px-3 py-3 rounded-2xl text-white text-xs font-extrabold whitespace-nowrap shadow-sm flex items-center gap-1" style="background-color: var(--cor-primaria);">
                                 <i data-lucide="plus" class="w-4 h-4"></i> Novo
                             </button>
                         </div>
@@ -881,12 +884,12 @@
         // =========================================================================
         // 0. CONSTANTES GLOBAIS & VERSÃO
         // =========================================================================
-        const APP_VERSION = 'v15122026-3';
+        const APP_VERSION = 'v19122026-2';
         const FIREBASE_DB_URL = 'https://lista-de-compras-9b4c9-default-rtdb.firebaseio.com';
         let editandoCampoMoeda = false;
         let deferredPromptPWA = null;
         let ultimoCupomGerado = null;
-
+        let itensExpandidosMarca = {};
         // Inicializa Firebase Realtime Database
         if (!firebase.apps.length) {
             firebase.initializeApp({ databaseURL: FIREBASE_DB_URL });
@@ -1428,12 +1431,13 @@
                             uid: it.uid || ('item_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6)),
                             produtoId: it.produtoId || (prodRef ? prodRef.id : ''),
                             nome: it.nome || (prodRef ? prodRef.nome : 'Item'),
-                            marca: it.marca || (prodRef ? prodRef.marca : 'Genérico'),
+                            marca: it.marca !== undefined ? it.marca : (prodRef ? prodRef.marca : 'Genérico'),
                             categoria: catItemResolvida,
                             preco: precoItem,
                             qtde: Number(it.qtde) > 0 ? Number(it.qtde) : 1,
                             unidade: it.unidade || (prodRef ? prodRef.unidade : 'un'),
-                            pego: Boolean(it.pego)
+                            pego: Boolean(it.pego),
+                            generico: Boolean(it.generico)
                         };
                     });
 
@@ -1976,34 +1980,40 @@
                 .slice(0, 12);
 
             if (similares.length === 0) {
-                drop.innerHTML = '<div class="p-3.5 flex items-center justify-between gap-2">' +
-                    '<span class="text-xs opacity-75">Nenhum produto encontrado para "<strong>' + termo + '</strong>"</span>' +
-                    '<button type="button" onclick="abrirModalProduto(null, \'' + termo.replace(/'/g, "\\'") + '\', true); limparBuscaLista();" class="px-3 py-1.5 rounded-xl text-white text-xs font-extrabold" style="background-color: var(--cor-primaria);">+ Cadastrar e Incluir</button>' +
+                drop.innerHTML = '<div class="p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2">' +
+                    '<span class="text-xs opacity-75">Nenhuma marca cadastrada para "<strong>' + termo + '</strong>"</span>' +
+                    '<div class="flex items-center gap-1.5">' +
+                        '<button type="button" onclick="adicionarItemGenericoNaLista()" class="px-3 py-1.5 rounded-xl text-white text-xs font-extrabold" style="background-color: var(--cor-secundaria);">+ Anotar "' + termo + '"</button>' +
+                        '<button type="button" onclick="abrirModalProduto(null, \'' + termo.replace(/'/g, "\\'") + '\', true); limparBuscaLista();" class="px-3 py-1.5 rounded-xl text-white text-xs font-extrabold" style="background-color: var(--cor-primaria);">+ Cadastrar Marca</button>' +
+                    '</div>' +
                 '</div>';
             } else {
-                drop.innerHTML = similares.map(p => {
+                const cabecalhoAnotar = '<div class="p-2.5 bg-gray-50 flex items-center justify-between gap-2">' +
+                    '<span class="text-[11px] font-bold opacity-75">Quer escolher a marca só no mercado?</span>' +
+                    '<button type="button" onclick="adicionarItemGenericoNaLista()" class="px-3 py-1.5 rounded-xl text-white text-[11px] font-extrabold flex items-center gap-1 shadow-2xs" style="background-color: var(--cor-secundaria);">' +
+                        '<i data-lucide="list-plus" class="w-3.5 h-3.5"></i> Anotar apenas "' + termo + '"' +
+                    '</button>' +
+                '</div>';
+                drop.innerHTML = cabecalhoAnotar + similares.map(p => {
                     const precoMerc = (p.precosMercados && p.precosMercados[estado.mercadoAtivo]) || 0;
                     return '<div class="p-3 flex items-center justify-between gap-2 hover:bg-gray-50">' +
                         '<div class="min-w-0 flex-1">' +
-                            '<div class="flex items-center gap-1.5 flex-wrap">' +
-                                '<span class="text-xs font-black truncate">' + p.nome + '</span>' +
-                                (p.favorito ? '<i data-lucide="star" class="w-3.5 h-3.5 fill-amber-400 text-amber-500 shrink-0"></i>' : '') +
-                            '</div>' +
-                            '<div class="flex items-center gap-2 flex-wrap mt-1">' +
-                                '<span class="px-2 py-0.5 rounded-md text-[11px] font-black text-white shadow-2xs" style="background-color: var(--cor-secundaria);">' + (p.marca || 'Genérico') + '</span>' +
+                            '<div class="text-xs font-black truncate">' + p.nome + '</div>' +
+                            '<div class="flex items-center gap-1.5 flex-wrap mt-1">' +
+                                '<span class="px-2 py-0.5 rounded-md text-[10px] font-black text-white shadow-2xs" style="background-color: var(--cor-secundaria);">' + (p.marca || 'Genérico') + '</span>' +
                                 '<span class="text-[11px] font-normal opacity-60">' + p.categoria + '</span>' +
-                                '<span class="text-[11px] font-extrabold" style="color: var(--cor-primaria);">• ' + formatarMoeda(precoMerc) + '</span>' +
+                                '<span class="text-[11px] font-bold" style="color: var(--cor-primaria);">• ' + formatarMoeda(precoMerc) + '</span>' +
                             '</div>' +
                         '</div>' +
-                        '<div class="flex items-center gap-1.5 shrink-0">' +
-                            '<button type="button" onclick="abrirModalProduto(\'' + p.id + '\'); limparBuscaLista();" title="Editar produto" class="p-1.5 rounded-xl border border-gray-300 hover:border-gray-500 text-[11px] font-extrabold bg-white flex items-center gap-1">' +
+                        '<div class="flex items-center gap-1 shrink-0">' +
+                            '<button type="button" onclick="abrirModalProduto(\'' + p.id + '\'); limparBuscaLista();" title="Editar produto" class="p-1.5 rounded-xl border border-gray-200 text-gray-600 hover:text-gray-900 hover:bg-gray-100">' +
                                 '<i data-lucide="edit-3" class="w-3.5 h-3.5"></i>' +
                             '</button>' +
-                            '<button type="button" onclick="copiarProdutoParaNovo(\'' + p.id + '\')" title="Copiar dados para cadastrar variação" class="px-2 py-1.5 rounded-xl border border-gray-300 hover:border-gray-500 text-[11px] font-extrabold bg-white flex items-center gap-1">' +
-                                '<i data-lucide="copy" class="w-3 h-3"></i> Copiar' +
+                            '<button type="button" onclick="copiarProdutoParaNovo(\'' + p.id + '\')" title="Copiar para novo produto" class="p-1.5 rounded-xl border border-gray-200 text-gray-600 hover:text-gray-900 hover:bg-gray-100">' +
+                                '<i data-lucide="copy" class="w-3.5 h-3.5"></i>' +
                             '</button>' +
-                            '<button type="button" onclick="adicionarProdutoNaLista(\'' + p.id + '\'); limparBuscaLista();" class="px-2.5 py-1.5 rounded-xl text-white text-[11px] font-extrabold" style="background-color: var(--cor-secundaria);">' +
-                                '+ Lista' +
+                            '<button type="button" onclick="adicionarProdutoNaLista(\'' + p.id + '\'); limparBuscaLista();" class="px-2.5 py-1.5 rounded-xl text-white text-xs font-extrabold flex items-center gap-1" style="background-color: var(--cor-primaria);">' +
+                                '<i data-lucide="plus" class="w-3.5 h-3.5"></i> Lista' +
                             '</button>' +
                         '</div>' +
                     '</div>';
@@ -2015,9 +2025,105 @@
         }
 
         function limparBuscaLista() {
-            document.getElementById('input-busca-lista').value = '';
-            document.getElementById('btn-limpar-busca-lista').classList.add('hidden');
-            document.getElementById('dropdown-sugestoes-lista').classList.add('hidden');
+            const inp = document.getElementById('input-busca-lista');
+            const btn = document.getElementById('btn-limpar-busca-lista');
+            const drop = document.getElementById('dropdown-sugestoes-lista');
+            if (inp) inp.value = '';
+            if (btn) btn.classList.add('hidden');
+            if (drop) drop.classList.add('hidden');
+        }
+
+        function adicionarItemGenericoNaLista() {
+            const input = document.getElementById('input-busca-lista');
+            const termo = String(input ? input.value : '').trim();
+            if (!termo) {
+                mostrarToast('Digite o nome do item (ex: Açúcar, Feijão, Arroz...)');
+                if (input) input.focus();
+                return;
+            }
+
+            const opcoes = buscarOpcoesCadastradasParaItem({ nome: termo });
+            const catSugerida = opcoes.length > 0 ? (opcoes[0].categoria || 'Mercearia') : 'Mercearia';
+            const unSugerida = opcoes.length > 0 ? (opcoes[0].unidade || 'un') : 'un';
+            const novoUid = 'item_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6);
+
+            estado.listaCompras.push({
+                uid: novoUid,
+                produtoId: '',
+                nome: termo,
+                marca: '',
+                categoria: catSugerida,
+                preco: 0,
+                qtde: 1,
+                unidade: unSugerida,
+                pego: false,
+                generico: true
+            });
+
+            if (opcoes.length > 0) {
+                itensExpandidosMarca[novoUid] = true;
+            }
+
+            limparBuscaLista();
+            salvarDados();
+            atualizarInterfaceCompleta();
+            mostrarToast('"' + termo + '" anotado! Use a seta no item para escolher a marca no mercado.');
+        }
+
+        function buscarOpcoesCadastradasParaItem(item) {
+            const norm = (s) => String(s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim();
+            const termoBase = norm(item.termoBusca || item.nome);
+            if (!termoBase) return [];
+
+            const palavras = termoBase.split(/\s+/).filter(w => w.length >= 2);
+            const chaveBusca = palavras.length > 0 ? palavras[0] : termoBase;
+
+            return estado.produtos
+                .filter(p => {
+                    const nomeProd = norm(p.nome);
+                    const marcaProd = norm(p.marca);
+                    return nomeProd.includes(chaveBusca) || marcaProd.includes(chaveBusca) || chaveBusca.includes(nomeProd);
+                })
+                .sort((a, b) => {
+                    const precoA = Number((a.precosMercados && a.precosMercados[estado.mercadoAtivo]) || 0);
+                    const precoB = Number((b.precosMercados && b.precosMercados[estado.mercadoAtivo]) || 0);
+                    if (precoA > 0 && precoB > 0 && precoA !== precoB) return precoA - precoB;
+                    if (precoA > 0 && precoB === 0) return -1;
+                    if (precoB > 0 && precoA === 0) return 1;
+                    return compararTextoPtBr(a.marca, b.marca);
+                });
+        }
+
+        function alternarPainelMarcasItem(uid) {
+            itensExpandidosMarca[uid] = !itensExpandidosMarca[uid];
+            renderizarListaCompras();
+            lucide.createIcons();
+        }
+
+        function vincularProdutoCadastradoAoItem(uid, produtoId) {
+            const item = estado.listaCompras.find(i => i.uid === uid);
+            const prod = estado.produtos.find(p => p.id === produtoId);
+            if (!item || !prod) return;
+
+            if (!item.termoBusca) {
+                item.termoBusca = item.nome;
+            }
+            item.produtoId = prod.id;
+            item.nome = prod.nome;
+            item.marca = prod.marca || 'Genérico';
+            item.categoria = prod.categoria || 'Mercearia';
+            item.unidade = prod.unidade || 'un';
+            item.generico = false;
+
+            const precoNoMercado = (prod.precosMercados && prod.precosMercados[estado.mercadoAtivo]) || 0;
+            if (Number(precoNoMercado) > 0) {
+                item.preco = Number(precoNoMercado);
+            }
+
+            itensExpandidosMarca[uid] = false;
+            salvarDados();
+            atualizarInterfaceCompleta();
+            mostrarToast('Marca escolhida: ' + prod.nome + ' (' + item.marca + ')!');
         }
 
         function adicionarProdutoNaLista(produtoId) {
@@ -2060,6 +2166,53 @@
                 ? Number(item.qtde || 0).toLocaleString('pt-BR', { minimumFractionDigits: 0, maximumFractionDigits: 3 })
                 : String(item.qtde || 1);
 
+            const opcoesMarca = buscarOpcoesCadastradasParaItem(item);
+            const painelAberto = Boolean(itensExpandidosMarca[item.uid]);
+            const semMarcaDefinida = Boolean(item.generico || !item.marca);
+
+            const badgeMarcaHtml = semMarcaDefinida
+                ? '<button type="button" onclick="alternarPainelMarcasItem(\'' + item.uid + '\')" class="px-2.5 py-0.5 rounded-lg text-xs font-black tracking-wide bg-amber-100 text-amber-900 border border-amber-300 flex items-center gap-1">' +
+                    '<span>Escolher marca (' + opcoesMarca.length + ')</span>' +
+                    '<i data-lucide="' + (painelAberto ? 'chevron-up' : 'chevron-down') + '" class="w-3.5 h-3.5"></i>' +
+                  '</button>'
+                : '<button type="button" onclick="alternarPainelMarcasItem(\'' + item.uid + '\')" title="Ver ou trocar marca disponível no mercado" class="px-2.5 py-0.5 rounded-lg text-xs font-black tracking-wide text-white shadow-2xs flex items-center gap-1" style="background-color: var(--cor-secundaria);">' +
+                    '<span>' + item.marca + '</span>' +
+                    '<i data-lucide="' + (painelAberto ? 'chevron-up' : 'chevron-down') + '" class="w-3.5 h-3.5"></i>' +
+                  '</button>';
+
+            let painelMarcasHtml = '';
+            if (painelAberto) {
+                const listaOpcoesHtml = opcoesMarca.length === 0
+                    ? '<div class="text-[11px] opacity-70 py-1">Nenhuma marca cadastrada encontrada para "' + (item.termoBusca || item.nome) + '".</div>'
+                    : opcoesMarca.map(op => {
+                        const precoOp = Number((op.precosMercados && op.precosMercados[estado.mercadoAtivo]) || 0);
+                        const selecionado = op.id === item.produtoId;
+                        return '<button type="button" onclick="vincularProdutoCadastradoAoItem(\'' + item.uid + '\', \'' + op.id + '\')" ' +
+                            'class="w-full p-2 rounded-xl border text-left flex items-center justify-between gap-2 transition-all ' +
+                            (selecionado ? 'bg-emerald-50 border-emerald-400' : 'bg-white border-gray-200 hover:border-gray-400') + '">' +
+                            '<div class="min-w-0 flex-1">' +
+                                '<div class="flex items-center gap-1.5 flex-wrap">' +
+                                    '<span class="px-2 py-0.5 rounded-md text-[11px] font-black text-white" style="background-color: var(--cor-secundaria);">' + (op.marca || 'Genérico') + '</span>' +
+                                    '<span class="text-xs font-bold truncate">' + op.nome + '</span>' +
+                                    (op.favorito ? '<i data-lucide="star" class="w-3 h-3 fill-amber-400 text-amber-500 shrink-0"></i>' : '') +
+                                '</div>' +
+                            '</div>' +
+                            '<div class="flex items-center gap-1.5 shrink-0">' +
+                                '<span class="text-xs font-black" style="color: var(--cor-primaria);">' + (precoOp > 0 ? formatarMoeda(precoOp) : 'Sem preço') + '</span>' +
+                                '<span class="px-2 py-1 rounded-lg text-[10px] font-extrabold text-white" style="background-color: var(--cor-escura);">' + (selecionado ? 'Atual' : 'Pegar') + '</span>' +
+                            '</div>' +
+                        '</button>';
+                    }).join('');
+
+                painelMarcasHtml = '<div class="mt-2.5 p-2.5 rounded-2xl bg-gray-50 border border-gray-200 space-y-1.5">' +
+                    '<div class="flex items-center justify-between gap-2">' +
+                        '<span class="text-[11px] font-extrabold uppercase opacity-70">Marcas cadastradas (' + estado.mercadoAtivo + '):</span>' +
+                        '<button type="button" onclick="abrirModalProduto(null, \'' + String(item.termoBusca || item.nome).replace(/'/g, "\\'") + ' \', false)" class="text-[11px] font-extrabold underline" style="color: var(--cor-primaria);">+ Cadastrar outra marca</button>' +
+                    '</div>' +
+                    '<div class="space-y-1.5 max-h-48 overflow-y-auto">' + listaOpcoesHtml + '</div>' +
+                '</div>';
+            }
+
             return '<div class="bg-white rounded-3xl p-3.5 sm:p-4 shadow-xs border transition-all ' + (item.pego ? 'border-emerald-300 bg-emerald-50/30' : 'border-black/5') + '">' +
                 '<div class="flex items-start justify-between gap-2">' +
                     '<button type="button" onclick="alternarItemPego(\'' + item.uid + '\')" class="mt-0.5 w-7 h-7 rounded-full border-2 flex items-center justify-center shrink-0 transition-all ' +
@@ -2073,12 +2226,15 @@
                             (prod ? '<button type="button" onclick="alternarFavoritoProduto(\'' + prod.id + '\')" class="p-0.5"><i data-lucide="star" class="w-3.5 h-3.5 ' + (isFav ? 'fill-amber-400 text-amber-500' : 'text-gray-300') + '"></i></button>' : '') +
                         '</div>' +
                         '<div class="flex items-center gap-2 flex-wrap mt-1">' +
-                            '<span class="px-2.5 py-0.5 rounded-lg text-xs font-black tracking-wide text-white shadow-2xs" style="background-color: var(--cor-secundaria);">' + (item.marca || 'Genérico') + '</span>' +
+                            badgeMarcaHtml +
                             '<span class="text-xs font-normal opacity-60">' + item.categoria + '</span>' +
                         '</div>' +
                     '</div>' +
 
                     '<div class="flex items-center gap-1 shrink-0">' +
+                        '<button type="button" onclick="alternarPainelMarcasItem(\'' + item.uid + '\')" title="Ver marcas disponíveis" class="p-1.5 rounded-xl border border-gray-200 text-gray-700 hover:bg-gray-100">' +
+                            '<i data-lucide="' + (painelAberto ? 'chevron-up' : 'chevron-down') + '" class="w-4 h-4"></i>' +
+                        '</button>' +
                         '<button type="button" onclick="editarProdutoDoItemLista(\'' + item.uid + '\')" title="Editar produto" class="p-1.5 rounded-xl text-gray-500 hover:text-gray-900 hover:bg-gray-100">' +
                             '<i data-lucide="edit-3" class="w-4 h-4"></i>' +
                         '</button>' +
@@ -2090,6 +2246,8 @@
                         '</button>' +
                     '</div>' +
                 '</div>' +
+
+                painelMarcasHtml +
 
                 '<div class="mt-3 pt-2.5 border-t border-gray-100 flex flex-wrap items-center justify-between gap-2">' +
                     '<div class="flex items-center gap-1 bg-gray-100 rounded-xl p-1">' +
@@ -2988,4 +3146,3 @@
     </script>
 </body>
 </html>
-.::::DEUS SEJA LOUVADO::::.
