@@ -413,11 +413,12 @@
                 </div>
 
                 <!-- Últimas Compras Finalizadas -->
-                <div class="bg-white rounded-3xl p-5 shadow-sm border border-black/5">
-                    <div class="flex items-center justify-between mb-3">
+                <div class="bg-white rounded-3xl p-5 shadow-sm border border-black/5 space-y-3">
+                    <div class="flex items-center justify-between">
                         <h3 class="text-base font-black">Histórico Recente de Compras</h3>
                         <span class="text-xs opacity-60 font-semibold">Últimas compras fechadas</span>
                     </div>
+                    <div id="resumo-mensal-compras" class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1"></div>
                     <div id="lista-historico-inicio" class="space-y-2.5"></div>
                 </div>
             </section>
@@ -592,114 +593,25 @@
     </div>
 
     <!-- =====================================================================
-         MODAL: CADASTRAR / EDITAR PRODUTO
-    ====================================================================== -->
-    <div id="modal-produto" class="hidden fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-3 sm:p-4 overflow-y-auto">
-        <div class="bg-white w-full max-w-lg rounded-3xl shadow-2xl overflow-hidden my-auto fade-in">
-            <div class="px-5 py-4 text-white flex items-center justify-between" style="background-color: var(--cor-escura);">
-                <h3 id="titulo-modal-produto" class="text-base font-black">Cadastrar Produto</h3>
-                <button type="button" onclick="fecharModal('modal-produto')" class="p-1.5 rounded-xl bg-white/10 hover:bg-white/20">
-                    <i data-lucide="x" class="w-4 h-4"></i>
-                </button>
-            </div>
-
-            <form onsubmit="salvarProdutoFormulario(event)" class="p-5 space-y-3.5 max-h-[82vh] overflow-y-auto">
-                <input type="hidden" id="prod-id-edicao">
-                <input type="hidden" id="prod-adicionar-lista-apos" value="0">
-
-                <div class="flex items-end gap-2">
-                    <div class="flex-1">
-                        <label class="block text-xs font-extrabold uppercase opacity-70 mb-1">Nome do Produto *</label>
-                        <input type="text" id="prod-nome" required placeholder="Ex: Arroz Branco 5kg" class="w-full px-3.5 py-2.5 rounded-2xl border-2 border-gray-200 text-sm font-bold focus:outline-none focus:border-[var(--cor-primaria)]">
-                    </div>
-                    <button type="button" onclick="toggleFavoritoNoModal()" id="btn-fav-modal" title="Marcar como favorito" class="p-3 rounded-2xl border-2 border-gray-200 bg-gray-50">
-                        <i data-lucide="star" id="icon-fav-modal" class="w-5 h-5 text-gray-400"></i>
-                    </button>
-                </div>
-
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                    <div>
-                        <label class="block text-xs font-extrabold uppercase opacity-70 mb-1">Marca</label>
-                        <input type="text" id="prod-marca" placeholder="Ex: Camil, Nestlé..." class="w-full px-3.5 py-2.5 rounded-2xl border-2 border-gray-200 text-sm font-bold focus:outline-none focus:border-[var(--cor-primaria)]">
-                    </div>
-                    <div>
-                        <label class="block text-xs font-extrabold uppercase opacity-70 mb-1">Categoria</label>
-                        <select id="prod-categoria" class="w-full px-3.5 py-2.5 rounded-2xl border-2 border-gray-200 text-sm font-bold bg-white focus:outline-none focus:border-[var(--cor-primaria)]"></select>
-                    </div>
-                </div>
-
-                <div class="grid grid-cols-2 gap-3">
-                    <div>
-                        <label class="block text-xs font-extrabold uppercase opacity-70 mb-1">Qtde Padrão</label>
-                        <input type="number" step="0.001" min="0.001" id="prod-qtde" value="1" class="w-full px-3.5 py-2.5 rounded-2xl border-2 border-gray-200 text-sm font-bold focus:outline-none focus:border-[var(--cor-primaria)]">
-                    </div>
-                    <div>
-                        <label class="block text-xs font-extrabold uppercase opacity-70 mb-1">Unidade</label>
-                        <select id="prod-unidade" class="w-full px-3.5 py-2.5 rounded-2xl border-2 border-gray-200 text-sm font-bold bg-white focus:outline-none focus:border-[var(--cor-primaria)]">
-                            <option value="un">un (Unidade)</option>
-                            <option value="pct">pct (Pacote)</option>
-                            <option value="kg">kg (Quilo)</option>
-                            <option value="g">g (Gramas)</option>
-                            <option value="L">L (Litro)</option>
-                            <option value="ml">ml (Mililitros)</option>
-                            <option value="cx">cx (Caixa)</option>
-                        </select>
-                    </div>
-                </div>
-
-                <div class="pt-2 border-t border-gray-100">
-                    <label class="block text-xs font-extrabold uppercase opacity-70 mb-2">Preços por Supermercado (R$)</label>
-                    <div id="container-precos-mercados-modal" class="space-y-2 max-h-44 overflow-y-auto pr-1"></div>
-                </div>
-
-                <div class="pt-3 flex items-center justify-end gap-2">
-                    <button type="button" onclick="fecharModal('modal-produto')" class="px-4 py-2.5 rounded-2xl border-2 border-gray-200 text-xs font-extrabold">Cancelar</button>
-                    <button type="submit" class="px-5 py-2.5 rounded-2xl text-white text-xs font-extrabold shadow-md" style="background-color: var(--cor-primaria);">Salvar Produto</button>
-                </div>
-            </form>
-        </div>
-    </div>
-
-    <!-- =====================================================================
-         MODAL: GERENCIAR CATEGORIAS
-    ====================================================================== -->
-    <div id="modal-categorias" class="hidden fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4">
-        <div class="bg-white w-full max-w-md rounded-3xl shadow-2xl overflow-hidden fade-in">
-            <div class="px-5 py-4 text-white flex items-center justify-between" style="background-color: var(--cor-secundaria);">
-                <h3 class="text-base font-black">Gerenciar Categorias</h3>
-                <button type="button" onclick="fecharModal('modal-categorias')" class="p-1.5 rounded-xl bg-white/10 hover:bg-white/20">
-                    <i data-lucide="x" class="w-4 h-4"></i>
-                </button>
-            </div>
-            <div class="p-5 space-y-4">
-                <form onsubmit="adicionarNovaCategoria(event)" class="flex gap-2">
-                    <input type="text" id="input-nova-categoria" required placeholder="Nova categoria (ex: Pet Shop)" class="flex-1 px-3.5 py-2.5 rounded-2xl border-2 border-gray-200 text-sm font-bold focus:outline-none focus:border-[var(--cor-primaria)]">
-                    <button type="submit" class="px-4 py-2.5 rounded-2xl text-white text-xs font-extrabold" style="background-color: var(--cor-primaria);">Adicionar</button>
-                </form>
-                <div id="lista-categorias-modal" class="max-h-64 overflow-y-auto divide-y divide-gray-100 border border-gray-200 rounded-2xl"></div>
-            </div>
-        </div>
-    </div>
-
-    <!-- =====================================================================
-         MODAL: NOVO SUPERMERCADO
+         MODAL: NOVO / EDITAR SUPERMERCADO
     ====================================================================== -->
     <div id="modal-mercado" class="hidden fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4">
         <div class="bg-white w-full max-w-sm rounded-3xl shadow-2xl overflow-hidden fade-in">
             <div class="px-5 py-4 text-white flex items-center justify-between" style="background-color: var(--cor-escura);">
-                <h3 class="text-base font-black">Novo Supermercado</h3>
+                <h3 id="titulo-modal-mercado" class="text-base font-black">Novo Supermercado</h3>
                 <button type="button" onclick="fecharModal('modal-mercado')" class="p-1.5 rounded-xl bg-white/10 hover:bg-white/20">
                     <i data-lucide="x" class="w-4 h-4"></i>
                 </button>
             </div>
             <form onsubmit="salvarNovoMercado(event)" class="p-5 space-y-4">
+                <input type="hidden" id="mercado-nome-original-edicao">
                 <div>
                     <label class="block text-xs font-extrabold uppercase opacity-70 mb-1">Nome do Supermercado</label>
                     <input type="text" id="input-nome-novo-mercado" required placeholder="Ex: Carrefour, Assaí..." class="w-full px-3.5 py-2.5 rounded-2xl border-2 border-gray-200 text-sm font-bold focus:outline-none focus:border-[var(--cor-primaria)]">
                 </div>
                 <div class="flex justify-end gap-2">
                     <button type="button" onclick="fecharModal('modal-mercado')" class="px-4 py-2.5 rounded-2xl border-2 border-gray-200 text-xs font-extrabold">Cancelar</button>
-                    <button type="submit" class="px-5 py-2.5 rounded-2xl text-white text-xs font-extrabold" style="background-color: var(--cor-primaria);">Cadastrar</button>
+                    <button type="submit" id="btn-salvar-mercado" class="px-5 py-2.5 rounded-2xl text-white text-xs font-extrabold" style="background-color: var(--cor-primaria);">Cadastrar</button>
                 </div>
             </form>
         </div>
@@ -884,7 +796,7 @@
         // =========================================================================
         // 0. CONSTANTES GLOBAIS & VERSÃO
         // =========================================================================
-        const APP_VERSION = 'v19122026-2';
+        const APP_VERSION = 'v20122026-1';
         const FIREBASE_DB_URL = 'https://lista-de-compras-9b4c9-default-rtdb.firebaseio.com';
         let editandoCampoMoeda = false;
         let deferredPromptPWA = null;
@@ -939,8 +851,16 @@
         let itensEditandoCompraTemp = [];
 
         // =========================================================================
-        // 1. UTILITÁRIOS (ORDENAÇÃO ALFABÉTICA, MOEDA REAL & CONVERSORES)
+        // 1. UTILITÁRIOS (ORDENAÇÃO ALFABÉTICA, BUSCA SEM ACENTO, MOEDA REAL)
         // =========================================================================
+        function normalizarTextoBusca(texto) {
+            return String(texto || '')
+                .toLowerCase()
+                .normalize('NFD')
+                .replace(/[\u0300-\u036f]/g, '')
+                .trim();
+        }
+
         function compararTextoPtBr(a, b) {
             return String(a || '').localeCompare(String(b || ''), 'pt-BR', { sensitivity: 'base' });
         }
@@ -1613,14 +1533,29 @@
             const mercadosOrdenados = [...estado.supermercados].sort(compararTextoPtBr);
             gridMercados.innerHTML = mercadosOrdenados.map(m => {
                 const ativo = m === estado.mercadoAtivo;
-                return '<button type="button" onclick="alterarMercadoAtivo(\'' + m.replace(/'/g, "\\'") + '\')" ' +
-                    'class="px-4 py-2.5 rounded-2xl border-2 text-xs font-extrabold flex items-center gap-2 transition-all ' +
-                    (ativo ? 'text-white shadow-md scale-[1.02]' : 'bg-white border-gray-200 hover:border-gray-400') + '" ' +
+                const mEsc = m.replace(/'/g, "\\'");
+                return '<div class="inline-flex items-center rounded-2xl border-2 transition-all overflow-hidden ' +
+                    (ativo ? 'text-white shadow-md scale-[1.01]' : 'bg-white border-gray-200 hover:border-gray-400') + '" ' +
                     (ativo ? 'style="background-color: var(--cor-primaria); border-color: var(--cor-primaria);"' : '') + '>' +
-                    '<i data-lucide="store" class="w-4 h-4"></i> ' + m +
-                    (ativo ? ' <span class="px-1.5 py-0.5 rounded-md bg-black/25 text-[10px]">Ativo</span>' : '') +
-                    '</button>';
+                    '<button type="button" onclick="alterarMercadoAtivo(\'' + mEsc + '\')" ' +
+                        'class="pl-3.5 pr-2.5 py-2.5 text-xs font-extrabold flex items-center gap-2">' +
+                        '<i data-lucide="store" class="w-4 h-4"></i> ' + m +
+                        (ativo ? ' <span class="px-1.5 py-0.5 rounded-md bg-black/25 text-[10px]">Ativo</span>' : '') +
+                    '</button>' +
+                    '<div class="flex items-center pr-1.5 gap-0.5 border-l ' + (ativo ? 'border-white/20' : 'border-gray-200') + ' pl-1">' +
+                        '<button type="button" onclick="abrirModalEditarMercado(\'' + mEsc + '\')" title="Editar supermercado" ' +
+                            'class="p-1.5 rounded-xl transition-colors ' + (ativo ? 'hover:bg-white/20 text-white' : 'hover:bg-gray-100 text-gray-600') + '">' +
+                            '<i data-lucide="edit-3" class="w-3.5 h-3.5"></i>' +
+                        '</button>' +
+                        '<button type="button" onclick="excluirSupermercado(\'' + mEsc + '\')" title="Excluir supermercado" ' +
+                            'class="p-1.5 rounded-xl transition-colors ' + (ativo ? 'hover:bg-black/25 text-white' : 'hover:bg-red-50 text-red-600') + '">' +
+                            '<i data-lucide="trash-2" class="w-3.5 h-3.5"></i>' +
+                        '</button>' +
+                    '</div>' +
+                '</div>';
             }).join('');
+
+            renderizarResumoMensalCompras();
 
             const histEl = document.getElementById('lista-historico-inicio');
             if (!estado.historicoCompras || estado.historicoCompras.length === 0) {
@@ -1647,6 +1582,49 @@
                     '</div>';
                 }).join('');
             }
+        }
+
+        function renderizarResumoMensalCompras() {
+            const cont = document.getElementById('resumo-mensal-compras');
+            if (!cont) return;
+
+            if (!estado.historicoCompras || estado.historicoCompras.length === 0) {
+                cont.innerHTML = '';
+                return;
+            }
+
+            const mesesNomes = ['Jan', 'Fev', 'Mar', 'Abr', 'Mai', 'Jun', 'Jul', 'Ago', 'Set', 'Out', 'Nov', 'Dez'];
+            const mapaMeses = {};
+
+            estado.historicoCompras.forEach(h => {
+                const dt = h.data ? new Date(h.data) : new Date();
+                if (isNaN(dt.getTime())) return;
+                const ano = dt.getFullYear();
+                const mesIdx = dt.getMonth();
+                const chave = ano + '-' + String(mesIdx + 1).padStart(2, '0');
+                if (!mapaMeses[chave]) {
+                    mapaMeses[chave] = {
+                        chave,
+                        rotulo: mesesNomes[mesIdx] + '/' + ano,
+                        total: 0,
+                        qtdCompras: 0
+                    };
+                }
+                mapaMeses[chave].total += Number(h.total) || 0;
+                mapaMeses[chave].qtdCompras += 1;
+            });
+
+            const listaMeses = Object.values(mapaMeses).sort((a, b) => b.chave.localeCompare(a.chave));
+            cont.innerHTML = listaMeses.map((m, idx) =>
+                '<div class="px-3.5 py-2.5 rounded-2xl border shrink-0 ' + (idx === 0 ? 'text-white border-transparent shadow-xs' : 'bg-gray-50 border-gray-200') + '" ' +
+                    (idx === 0 ? 'style="background-color: var(--cor-secundaria);"' : '') + '>' +
+                    '<div class="flex items-center justify-between gap-3">' +
+                        '<span class="text-[11px] font-extrabold uppercase opacity-85">' + m.rotulo + '</span>' +
+                        '<span class="text-[10px] font-bold px-1.5 py-0.5 rounded-md ' + (idx === 0 ? 'bg-black/25' : 'bg-gray-200/80') + '">' + m.qtdCompras + (m.qtdCompras === 1 ? ' compra' : ' compras') + '</span>' +
+                    '</div>' +
+                    '<div class="text-sm font-black mt-0.5">' + formatarMoeda(m.total) + '</div>' +
+                '</div>'
+            ).join('');
         }
 
         function obterCompraHistoricoPorId(compraId) {
@@ -1898,15 +1876,64 @@
         }
 
         function abrirModalNovoMercado() {
+            document.getElementById('titulo-modal-mercado').textContent = 'Novo Supermercado';
+            document.getElementById('btn-salvar-mercado').textContent = 'Cadastrar';
+            document.getElementById('mercado-nome-original-edicao').value = '';
             document.getElementById('input-nome-novo-mercado').value = '';
             document.getElementById('modal-mercado').classList.remove('hidden');
             setTimeout(() => document.getElementById('input-nome-novo-mercado').focus(), 60);
         }
 
+        function abrirModalEditarMercado(nomeAtual) {
+            document.getElementById('titulo-modal-mercado').textContent = 'Editar Supermercado';
+            document.getElementById('btn-salvar-mercado').textContent = 'Salvar';
+            document.getElementById('mercado-nome-original-edicao').value = nomeAtual;
+            document.getElementById('input-nome-novo-mercado').value = nomeAtual;
+            document.getElementById('modal-mercado').classList.remove('hidden');
+            setTimeout(() => {
+                const inp = document.getElementById('input-nome-novo-mercado');
+                inp.focus();
+                inp.select();
+            }, 60);
+        }
+
         function salvarNovoMercado(e) {
             e.preventDefault();
+            const nomeOriginal = String(document.getElementById('mercado-nome-original-edicao').value || '').trim();
             const nome = String(document.getElementById('input-nome-novo-mercado').value || '').trim();
             if (!nome) return;
+
+            if (nomeOriginal) {
+                const idx = estado.supermercados.indexOf(nomeOriginal);
+                if (idx !== -1) {
+                    if (nome !== nomeOriginal && estado.supermercados.some(m => compararTextoPtBr(m, nome) === 0)) {
+                        estado.supermercados.splice(idx, 1);
+                    } else {
+                        estado.supermercados[idx] = nome;
+                    }
+                    estado.supermercados.sort(compararTextoPtBr);
+                }
+
+                estado.produtos.forEach(p => {
+                    if (p.precosMercados && p.precosMercados[nomeOriginal] !== undefined) {
+                        if (nome !== nomeOriginal) {
+                            p.precosMercados[nome] = p.precosMercados[nomeOriginal];
+                            delete p.precosMercados[nomeOriginal];
+                        }
+                    }
+                });
+
+                if (estado.mercadoAtivo === nomeOriginal) {
+                    estado.mercadoAtivo = nome;
+                }
+
+                fecharModal('modal-mercado');
+                salvarDados();
+                atualizarInterfaceCompleta();
+                mostrarToast('Supermercado atualizado para "' + nome + '"!');
+                return;
+            }
+
             if (!estado.supermercados.some(m => compararTextoPtBr(m, nome) === 0)) {
                 estado.supermercados.push(nome);
                 estado.supermercados.sort(compararTextoPtBr);
@@ -1916,6 +1943,27 @@
             salvarDados();
             atualizarInterfaceCompleta();
             mostrarToast('Supermercado "' + nome + '" adicionado!');
+        }
+
+        function excluirSupermercado(nomeMercado) {
+            if (estado.supermercados.length <= 1) {
+                mostrarToast('Mantenha pelo menos um supermercado cadastrado.');
+                return;
+            }
+
+            abrirConfirmacao(
+                'Excluir Supermercado',
+                'Deseja realmente excluir o supermercado "' + nomeMercado + '"?',
+                () => {
+                    estado.supermercados = estado.supermercados.filter(m => m !== nomeMercado);
+                    if (estado.mercadoAtivo === nomeMercado) {
+                        estado.mercadoAtivo = estado.supermercados[0];
+                    }
+                    salvarDados();
+                    atualizarInterfaceCompleta();
+                    mostrarToast('Supermercado "' + nomeMercado + '" excluído!');
+                }
+            );
         }
 
         // =========================================================================
@@ -1970,11 +2018,11 @@
                 return;
             }
 
-            const termoLower = termo.toLowerCase();
+            const termoNorm = normalizarTextoBusca(termo);
             const similares = estado.produtos
                 .filter(p =>
-                    String(p.nome || '').toLowerCase().includes(termoLower) ||
-                    String(p.marca || '').toLowerCase().includes(termoLower)
+                    normalizarTextoBusca(p.nome).includes(termoNorm) ||
+                    normalizarTextoBusca(p.marca).includes(termoNorm)
                 )
                 .sort((a, b) => compararTextoPtBr(a.nome, b.nome))
                 .slice(0, 12);
@@ -2409,12 +2457,12 @@
                     '</button>';
             }).join('');
 
-            const termo = String(document.getElementById('input-busca-catalogo').value || '').trim().toLowerCase();
+            const termoNorm = normalizarTextoBusca(document.getElementById('input-busca-catalogo').value);
             let filtrados = estado.produtos.filter(p => {
-                const bateTexto = !termo ||
-                    String(p.nome || '').toLowerCase().includes(termo) ||
-                    String(p.marca || '').toLowerCase().includes(termo) ||
-                    String(p.categoria || '').toLowerCase().includes(termo);
+                const bateTexto = !termoNorm ||
+                    normalizarTextoBusca(p.nome).includes(termoNorm) ||
+                    normalizarTextoBusca(p.marca).includes(termoNorm) ||
+                    normalizarTextoBusca(p.categoria).includes(termoNorm);
 
                 if (!bateTexto) return false;
                 if (estado.filtroCategoriaCatalogo === 'Todas') return true;
