@@ -144,7 +144,7 @@
 
             <div class="pt-3 border-t border-gray-100 flex items-center justify-between text-[11px] opacity-60">
                 <span>Sincronizado em tempo real</span>
-                <span class="font-mono font-bold">v23122026-7</span>
+                <span class="font-mono font-bold">v23122026-8</span>
             </div>
         </div>
     </div>
@@ -195,20 +195,18 @@
                                         <span class="block text-[10px] opacity-60">Vermelho & Roxo</span>
                                     </div>
                                     <div class="flex -space-x-1">
-                                        <span class="w-4 h-4 rounded-full border border-white" style="background:#CE1126"></span>
-                                        <span class="w-4 h-4 rounded-full border border-white" style="background:#562B73"></span>
-                                        <span class="w-4 h-4 rounded-full border border-white" style="background:#1C1B1E"></span>
+                                        <span class="w-3.5 h-3.5 rounded-full bg-[#CE1126]"></span>
+                                        <span class="w-3.5 h-3.5 rounded-full bg-[#562B73]"></span>
                                     </div>
                                 </button>
                                 <button type="button" onclick="selecionarPaleta('elegante')" data-paleta-btn="elegante" class="w-full p-2 rounded-xl border border-gray-200 hover:border-gray-400 flex items-center justify-between text-left">
                                     <div>
                                         <span class="block text-xs font-extrabold">2. Rosé & Petróleo</span>
-                                        <span class="block text-[10px] opacity-60">Suave & Elegante</span>
+                                        <span class="block text-[10px] opacity-60">Suave & Sofisticado</span>
                                     </div>
                                     <div class="flex -space-x-1">
-                                        <span class="w-4 h-4 rounded-full border border-white" style="background:#B56576"></span>
-                                        <span class="w-4 h-4 rounded-full border border-white" style="background:#6D597A"></span>
-                                        <span class="w-4 h-4 rounded-full border border-white" style="background:#355070"></span>
+                                        <span class="w-3.5 h-3.5 rounded-full bg-[#B56576]"></span>
+                                        <span class="w-3.5 h-3.5 rounded-full bg-[#355070]"></span>
                                     </div>
                                 </button>
                                 <button type="button" onclick="selecionarPaleta('turquesa')" data-paleta-btn="turquesa" class="w-full p-2 rounded-xl border border-gray-200 hover:border-gray-400 flex items-center justify-between text-left">
@@ -217,9 +215,8 @@
                                         <span class="block text-[10px] opacity-60">Fresco & Moderno</span>
                                     </div>
                                     <div class="flex -space-x-1">
-                                        <span class="w-4 h-4 rounded-full border border-white" style="background:#2EC4B6"></span>
-                                        <span class="w-4 h-4 rounded-full border border-white" style="background:#5B2A86"></span>
-                                        <span class="w-4 h-4 rounded-full border border-white" style="background:#0B1320"></span>
+                                        <span class="w-3.5 h-3.5 rounded-full bg-[#2EC4B6]"></span>
+                                        <span class="w-3.5 h-3.5 rounded-full bg-[#5B2A86]"></span>
                                     </div>
                                 </button>
                                 <button type="button" onclick="selecionarPaleta('vibrante')" data-paleta-btn="vibrante" class="w-full p-2 rounded-xl border border-gray-200 hover:border-gray-400 flex items-center justify-between text-left">
@@ -228,56 +225,53 @@
                                         <span class="block text-[10px] opacity-60">Alto Contraste</span>
                                     </div>
                                     <div class="flex -space-x-1">
-                                        <span class="w-4 h-4 rounded-full border border-white" style="background:#FF0A8F"></span>
-                                        <span class="w-4 h-4 rounded-full border border-white" style="background:#06D6A0"></span>
-                                        <span class="w-4 h-4 rounded-full border border-white" style="background:#1B1B3A"></span>
+                                        <span class="w-3.5 h-3.5 rounded-full bg-[#FF0A8F]"></span>
+                                        <span class="w-3.5 h-3.5 rounded-full bg-[#06D6A0]"></span>
                                     </div>
                                 </button>
                             </div>
                         </div>
                     </div>
 
-                    <!-- Resumo Carrinho Header -->
-                    <button type="button" onclick="mudarAba('carrinho')" class="flex items-center gap-2 bg-black/25 hover:bg-black/35 px-3 py-2 rounded-xl border border-white/15 transition-all">
+                    <!-- Resumo Carrinho Topo -->
+                    <button type="button" onclick="mudarAba('carrinho')" class="flex items-center gap-2 px-3 py-2 rounded-xl bg-white/15 hover:bg-white/25 border border-white/20 active:scale-95 transition-all">
                         <div class="relative">
                             <i data-lucide="shopping-cart" class="w-4 h-4"></i>
-                            <span id="badge-carrinho-count" class=" -top-2 -right-2 absolute w-4 h-4 rounded-full bg-white text-gray-900 text-[10px] font-black flex items-center justify-center">0</span>
+                            <span id="badge-carrinho-count" class="absolute -top-2 -right-2 px-1.5 py-0.2 rounded-full bg-amber-400 text-gray-950 text-[10px] font-black">0</span>
                         </div>
                         <span id="total-header" class="text-xs sm:text-sm font-black">R$ 0,00</span>
                     </button>
 
                     <!-- Trocar Senha -->
-                    <button type="button" onclick="abrirModalTrocarSenha()" title="Trocar Senha" class="p-2.5 rounded-xl bg-white/15 hover:bg-white/25 border border-white/15 transition-colors">
+                    <button type="button" onclick="abrirModalTrocarSenha()" title="Trocar Senha" class="p-2.5 rounded-xl bg-white/10 hover:bg-white/20 border border-white/15 transition-colors">
                         <i data-lucide="key-round" class="w-4 h-4"></i>
                     </button>
 
                     <!-- Sair -->
-                    <button type="button" onclick="sairDaConta()" title="Sair da conta" class="p-2.5 rounded-xl bg-white/15 hover:bg-white/25 border border-white/15 transition-colors">
+                    <button type="button" onclick="sairDaConta()" title="Sair da conta" class="p-2.5 rounded-xl bg-white/10 hover:bg-red-500/80 border border-white/15 transition-colors">
                         <i data-lucide="log-out" class="w-4 h-4"></i>
                     </button>
                 </div>
             </div>
 
-            <!-- BARRA DE NAVEGAÇÃO (4 ABAS - SEM COMPARATIVO) -->
-            <nav class="bg-black/20 border-t border-white/10">
-                <div class="max-w-5xl mx-auto px-2 flex items-center justify-around overflow-x-auto no-scrollbar">
-                    <button type="button" onclick="mudarAba('inicio')" data-tab="inicio" class="tab-btn flex-1 py-2.5 px-3 text-xs font-extrabold flex items-center justify-center gap-1.5 border-b-2 border-white text-white whitespace-nowrap">
-                        <i data-lucide="layout-dashboard" class="w-4 h-4"></i>
-                        <span>Início</span>
-                    </button>
-                    <button type="button" onclick="mudarAba('lista')" data-tab="lista" class="tab-btn flex-1 py-2.5 px-3 text-xs font-bold flex items-center justify-center gap-1.5 border-b-2 border-transparent text-white/75 hover:text-white whitespace-nowrap">
-                        <i data-lucide="list-checks" class="w-4 h-4"></i>
-                        <span>Lista</span>
-                    </button>
-                    <button type="button" onclick="mudarAba('produtos')" data-tab="produtos" class="tab-btn flex-1 py-2.5 px-3 text-xs font-bold flex items-center justify-center gap-1.5 border-b-2 border-transparent text-white/75 hover:text-white whitespace-nowrap">
-                        <i data-lucide="package" class="w-4 h-4"></i>
-                        <span>Cadastros</span>
-                    </button>
-                    <button type="button" onclick="mudarAba('carrinho')" data-tab="carrinho" class="tab-btn flex-1 py-2.5 px-3 text-xs font-bold flex items-center justify-center gap-1.5 border-b-2 border-transparent text-white/75 hover:text-white whitespace-nowrap">
-                        <i data-lucide="receipt" class="w-4 h-4"></i>
-                        <span>Carrinho</span>
-                    </button>
-                </div>
+            <!-- BARRA DE NAVEGAÇÃO POR ABAS -->
+            <nav class="max-w-5xl mx-auto px-2 sm:px-5 flex items-center gap-1 overflow-x-auto no-scrollbar border-t border-white/10">
+                <button type="button" onclick="mudarAba('inicio')" data-tab="inicio" class="tab-btn flex-1 py-2.5 px-3 text-xs font-extrabold border-b-2 border-white text-white flex items-center justify-center gap-1.5 whitespace-nowrap">
+                    <i data-lucide="layout-dashboard" class="w-4 h-4"></i>
+                    <span>Início</span>
+                </button>
+                <button type="button" onclick="mudarAba('lista')" data-tab="lista" class="tab-btn flex-1 py-2.5 px-3 text-xs font-bold border-b-2 border-transparent text-white/75 flex items-center justify-center gap-1.5 whitespace-nowrap">
+                    <i data-lucide="list-checks" class="w-4 h-4"></i>
+                    <span>Lista</span>
+                </button>
+                <button type="button" onclick="mudarAba('produtos')" data-tab="produtos" class="tab-btn flex-1 py-2.5 px-3 text-xs font-bold border-b-2 border-transparent text-white/75 flex items-center justify-center gap-1.5 whitespace-nowrap">
+                    <i data-lucide="package" class="w-4 h-4"></i>
+                    <span>Cadastros</span>
+                </button>
+                <button type="button" onclick="mudarAba('carrinho')" data-tab="carrinho" class="tab-btn flex-1 py-2.5 px-3 text-xs font-bold border-b-2 border-transparent text-white/75 flex items-center justify-center gap-1.5 whitespace-nowrap">
+                    <i data-lucide="receipt" class="w-4 h-4"></i>
+                    <span>Carrinho</span>
+                </button>
             </nav>
         </header>
 
@@ -285,93 +279,54 @@
         <main class="flex-1 max-w-5xl w-full mx-auto px-3 sm:px-5 py-4 sm:py-6 space-y-5">
 
             <!-- ============================================================= -->
-            <!-- ABA 1: INÍCIO (DASHBOARD)                                     -->
+            <!-- ABA 1: INÍCIO (DASHBOARD, MERCADOS & HISTÓRICO)               -->
             <!-- ============================================================= -->
-            <section id="sec-inicio" class="space-y-5 fade-in">
-                <!-- Banner PWA no Android -->
-                <div id="banner-pwa-inicio" class="btn-instalar-pwa hidden rounded-3xl p-4 text-white shadow-md flex items-center justify-between gap-3" style="background-color: var(--cor-secundaria);">
-                    <div class="flex items-center gap-3">
-                        <div class="w-10 h-10 rounded-2xl bg-white/15 flex items-center justify-center shrink-0">
-                            <i data-lucide="download-cloud" class="w-5 h-5"></i>
-                        </div>
-                        <div>
-                            <h3 class="text-sm font-black">Instale o App no seu Android</h3>
-                            <p class="text-xs text-white/80">Acesse direto da tela inicial em tela cheia e sem barra de navegador.</p>
-                        </div>
-                    </div>
-                    <button type="button" onclick="instalarAplicativoPWA()" class="px-4 py-2 rounded-xl bg-white text-gray-900 text-xs font-black shrink-0 shadow">
-                        Instalar
-                    </button>
-                </div>
-
-                <!-- Cards de Resumo -->
-                <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
+            <section id="sec-inicio" class="space-y-4 fade-in">
+                <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
                     <div class="bg-white rounded-3xl p-4 shadow-xs border border-black/5">
                         <span class="text-[11px] font-bold uppercase opacity-60">No Carrinho</span>
-                        <p id="dash-total-carrinho" class="text-xl sm:text-2xl font-black mt-1" style="color: var(--cor-primaria);">R$ 0,00</p>
-                        <span id="dash-itens-pegos" class="text-[11px] font-semibold opacity-65">0 itens pegos</span>
+                        <p id="dash-total-carrinho" class="text-lg sm:text-xl font-black mt-1" style="color: var(--cor-primaria);">R$ 0,00</p>
+                        <span id="dash-itens-pegos" class="text-[11px] font-semibold opacity-60">0 itens pegos</span>
                     </div>
                     <div class="bg-white rounded-3xl p-4 shadow-xs border border-black/5">
                         <span class="text-[11px] font-bold uppercase opacity-60">Falta Pegar</span>
-                        <p id="dash-total-pendente" class="text-xl sm:text-2xl font-black mt-1" style="color: var(--cor-secundaria);">R$ 0,00</p>
-                        <span id="dash-itens-pendentes" class="text-[11px] font-semibold opacity-65">0 itens na lista</span>
+                        <p id="dash-total-pendente" class="text-lg sm:text-xl font-black mt-1" style="color: var(--cor-secundaria);">R$ 0,00</p>
+                        <span id="dash-itens-pendentes" class="text-[11px] font-semibold opacity-60">0 itens na lista</span>
                     </div>
                     <div class="bg-white rounded-3xl p-4 shadow-xs border border-black/5">
-                        <span class="text-[11px] font-bold uppercase opacity-60">Produtos Salvos</span>
-                        <p id="dash-total-produtos" class="text-xl sm:text-2xl font-black mt-1">0</p>
-                        <span class="text-[11px] font-semibold opacity-65">Catálogo pessoal</span>
+                        <span class="text-[11px] font-bold uppercase opacity-60">Produtos</span>
+                        <p id="dash-total-produtos" class="text-lg sm:text-xl font-black mt-1">0</p>
+                        <span class="text-[11px] font-semibold opacity-60">cadastrados</span>
                     </div>
                     <div class="bg-white rounded-3xl p-4 shadow-xs border border-black/5">
                         <span class="text-[11px] font-bold uppercase opacity-60">Compras Feitas</span>
-                        <p id="dash-total-compras" class="text-xl sm:text-2xl font-black mt-1">0</p>
-                        <span class="text-[11px] font-semibold opacity-65">Histórico salvo</span>
+                        <p id="dash-total-compras" class="text-lg sm:text-xl font-black mt-1">0</p>
+                        <span class="text-[11px] font-semibold opacity-60">no histórico</span>
                     </div>
                 </div>
 
-                <!-- Ações Rápidas & Mercados -->
-                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-                    <div class="bg-white rounded-3xl p-5 shadow-xs border border-black/5 space-y-3">
-                        <div class="flex items-center justify-between">
-                            <h2 class="text-sm font-black flex items-center gap-2">
-                                <i data-lucide="store" class="w-4 h-4" style="color: var(--cor-primaria);"></i>
-                                <span>Supermercados Cadastrados</span>
-                            </h2>
-                            <button type="button" onclick="abrirModalNovoMercado()" class="text-xs font-extrabold px-3 py-1.5 rounded-xl text-white" style="background-color: var(--cor-secundaria);">
-                                + Mercado
-                            </button>
+                <!-- Supermercados Cadastrados -->
+                <div class="bg-white rounded-3xl p-4 sm:p-5 shadow-xs border border-black/5 space-y-3">
+                    <div class="flex items-center justify-between gap-2">
+                        <div>
+                            <h2 class="text-sm sm:text-base font-black">Supermercados</h2>
+                            <p class="text-xs opacity-60">Selecione onde você está comprando agora</p>
                         </div>
-                        <p class="text-xs opacity-65">Selecione em qual supermercado você está comprando agora:</p>
-                        <div id="dash-lista-mercados" class="flex flex-wrap gap-2"></div>
+                        <button type="button" onclick="abrirModalNovoMercado()" class="px-3 py-2 rounded-2xl text-white text-xs font-extrabold flex items-center gap-1.5 shadow-sm" style="background-color: var(--cor-secundaria);">
+                            <i data-lucide="plus" class="w-4 h-4"></i>
+                            <span>Novo Mercado</span>
+                        </button>
                     </div>
-
-                    <div class="bg-white rounded-3xl p-5 shadow-xs border border-black/5 space-y-3">
-                        <h2 class="text-sm font-black flex items-center gap-2">
-                            <i data-lucide="zap" class="w-4 h-4" style="color: var(--cor-primaria);"></i>
-                            <span>Atalhos Rápidos</span>
-                        </h2>
-                        <div class="grid grid-cols-2 gap-2.5">
-                            <button type="button" onclick="mudarAba('lista')" class="p-3.5 rounded-2xl text-white text-left font-extrabold text-xs flex flex-col gap-2 shadow-sm" style="background-color: var(--cor-primaria);">
-                                <i data-lucide="list-plus" class="w-5 h-5"></i>
-                                <span>Ir para Lista de Compras</span>
-                            </button>
-                            <button type="button" onclick="abrirModalProduto()" class="p-3.5 rounded-2xl text-white text-left font-extrabold text-xs flex flex-col gap-2 shadow-sm" style="background-color: var(--cor-secundaria);">
-                                <i data-lucide="plus-circle" class="w-5 h-5"></i>
-                                <span>Cadastrar Novo Produto</span>
-                            </button>
-                        </div>
-                    </div>
+                    <div id="dash-lista-mercados" class="flex flex-wrap gap-2"></div>
                 </div>
 
-                <!-- Histórico Recente -->
-                <div class="bg-white rounded-3xl p-5 shadow-xs border border-black/5 space-y-3">
-                    <div class="flex items-center justify-between gap-2 flex-wrap">
-                        <h2 class="text-sm font-black flex items-center gap-2">
-                            <i data-lucide="history" class="w-4 h-4" style="color: var(--cor-secundaria);"></i>
-                            <span>Histórico Recente de Compras</span>
-                        </h2>
+                <!-- Histórico Recente de Compras & Totais Mensais -->
+                <div class="bg-white rounded-3xl p-4 sm:p-5 shadow-xs border border-black/5 space-y-3">
+                    <div class="flex items-center justify-between">
+                        <h2 class="text-sm sm:text-base font-black">Histórico Recente de Compras</h2>
+                        <button type="button" onclick="mudarAba('lista')" class="text-xs font-extrabold underline" style="color: var(--cor-primaria);">Ir para Lista →</button>
                     </div>
-                    <!-- Resumo Total por Mês -->
-                    <div id="dash-totais-mensais" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-2"></div>
+                    <div id="dash-totais-mensais" class="grid grid-cols-2 sm:grid-cols-3 gap-2"></div>
                     <div id="dash-historico-lista" class="space-y-2"></div>
                 </div>
             </section>
@@ -380,59 +335,54 @@
             <!-- ABA 2: LISTA DE COMPRAS                                       -->
             <!-- ============================================================= -->
             <section id="sec-lista" class="hidden space-y-4 fade-in">
-                <!-- Barra de Controle do Mercado Ativo e Busca -->
                 <div class="bg-white rounded-3xl p-4 shadow-xs border border-black/5 space-y-3">
                     <div class="flex flex-wrap items-center justify-between gap-2">
                         <div class="flex items-center gap-2">
-                            <i data-lucide="map-pin" class="w-4 h-4" style="color: var(--cor-primaria);"></i>
-                            <span class="text-xs font-extrabold uppercase opacity-65">Mercado Atual:</span>
-                            <select id="select-mercado-lista" onchange="alterarMercadoAtivo(this.value)" class="px-3 py-1.5 rounded-xl border border-gray-300 text-xs font-black bg-gray-50 focus:outline-none"></select>
+                            <span class="text-xs font-extrabold uppercase opacity-60">Mercado:</span>
+                            <select id="select-mercado-lista" onchange="alterarMercadoAtivo(this.value)" class="px-3 py-1.5 rounded-xl border border-gray-200 text-xs font-extrabold bg-gray-50"></select>
                         </div>
-                        <button type="button" onclick="abrirModalProduto()" class="px-3 py-1.5 rounded-xl text-xs font-extrabold text-white flex items-center gap-1" style="background-color: var(--cor-secundaria);">
+                        <button type="button" onclick="abrirModalProduto()" class="px-3 py-1.5 rounded-xl text-white text-xs font-extrabold flex items-center gap-1" style="background-color: var(--cor-primaria);">
                             <i data-lucide="plus" class="w-3.5 h-3.5"></i>
-                            <span>Novo Produto</span>
+                            <span>Cadastrar Produto</span>
                         </button>
                     </div>
 
-                    <!-- Campo de busca rápida para adicionar item na lista -->
                     <div class="relative flex items-center gap-2">
                         <div class="relative flex-1">
                             <i data-lucide="search" class="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 opacity-45"></i>
-                            <input type="text" id="busca-adicionar-lista" oninput="filtrarSugestoesLista()" onkeydown="if(event.key==='Enter'){event.preventDefault();adicionarItemGenericoNaLista();}" placeholder="Digite o produto ou item genérico (ex: Açúcar, Feijão)..."
-                                class="w-full pl-10 pr-9 py-3 rounded-2xl border-2 border-gray-200 focus:border-gray-800 focus:outline-none text-sm font-semibold">
-                            <button type="button" id="btn-limpar-busca-lista" onclick="limparBuscaLista()" class="hidden absolute right-3 top-1/2 -translate-y-1/2 opacity-50 hover:opacity-100">
+                            <input type="text" id="busca-adicionar-lista" oninput="filtrarSugestoesLista()" onkeydown="if(event.key==='Enter'){event.preventDefault(); adicionarItemGenericoNaLista();}" placeholder="Digite um item (ex: açúcar, feijão) ou busque produto..."
+                                class="w-full pl-10 pr-9 py-3 rounded-2xl border border-gray-200 bg-gray-50 focus:bg-white focus:outline-none focus:border-gray-800 text-xs sm:text-sm font-semibold">
+                            <button type="button" id="btn-limpar-busca-lista" onclick="limparBuscaLista()" class="hidden absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-700">
                                 <i data-lucide="x" class="w-4 h-4"></i>
                             </button>
                         </div>
-                        <button type="button" onclick="adicionarItemGenericoNaLista()" title="Anotar item sem marca fixa para escolher no mercado" class="px-3.5 py-3 rounded-2xl text-white text-xs font-extrabold shrink-0 flex items-center gap-1.5 shadow-sm" style="background-color: var(--cor-primaria);">
-                            <i data-lucide="plus" class="w-4 h-4"></i>
-                            <span>Anotar</span>
+                        <button type="button" onclick="adicionarItemGenericoNaLista()" class="px-3.5 py-3 rounded-2xl text-white text-xs font-extrabold shrink-0 shadow-xs" style="background-color: var(--cor-secundaria);">
+                            Anotar
                         </button>
-
-                        <!-- Dropdown de sugestões ordenadas alfabeticamente -->
-                        <div id="dropdown-sugestoes-lista" class="hidden absolute left-0 right-0 top-full mt-1.5 bg-white rounded-2xl shadow-2xl border border-gray-200 max-h-72 overflow-y-auto z-30 divide-y divide-gray-100"></div>
                     </div>
+
+                    <div id="dropdown-sugestoes-lista" class="hidden max-h-64 overflow-y-auto rounded-2xl border border-gray-200 divide-y divide-gray-100 bg-white shadow-lg"></div>
                 </div>
 
-                <!-- Itens Pendentes (Falta Pegar) -->
+                <!-- Itens Pendentes -->
                 <div class="space-y-2.5">
                     <div class="flex items-center justify-between px-1">
-                        <h2 class="text-xs sm:text-sm font-black uppercase tracking-wider flex items-center gap-2">
+                        <h3 class="text-xs sm:text-sm font-black uppercase tracking-wider flex items-center gap-2">
                             <span class="w-2.5 h-2.5 rounded-full" style="background-color: var(--cor-primaria);"></span>
                             <span>Falta Pegar na Prateleira (<span id="count-pendentes">0</span>)</span>
-                        </h2>
+                        </h3>
                         <span id="subtotal-pendentes" class="text-xs font-extrabold opacity-70">Previsto: R$ 0,00</span>
                     </div>
                     <div id="lista-itens-pendentes" class="space-y-2.5"></div>
                 </div>
 
-                <!-- Itens Já Pegos (No Carrinho) -->
+                <!-- Itens Já Pegos -->
                 <div class="space-y-2.5 pt-2">
                     <div class="flex items-center justify-between px-1">
-                        <h2 class="text-xs sm:text-sm font-black uppercase tracking-wider flex items-center gap-2">
+                        <h3 class="text-xs sm:text-sm font-black uppercase tracking-wider flex items-center gap-2 text-emerald-700">
                             <span class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span>
                             <span>Já no Carrinho (<span id="count-pegos">0</span>)</span>
-                        </h2>
+                        </h3>
                         <span id="subtotal-pegos" class="text-xs font-extrabold text-emerald-700">No Carrinho: R$ 0,00</span>
                     </div>
                     <div id="lista-itens-pegos" class="space-y-2"></div>
@@ -440,105 +390,90 @@
             </section>
 
             <!-- ============================================================= -->
-            <!-- ABA 3: CADASTROS / CATÁLOGO DE PRODUTOS                       -->
+            <!-- ABA 3: CADASTROS (CATÁLOGO DE PRODUTOS E CATEGORIAS)          -->
             <!-- ============================================================= -->
             <section id="sec-produtos" class="hidden space-y-4 fade-in">
                 <div class="bg-white rounded-3xl p-4 shadow-xs border border-black/5 space-y-3">
                     <div class="flex flex-wrap items-center justify-between gap-2">
                         <div>
-                            <h2 class="text-base font-black">Produtos Cadastrados</h2>
-                            <p class="text-xs opacity-60">Ordenados de A a Z com destaque na marca</p>
+                            <h2 class="text-sm sm:text-base font-black">Catálogo de Produtos</h2>
+                            <p class="text-xs opacity-60">Gerencie produtos, marcas e preços por mercado</p>
                         </div>
                         <div class="flex items-center gap-2">
-                            <button type="button" onclick="abrirModalCategorias()" class="px-3 py-2 rounded-xl border border-gray-300 text-xs font-extrabold hover:bg-gray-50 flex items-center gap-1.5">
-                                <i data-lucide="tags" class="w-4 h-4"></i>
-                                <span>Categorias</span>
+                            <button type="button" onclick="abrirModalCategorias()" class="px-3 py-2 rounded-2xl border border-gray-300 text-xs font-extrabold hover:bg-gray-50">
+                                Categorias
                             </button>
-                            <button type="button" onclick="abrirModalProduto()" class="px-3.5 py-2 rounded-xl text-white text-xs font-extrabold shadow-sm flex items-center gap-1.5" style="background-color: var(--cor-primaria);">
+                            <button type="button" onclick="abrirModalProduto()" class="px-3.5 py-2 rounded-2xl text-white text-xs font-extrabold flex items-center gap-1.5 shadow-sm" style="background-color: var(--cor-primaria);">
                                 <i data-lucide="plus" class="w-4 h-4"></i>
                                 <span>Novo Produto</span>
                             </button>
                         </div>
                     </div>
 
-                    <!-- Busca no catálogo -->
                     <div class="relative">
                         <i data-lucide="search" class="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 opacity-45"></i>
-                        <input type="text" id="busca-catalogo" oninput="renderizarCatalogoProdutos()" placeholder="Filtrar por nome, marca ou categoria..."
-                            class="w-full pl-10 pr-4 py-2.5 rounded-2xl border border-gray-200 focus:border-gray-800 focus:outline-none text-sm font-medium">
+                        <input type="text" id="busca-catalogo" oninput="renderizarCatalogoProdutos()" placeholder="Filtrar produtos por nome, marca ou categoria..."
+                            class="w-full pl-10 pr-4 py-2.5 rounded-2xl border border-gray-200 bg-gray-50 focus:bg-white focus:outline-none text-xs sm:text-sm font-semibold">
                     </div>
 
-                    <!-- Filtro de Categorias em ordem alfabética -->
                     <div id="filtros-categorias-catalogo" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-1"></div>
                 </div>
 
-                <!-- Lista de Produtos Cadastrados -->
                 <div id="grid-produtos-cadastrados" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
             </section>
 
             <!-- ============================================================= -->
-            <!-- ABA 4: CARRINHO & FECHAMENTO                                  -->
+            <!-- ABA 4: CARRINHO & FECHAMENTO DA COMPRA                        -->
             <!-- ============================================================= -->
             <section id="sec-carrinho" class="hidden space-y-4 fade-in">
-                <div class="bg-white rounded-3xl p-5 shadow-xs border border-black/5 space-y-4">
+                <div class="bg-white rounded-3xl p-4 sm:p-5 shadow-xs border border-black/5 space-y-4">
                     <div class="flex items-center justify-between flex-wrap gap-2">
                         <div>
-                            <div class="flex items-center gap-2">
-                                <h2 class="text-base font-black">Conferência do Carrinho</h2>
-                                <span id="carrinho-contagem-itens" class="px-2.5 py-0.5 rounded-full text-[11px] font-black text-white" style="background-color: var(--cor-secundaria);">0 itens</span>
-                            </div>
-                            <p class="text-xs opacity-60">Revise quantidades, valores e finalize a compra</p>
+                            <h2 class="text-base font-black">Resumo do Carrinho</h2>
+                            <p class="text-xs opacity-60">Mercado atual: <strong id="carrinho-mercado-label"></strong></p>
                         </div>
-                        <span id="carrinho-mercado-label" class="px-3 py-1 rounded-full text-xs font-extrabold text-white" style="background-color: var(--cor-primaria);">Mercado</span>
+                        <span id="carrinho-contagem-itens" class="px-3 py-1 rounded-full text-xs font-black bg-gray-100 text-gray-800">0 itens</span>
                     </div>
 
                     <div id="carrinho-lista-itens" class="divide-y divide-gray-100"></div>
 
-                    <!-- Totais, Taxas e Pagamento -->
-                    <div class="pt-4 border-t border-gray-200 space-y-3">
-                        <div class="flex items-center justify-between text-sm">
-                            <span class="font-semibold opacity-75">Subtotal dos Itens</span>
-                            <span id="carrinho-subtotal" class="font-extrabold">R$ 0,00</span>
+                    <div class="pt-3 border-t border-gray-200 space-y-3">
+                        <div class="flex items-center justify-between text-xs font-bold">
+                            <span class="opacity-70">Subtotal dos Itens Pegos</span>
+                            <span id="carrinho-subtotal" class="text-sm font-black">R$ 0,00</span>
                         </div>
 
                         <div class="flex items-center justify-between gap-3">
-                            <label for="input-taxas-carrinho" class="text-sm font-semibold opacity-75">Taxas / Sacolas / Desconto (-)</label>
+                            <label for="input-taxas-carrinho" class="text-xs font-bold opacity-70">Taxas / Sacolas / Desconto (-)</label>
                             <div class="relative w-36">
                                 <span class="absolute left-3 top-1/2 -translate-y-1/2 text-xs font-bold opacity-55">R$</span>
                                 <input type="text" inputmode="numeric" id="input-taxas-carrinho" value="0,00"
                                     onfocus="focarCampoMoeda(this, true)"
                                     oninput="digitarTaxasCarrinho(this)"
                                     onblur="finalizarEdicaoTaxasCarrinho(this)"
-                                    onkeydown="if(event.key==='Enter'){this.blur();}"
-                                    class="w-full pl-9 pr-3 py-2 rounded-xl border border-gray-300 text-right text-sm font-black focus:outline-none focus:border-gray-800">
+                                    class="w-full pl-9 pr-3 py-2 rounded-xl border border-gray-300 text-right text-xs font-black">
                             </div>
                         </div>
 
-                        <div class="flex items-center justify-between gap-3">
-                            <div class="flex items-center gap-2">
-                                <label for="select-forma-pagamento" class="text-sm font-semibold opacity-75">Pagamento</label>
-                                <button type="button" onclick="abrirModalNovaFormaPagamento()" class="px-2 py-1 rounded-lg text-[11px] font-extrabold text-white flex items-center gap-1" style="background-color: var(--cor-secundaria);">
-                                    <i data-lucide="plus" class="w-3 h-3"></i>
-                                    <span>Nova Forma</span>
-                                </button>
+                        <!-- Forma de Pagamento (1 ou 2 Formas) -->
+                        <div class="p-3.5 rounded-2xl bg-gray-50 border border-gray-200 space-y-3">
+                            <div class="flex items-center justify-between gap-2 flex-wrap">
+                                <label class="text-xs font-extrabold uppercase opacity-80">Forma de Pagamento</label>
+                                <div class="flex items-center gap-3">
+                                    <label class="inline-flex items-center gap-1.5 text-xs font-extrabold cursor-pointer">
+                                        <input type="checkbox" id="check-dois-pagamentos" onchange="toggleDoisPagamentos(this.checked)" class="rounded">
+                                        <span>2 formas de pagto</span>
+                                    </label>
+                                    <button type="button" onclick="abrirModalNovaFormaPagamento()" class="text-xs font-extrabold underline" style="color: var(--cor-secundaria);">+ Nova</button>
+                                </div>
                             </div>
-                            <select id="select-forma-pagamento" onchange="alterarFormaPagamento(this.value)" class="px-3 py-2 rounded-xl border border-gray-300 text-xs font-extrabold bg-gray-50"></select>
-                        </div>
 
-                        <!-- Pagar com 2 formas de pagamento -->
-                        <div class="p-3 rounded-2xl bg-gray-50 border border-gray-200 space-y-2.5">
-                            <label class="flex items-center justify-between cursor-pointer">
-                                <span class="text-xs font-extrabold flex items-center gap-1.5">
-                                    <i data-lucide="wallet" class="w-4 h-4" style="color: var(--cor-secundaria);"></i>
-                                    <span>Pagar com 2 formas de pagamento</span>
-                                </span>
-                                <input type="checkbox" id="check-dois-pagamentos" onchange="toggleDoisPagamentos(this.checked)" class="w-4 h-4 rounded accent-purple-700">
-                            </label>
+                            <select id="select-forma-pagamento" onchange="alterarFormaPagamento(this.value)" class="w-full px-3 py-2.5 rounded-xl border border-gray-300 text-xs font-extrabold bg-white"></select>
 
                             <div id="box-dois-pagamentos" class="hidden pt-2 border-t border-gray-200 space-y-2.5">
-                                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                                     <div>
-                                        <label class="block text-[10px] font-extrabold uppercase opacity-65 mb-1">1ª Forma • Valor Pago</label>
+                                        <label class="block text-[11px] font-bold opacity-70 mb-1">Valor na 1ª Forma</label>
                                         <div class="relative">
                                             <span class="absolute left-3 top-1/2 -translate-y-1/2 text-xs font-bold opacity-55">R$</span>
                                             <input type="text" inputmode="numeric" id="input-valor-pag1" value="0,00"
@@ -549,72 +484,103 @@
                                         </div>
                                     </div>
                                     <div>
-                                        <label class="block text-[10px] font-extrabold uppercase opacity-65 mb-1">2ª Forma de Pagamento</label>
+                                        <label class="block text-[11px] font-bold opacity-70 mb-1">2ª Forma de Pagamento</label>
                                         <select id="select-forma-pagamento-2" onchange="alterarFormaPagamento2(this.value)" class="w-full px-3 py-2 rounded-xl border border-gray-300 text-xs font-extrabold bg-white"></select>
                                     </div>
                                 </div>
-                                <div class="flex items-center justify-between text-xs bg-white px-3 py-2 rounded-xl border border-gray-200">
-                                    <span class="font-bold opacity-70">Restante na 2ª forma:</span>
+                                <div class="flex items-center justify-between px-3 py-2 rounded-xl bg-white border border-gray-200 text-xs">
+                                    <span class="font-bold opacity-70">Restante na 2ª Forma:</span>
                                     <span id="valor-pagamento-2-display" class="font-black" style="color: var(--cor-secundaria);">R$ 0,00</span>
                                 </div>
                             </div>
                         </div>
 
-                        <!-- Dividir compra entre 2 pessoas -->
-                        <div class="p-3 rounded-2xl bg-gray-50 border border-gray-200 space-y-2.5">
-                            <label class="flex items-center justify-between cursor-pointer">
-                                <span class="text-xs font-extrabold flex items-center gap-1.5">
-                                    <i data-lucide="users" class="w-4 h-4" style="color: var(--cor-primaria);"></i>
+                        <!-- Dividir Compra Entre 2 Pessoas -->
+                        <div class="p-3.5 rounded-2xl bg-gray-50 border border-gray-200 space-y-3">
+                            <div class="flex items-center justify-between gap-2">
+                                <label class="inline-flex items-center gap-2 text-xs font-extrabold cursor-pointer">
+                                    <input type="checkbox" id="check-dividir-compra" onchange="toggleDividirCompra(this.checked)" class="rounded">
                                     <span>Dividir compra entre 2 pessoas</span>
-                                </span>
-                                <input type="checkbox" id="check-dividir-compra" onchange="toggleDividirCompra(this.checked)" class="w-4 h-4 rounded accent-red-600">
-                            </label>
-
-                            <div id="box-dividir-compra" class="hidden pt-2 border-t border-gray-200 space-y-2.5">
-                                <div class="flex items-center gap-2">
-                                    <span class="text-[11px] font-bold opacity-70">Dividir por:</span>
-                                    <div class="inline-flex rounded-xl border border-gray-300 bg-white p-0.5">
-                                        <button type="button" id="btn-modo-div-porcentagem" onclick="alterarModoDivisao('porcentagem')" class="px-2.5 py-1 rounded-lg text-[11px] font-extrabold text-white" style="background-color: var(--cor-primaria);">% Porcentagem</button>
-                                        <button type="button" id="btn-modo-div-valor" onclick="alterarModoDivisao('valor')" class="px-2.5 py-1 rounded-lg text-[11px] font-extrabold text-gray-700">R$ Valor Fixo</button>
-                                    </div>
+                                </label>
+                                <div class="flex items-center gap-1 bg-white p-1 rounded-xl border border-gray-200">
+                                    <button type="button" id="btn-modo-div-porcentagem" onclick="alterarModoDivisao('porcentagem')" class="px-2.5 py-1 rounded-lg text-[11px] font-extrabold text-white" style="background-color: var(--cor-primaria);">%</button>
+                                    <button type="button" id="btn-modo-div-valor" onclick="alterarModoDivisao('valor')" class="px-2.5 py-1 rounded-lg text-[11px] font-extrabold text-gray-700">R$</button>
                                 </div>
+                            </div>
 
-                                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                            <div id="box-dividir-compra" class="hidden space-y-2.5 pt-2 border-t border-gray-200">
+                                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                                     <div class="p-2.5 rounded-xl bg-white border border-gray-200 space-y-1.5">
-                                        <input type="text" id="input-nome-pessoa1" value="Pessoa 1" oninput="atualizarNomesDivisao()" placeholder="Nome 1ª pessoa"
+                                        <input type="text" id="input-nome-pessoa1" value="Pessoa 1" oninput="atualizarNomesDivisao()" placeholder="Nome Pessoa 1"
                                             class="w-full px-2.5 py-1 rounded-lg border border-gray-200 text-xs font-extrabold">
                                         <div class="flex items-center gap-1.5">
                                             <input type="text" inputmode="numeric" id="input-valor-pessoa1" value="50"
                                                 oninput="digitarDivisaoPessoa1(this)"
                                                 class="w-full px-2.5 py-1.5 rounded-lg border border-gray-300 text-right text-xs font-black">
-                                            <span id="sufixo-divisao-p1" class="text-xs font-black opacity-70 shrink-0">%</span>
+                                            <span id="sufixo-divisao-p1" class="text-xs font-black opacity-70">%</span>
                                         </div>
-                                        <div class="text-[11px] font-black text-right" style="color: var(--cor-primaria);" id="resumo-pagar-pessoa1">Paga: R$ 0,00</div>
+                                        <span id="resumo-pagar-pessoa1" class="block text-xs font-black" style="color: var(--cor-primaria);">Paga: R$ 0,00</span>
                                     </div>
 
                                     <div class="p-2.5 rounded-xl bg-white border border-gray-200 space-y-1.5">
-                                        <input type="text" id="input-nome-pessoa2" value="Pessoa 2" oninput="atualizarNomesDivisao()" placeholder="Nome 2ª pessoa"
+                                        <input type="text" id="input-nome-pessoa2" value="Pessoa 2" oninput="atualizarNomesDivisao()" placeholder="Nome Pessoa 2"
                                             class="w-full px-2.5 py-1 rounded-lg border border-gray-200 text-xs font-extrabold">
-                                        <div class="px-2.5 py-1.5 rounded-lg bg-gray-100 text-right text-xs font-black" id="display-parte-pessoa2">50%</div>
-                                        <div class="text-[11px] font-black text-right" style="color: var(--cor-secundaria);" id="resumo-pagar-pessoa2">Paga: R$ 0,00</div>
+                                        <div class="px-2.5 py-1.5 rounded-lg bg-gray-100 text-right text-xs font-black">
+                                            <span id="display-parte-pessoa2">50%</span>
+                                        </div>
+                                        <span id="resumo-pagar-pessoa2" class="block text-xs font-black" style="color: var(--cor-secundaria);">Paga: R$ 0,00</span>
                                     </div>
                                 </div>
                             </div>
                         </div>
 
-                        <div class="p-4 rounded-2xl flex items-center justify-between text-white" style="background-color: var(--cor-escura);">
-                            <span class="text-sm font-extrabold uppercase">Total Final</span>
-                            <span id="carrinho-total-final" class="text-xl font-black">R$ 0,00</span>
+                        <div class="p-4 rounded-2xl bg-gray-100 flex items-center justify-between">
+                            <span class="text-sm font-black uppercase">Total Final</span>
+                            <span id="carrinho-total-final" class="text-xl font-black" style="color: var(--cor-primaria);">R$ 0,00</span>
                         </div>
 
                         <button type="button" onclick="finalizarCompra()" class="w-full py-3.5 rounded-2xl text-white font-extrabold text-sm shadow-lg active:scale-[0.99] transition-all flex items-center justify-center gap-2" style="background-color: var(--cor-primaria);">
                             <i data-lucide="check-circle-2" class="w-5 h-5"></i>
-                            <span>Finalizar Compra e Salvar Preços</span>
+                            <span>Finalizar Compra e Gerar Cupom</span>
                         </button>
                     </div>
                 </div>
             </section>
+
         </main>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- MODAL: TROCAR SENHA                                                   -->
+    <!-- ===================================================================== -->
+    <div id="modal-trocar-senha" class="hidden fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4">
+        <div class="bg-white w-full max-w-sm rounded-3xl shadow-2xl overflow-hidden fade-in">
+            <div class="p-4 text-white flex items-center justify-between" style="background-color: var(--cor-secundaria);">
+                <h3 class="text-sm font-black flex items-center gap-2">
+                    <i data-lucide="key-round" class="w-4 h-4"></i>
+                    <span>Trocar Senha</span>
+                </h3>
+                <button type="button" onclick="fecharModal('modal-trocar-senha')" class="p-1.5 rounded-xl bg-white/15">
+                    <i data-lucide="x" class="w-4 h-4"></i>
+                </button>
+            </div>
+            <form id="form-trocar-senha" class="p-5 space-y-3">
+                <div>
+                    <label class="block text-xs font-extrabold uppercase opacity-70 mb-1">Nova Senha</label>
+                    <input type="password" id="nova-senha-input" required minlength="4" placeholder="Mínimo 4 caracteres"
+                        class="w-full px-3.5 py-2.5 rounded-2xl border border-gray-300 text-xs font-bold">
+                </div>
+                <div>
+                    <label class="block text-xs font-extrabold uppercase opacity-70 mb-1">Confirmar Nova Senha</label>
+                    <input type="password" id="confirmar-nova-senha-input" required minlength="4" placeholder="Repita a nova senha"
+                        class="w-full px-3.5 py-2.5 rounded-2xl border border-gray-300 text-xs font-bold">
+                </div>
+                <div class="flex justify-end gap-2 pt-2">
+                    <button type="button" onclick="fecharModal('modal-trocar-senha')" class="px-4 py-2 rounded-xl border border-gray-300 text-xs font-bold">Cancelar</button>
+                    <button type="submit" class="px-4 py-2 rounded-xl text-white text-xs font-extrabold" style="background-color: var(--cor-primaria);">Salvar Senha</button>
+                </div>
+            </form>
+        </div>
     </div>
 
     <!-- ===================================================================== -->
@@ -622,67 +588,55 @@
     <!-- ===================================================================== -->
     <div id="modal-produto" class="hidden fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-3 sm:p-4">
         <div class="bg-white w-full max-w-lg rounded-3xl shadow-2xl overflow-hidden flex flex-col max-h-[92vh] fade-in">
-            <div class="p-4 sm:p-5 text-white flex items-center justify-between" style="background-color: var(--cor-escura);">
-                <h3 id="modal-produto-titulo" class="text-base font-black">Novo Produto</h3>
-                <button type="button" onclick="fecharModal('modal-produto')" class="p-1.5 rounded-xl bg-white/15 hover:bg-white/25">
+            <div class="p-4 text-white flex items-center justify-between" style="background-color: var(--cor-secundaria);">
+                <h3 id="modal-produto-titulo" class="text-sm font-black">Novo Produto</h3>
+                <button type="button" onclick="fecharModal('modal-produto')" class="p-1.5 rounded-xl bg-white/15">
                     <i data-lucide="x" class="w-4 h-4"></i>
                 </button>
             </div>
-
-            <form id="form-produto" class="p-4 sm:p-5 space-y-4 overflow-y-auto">
+            <form id="form-produto" class="p-4 sm:p-5 overflow-y-auto space-y-3">
                 <input type="hidden" id="prod-id">
-
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                    <div class="sm:col-span-2">
-                        <label class="block text-xs font-extrabold uppercase opacity-70 mb-1">Nome do Produto *</label>
-                        <input type="text" id="prod-nome" required placeholder="Ex: Arroz Tipo 1 5kg"
-                            class="w-full px-3.5 py-2.5 rounded-2xl border border-gray-300 text-sm font-bold focus:outline-none focus:border-gray-800">
+                <div class="flex items-end gap-2">
+                    <div class="flex-1">
+                        <label class="block text-xs font-extrabold uppercase opacity-70 mb-1">Nome do Produto</label>
+                        <input type="text" id="prod-nome" required placeholder="Ex: Arroz Branco Tipo 1 5kg"
+                            class="w-full px-3.5 py-2.5 rounded-2xl border border-gray-300 text-xs font-bold">
                     </div>
+                    <button type="button" id="btn-toggle-favorito-modal" onclick="toggleFavoritoNoModal()" title="Marcar como favorito" class="p-2.5 rounded-2xl border border-gray-300 text-gray-500">
+                        <i data-lucide="star" class="w-4 h-4"></i>
+                    </button>
+                </div>
 
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
                     <div>
-                        <label class="block text-xs font-extrabold uppercase opacity-70 mb-1">Marca (Destaque)</label>
-                        <input type="text" id="prod-marca" placeholder="Ex: Camil, Tio João..."
-                            class="w-full px-3.5 py-2.5 rounded-2xl border-2 border-gray-300 text-sm font-extrabold focus:outline-none focus:border-gray-800">
+                        <label class="block text-xs font-extrabold uppercase opacity-70 mb-1">Marca</label>
+                        <input type="text" id="prod-marca" placeholder="Ex: Camil"
+                            class="w-full px-3 py-2 rounded-2xl border border-gray-300 text-xs font-bold">
                     </div>
-
                     <div>
                         <label class="block text-xs font-extrabold uppercase opacity-70 mb-1">Categoria</label>
-                        <select id="prod-categoria" class="w-full px-3.5 py-2.5 rounded-2xl border border-gray-300 text-sm font-bold bg-white"></select>
+                        <select id="prod-categoria" class="w-full px-3 py-2 rounded-2xl border border-gray-300 text-xs font-bold bg-white"></select>
                     </div>
-
                     <div>
                         <label class="block text-xs font-extrabold uppercase opacity-70 mb-1">Unidade</label>
-                        <select id="prod-unidade" class="w-full px-3.5 py-2.5 rounded-2xl border border-gray-300 text-sm font-bold bg-white">
-                            <option value="un">Unidade (un)</option>
-                            <option value="kg">Quilo (kg)</option>
-                            <option value="g">Grama (g)</option>
-                            <option value="L">Litro (L)</option>
-                            <option value="ml">Mililitro (ml)</option>
-                            <option value="pct">Pacote (pct)</option>
-                            <option value="cx">Caixa (cx)</option>
+                        <select id="prod-unidade" class="w-full px-3 py-2 rounded-2xl border border-gray-300 text-xs font-bold bg-white">
+                            <option value="un">un (Unidade)</option>
+                            <option value="kg">kg (Quilo)</option>
+                            <option value="L">L (Litro)</option>
+                            <option value="pct">pct (Pacote)</option>
+                            <option value="cx">cx (Caixa)</option>
                         </select>
-                    </div>
-
-                    <div class="flex items-end">
-                        <button type="button" id="btn-toggle-favorito-modal" onclick="toggleFavoritoNoModal()" class="w-full py-2.5 px-3 rounded-2xl border border-gray-300 text-xs font-extrabold flex items-center justify-center gap-2">
-                            <i data-lucide="star" class="w-4 h-4"></i>
-                            <span>Marcar como Favorito</span>
-                        </button>
                     </div>
                 </div>
 
-                <!-- Preços por Supermercado com Máscara Real -->
                 <div class="pt-2 border-t border-gray-100 space-y-2">
-                    <div class="flex items-center justify-between">
-                        <label class="block text-xs font-black uppercase tracking-wider opacity-75">Preços por Supermercado (R$)</label>
-                        <span class="text-[10px] font-bold opacity-60">Atacado repete Varejo se zerado</span>
-                    </div>
+                    <span class="block text-xs font-black uppercase opacity-70">Preços por Supermercado (Varejo & Atacado)</span>
                     <div id="lista-precos-mercados-modal" class="space-y-2"></div>
                 </div>
 
-                <div class="pt-2 flex items-center justify-end gap-2">
-                    <button type="button" onclick="fecharModal('modal-produto')" class="px-4 py-2.5 rounded-2xl border border-gray-300 text-xs font-bold">Cancelar</button>
-                    <button type="submit" class="px-5 py-2.5 rounded-2xl text-white text-xs font-extrabold shadow-md" style="background-color: var(--cor-primaria);">Salvar Produto</button>
+                <div class="pt-3 flex justify-end gap-2">
+                    <button type="button" onclick="fecharModal('modal-produto')" class="px-4 py-2 rounded-xl border border-gray-300 text-xs font-bold">Cancelar</button>
+                    <button type="submit" class="px-4 py-2 rounded-xl text-white text-xs font-extrabold" style="background-color: var(--cor-primaria);">Salvar Produto</button>
                 </div>
             </form>
         </div>
@@ -692,19 +646,19 @@
     <!-- MODAL: GERENCIAR CATEGORIAS                                           -->
     <!-- ===================================================================== -->
     <div id="modal-categorias" class="hidden fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4">
-        <div class="bg-white w-full max-w-md rounded-3xl shadow-2xl overflow-hidden fade-in">
+        <div class="bg-white w-full max-w-sm rounded-3xl shadow-2xl overflow-hidden flex flex-col max-h-[85vh] fade-in">
             <div class="p-4 text-white flex items-center justify-between" style="background-color: var(--cor-secundaria);">
-                <h3 class="text-sm font-black">Gerenciar Categorias (A-Z)</h3>
+                <h3 class="text-sm font-black">Categorias</h3>
                 <button type="button" onclick="fecharModal('modal-categorias')" class="p-1.5 rounded-xl bg-white/15">
                     <i data-lucide="x" class="w-4 h-4"></i>
                 </button>
             </div>
-            <div class="p-4 space-y-3">
+            <div class="p-4 space-y-3 overflow-y-auto">
                 <div class="flex gap-2">
-                    <input type="text" id="nova-categoria-nome" placeholder="Nova categoria..." class="flex-1 px-3.5 py-2 rounded-xl border border-gray-300 text-sm font-semibold">
-                    <button type="button" onclick="adicionarNovaCategoria()" class="px-4 py-2 rounded-xl text-white text-xs font-extrabold" style="background-color: var(--cor-primaria);">Adicionar</button>
+                    <input type="text" id="nova-categoria-nome" placeholder="Nova categoria..." class="flex-1 px-3 py-2 rounded-xl border border-gray-300 text-xs font-bold">
+                    <button type="button" onclick="adicionarNovaCategoria()" class="px-3 py-2 rounded-xl text-white text-xs font-extrabold" style="background-color: var(--cor-primaria);">Adicionar</button>
                 </div>
-                <div id="lista-categorias-modal" class="max-h-64 overflow-y-auto divide-y divide-gray-100"></div>
+                <div id="lista-categorias-modal" class="divide-y divide-gray-100"></div>
             </div>
         </div>
     </div>
@@ -714,14 +668,14 @@
     <!-- ===================================================================== -->
     <div id="modal-mercado" class="hidden fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4">
         <div class="bg-white w-full max-w-sm rounded-3xl shadow-2xl overflow-hidden fade-in">
-            <div class="p-4 text-white flex items-center justify-between" style="background-color: var(--cor-escura);">
+            <div class="p-4 text-white flex items-center justify-between" style="background-color: var(--cor-secundaria);">
                 <h3 class="text-sm font-black">Novo Supermercado</h3>
                 <button type="button" onclick="fecharModal('modal-mercado')" class="p-1.5 rounded-xl bg-white/15">
                     <i data-lucide="x" class="w-4 h-4"></i>
                 </button>
             </div>
-            <div class="p-4 space-y-3">
-                <input type="text" id="novo-mercado-nome" placeholder="Ex: Atacadão, Assaí, Carrefour..." class="w-full px-3.5 py-2.5 rounded-xl border border-gray-300 text-sm font-bold">
+            <div class="p-5 space-y-3">
+                <input type="text" id="novo-mercado-nome" onkeydown="if(event.key==='Enter'){salvarNovoMercado();}" placeholder="Ex: Assaí Atacadista" class="w-full px-3.5 py-2.5 rounded-2xl border border-gray-300 text-xs font-bold">
                 <div class="flex justify-end gap-2">
                     <button type="button" onclick="fecharModal('modal-mercado')" class="px-4 py-2 rounded-xl border border-gray-300 text-xs font-bold">Cancelar</button>
                     <button type="button" onclick="salvarNovoMercado()" class="px-4 py-2 rounded-xl text-white text-xs font-extrabold" style="background-color: var(--cor-primaria);">Salvar</button>
@@ -741,47 +695,14 @@
                     <i data-lucide="x" class="w-4 h-4"></i>
                 </button>
             </div>
-            <div class="p-4 space-y-3">
+            <div class="p-5 space-y-3">
                 <input type="hidden" id="editar-mercado-original">
-                <input type="text" id="editar-mercado-nome" placeholder="Nome do supermercado" class="w-full px-3.5 py-2.5 rounded-xl border border-gray-300 text-sm font-bold">
+                <input type="text" id="editar-mercado-nome" onkeydown="if(event.key==='Enter'){salvarEdicaoMercado();}" placeholder="Nome do supermercado" class="w-full px-3.5 py-2.5 rounded-2xl border border-gray-300 text-xs font-bold">
                 <div class="flex justify-end gap-2">
                     <button type="button" onclick="fecharModal('modal-editar-mercado')" class="px-4 py-2 rounded-xl border border-gray-300 text-xs font-bold">Cancelar</button>
                     <button type="button" onclick="salvarEdicaoMercado()" class="px-4 py-2 rounded-xl text-white text-xs font-extrabold" style="background-color: var(--cor-primaria);">Salvar</button>
                 </div>
             </div>
-        </div>
-    </div>
-
-    <!-- ===================================================================== -->
-    <!-- MODAL: TROCAR SENHA                                                   -->
-    <!-- ===================================================================== -->
-    <div id="modal-trocar-senha" class="hidden fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4">
-        <div class="bg-white w-full max-w-sm rounded-3xl shadow-2xl overflow-hidden fade-in">
-            <div class="p-4 text-white flex items-center justify-between" style="background-color: var(--cor-escura);">
-                <h3 class="text-sm font-black flex items-center gap-2">
-                    <i data-lucide="key-round" class="w-4 h-4"></i>
-                    <span>Trocar Senha</span>
-                </h3>
-                <button type="button" onclick="fecharModal('modal-trocar-senha')" class="p-1.5 rounded-xl bg-white/15">
-                    <i data-lucide="x" class="w-4 h-4"></i>
-                </button>
-            </div>
-            <form id="form-trocar-senha" class="p-4 space-y-3">
-                <div>
-                    <label class="block text-xs font-extrabold uppercase opacity-70 mb-1">Nova Senha</label>
-                    <input type="password" id="nova-senha-input" required minlength="4" placeholder="Digite a nova senha"
-                        class="w-full px-3.5 py-2.5 rounded-xl border border-gray-300 text-sm font-bold">
-                </div>
-                <div>
-                    <label class="block text-xs font-extrabold uppercase opacity-70 mb-1">Confirmar Nova Senha</label>
-                    <input type="password" id="confirmar-nova-senha-input" required minlength="4" placeholder="Repita a nova senha"
-                        class="w-full px-3.5 py-2.5 rounded-xl border border-gray-300 text-sm font-bold">
-                </div>
-                <div class="flex justify-end gap-2 pt-1">
-                    <button type="button" onclick="fecharModal('modal-trocar-senha')" class="px-4 py-2 rounded-xl border border-gray-300 text-xs font-bold">Cancelar</button>
-                    <button type="submit" class="px-4 py-2 rounded-xl text-white text-xs font-extrabold" style="background-color: var(--cor-primaria);">Salvar Nova Senha</button>
-                </div>
-            </form>
         </div>
     </div>
 
@@ -796,8 +717,8 @@
                     <i data-lucide="x" class="w-4 h-4"></i>
                 </button>
             </div>
-            <div class="p-4 space-y-3">
-                <input type="text" id="nova-forma-pagamento-nome" placeholder="Ex: Vale Refeição, Sodexo, Alelo..." class="w-full px-3.5 py-2.5 rounded-xl border border-gray-300 text-sm font-bold">
+            <div class="p-5 space-y-3">
+                <input type="text" id="nova-forma-pagamento-nome" onkeydown="if(event.key==='Enter'){salvarNovaFormaPagamento();}" placeholder="Ex: Vale Refeição, Sodexo..." class="w-full px-3.5 py-2.5 rounded-2xl border border-gray-300 text-xs font-bold">
                 <div class="flex justify-end gap-2">
                     <button type="button" onclick="fecharModal('modal-forma-pagamento')" class="px-4 py-2 rounded-xl border border-gray-300 text-xs font-bold">Cancelar</button>
                     <button type="button" onclick="salvarNovaFormaPagamento()" class="px-4 py-2 rounded-xl text-white text-xs font-extrabold" style="background-color: var(--cor-primaria);">Salvar</button>
@@ -811,22 +732,22 @@
     <!-- ===================================================================== -->
     <div id="modal-editar-compra" class="hidden fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-3 sm:p-4">
         <div class="bg-white w-full max-w-lg rounded-3xl shadow-2xl overflow-hidden flex flex-col max-h-[92vh] fade-in">
-            <div class="p-4 text-white flex items-center justify-between" style="background-color: var(--cor-escura);">
+            <div class="p-4 text-white flex items-center justify-between" style="background-color: var(--cor-secundaria);">
                 <h3 class="text-sm font-black">Editar Compra Fechada</h3>
                 <button type="button" onclick="fecharModal('modal-editar-compra')" class="p-1.5 rounded-xl bg-white/15">
                     <i data-lucide="x" class="w-4 h-4"></i>
                 </button>
             </div>
-            <div class="p-4 space-y-3 overflow-y-auto">
+            <div class="p-4 sm:p-5 overflow-y-auto space-y-3">
                 <input type="hidden" id="edit-compra-idx">
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                     <div>
                         <label class="block text-[11px] font-extrabold uppercase opacity-70 mb-1">Supermercado</label>
                         <select id="edit-compra-mercado" class="w-full px-3 py-2 rounded-xl border border-gray-300 text-xs font-extrabold bg-white"></select>
                     </div>
                     <div>
-                        <label class="block text-[11px] font-extrabold uppercase opacity-70 mb-1">Data da Compra</label>
-                        <input type="date" id="edit-compra-data" class="w-full px-3 py-2 rounded-xl border border-gray-300 text-xs font-extrabold bg-white">
+                        <label class="block text-[11px] font-extrabold uppercase opacity-70 mb-1">Data da Compra (DD/MM/AAAA)</label>
+                        <input type="text" inputmode="numeric" maxlength="10" placeholder="DD/MM/AAAA" id="edit-compra-data" oninput="mascaraDataPtBrInput(this)" class="w-full px-3 py-2 rounded-xl border border-gray-300 text-xs font-extrabold bg-white">
                     </div>
                     <div>
                         <div class="flex items-center justify-between mb-1">
@@ -861,6 +782,33 @@
             <div class="p-4 border-t border-gray-100 flex items-center justify-end gap-2 bg-gray-50">
                 <button type="button" onclick="fecharModal('modal-editar-compra')" class="px-4 py-2 rounded-xl border border-gray-300 text-xs font-bold bg-white">Cancelar</button>
                 <button type="button" onclick="salvarEdicaoCompraFechada()" class="px-4 py-2 rounded-xl text-white text-xs font-extrabold" style="background-color: var(--cor-primaria);">Salvar Alterações</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- MODAL: CONFIRMAR EXCLUSÃO DE COMPRA DO HISTÓRICO                      -->
+    <!-- ===================================================================== -->
+    <div id="modal-confirmar-excluir-compra" class="hidden fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4">
+        <div class="bg-white w-full max-w-sm rounded-3xl shadow-2xl overflow-hidden fade-in">
+            <div class="p-4 text-white flex items-center justify-between bg-red-600">
+                <h3 class="text-sm font-black flex items-center gap-2">
+                    <i data-lucide="alert-triangle" class="w-4 h-4"></i>
+                    <span>Excluir Compra do Histórico</span>
+                </h3>
+                <button type="button" onclick="fecharModal('modal-confirmar-excluir-compra')" class="p-1.5 rounded-xl bg-white/15">
+                    <i data-lucide="x" class="w-4 h-4"></i>
+                </button>
+            </div>
+            <div class="p-5 space-y-4">
+                <input type="hidden" id="excluir-compra-idx">
+                <p class="text-xs leading-relaxed text-gray-700 font-semibold" id="excluir-compra-texto-confirmacao">
+                    Tem certeza que deseja excluir esta compra do histórico? Esta ação não poderá ser desfeita.
+                </p>
+                <div class="flex justify-end gap-2">
+                    <button type="button" onclick="fecharModal('modal-confirmar-excluir-compra')" class="px-4 py-2 rounded-xl border border-gray-300 text-xs font-bold">Cancelar</button>
+                    <button type="button" onclick="confirmarExclusaoCompraHistorico()" class="px-4 py-2 rounded-xl bg-red-600 hover:bg-red-700 text-white text-xs font-extrabold shadow-sm">Sim, Excluir</button>
+                </div>
             </div>
         </div>
     </div>
@@ -927,7 +875,7 @@
         // =========================================================================
         // 0. CONSTANTES GLOBAIS & VERSÃO
         // =========================================================================
-        const APP_VERSION = 'v23122026-7';
+        const APP_VERSION = 'v23122026-9';
         const FIREBASE_DB_URL = 'https://lista-de-compras-9b4c9-default-rtdb.firebaseio.com';
         const USUARIO_PADRAO_LEGADO = {
             email: 'estudo.esm@gmail.com',
@@ -1364,15 +1312,34 @@
             return isNaN(dFallback.getTime()) ? new Date() : dFallback;
         }
 
-        function formatarDataLocalIso(dtObj) {
-            const d = (dtObj instanceof Date && !isNaN(dtObj.getTime())) ? dtObj : new Date();
-            const yyyy = d.getFullYear();
-            const mm = String(d.getMonth() + 1).padStart(2, '0');
+        function formatarDataPtBr(dtObj) {
+            const d = (dtObj instanceof Date && !isNaN(dtObj.getTime())) ? dtObj : parsearDataSeguraPtBr(dtObj);
             const dd = String(d.getDate()).padStart(2, '0');
+            const mm = String(d.getMonth() + 1).padStart(2, '0');
+            const yyyy = d.getFullYear();
+            return dd + '/' + mm + '/' + yyyy;
+        }
+
+        function formatarDataHoraPtBr(dtObj) {
+            const d = (dtObj instanceof Date && !isNaN(dtObj.getTime())) ? dtObj : parsearDataSeguraPtBr(dtObj);
             const hh = String(d.getHours()).padStart(2, '0');
             const min = String(d.getMinutes()).padStart(2, '0');
-            const ss = String(d.getSeconds()).padStart(2, '0');
-            return yyyy + '-' + mm + '-' + dd + 'T' + hh + ':' + min + ':' + ss;
+            return formatarDataPtBr(d) + ' ' + hh + ':' + min;
+        }
+
+        function mascaraDataPtBrInput(input) {
+            const dig = String(input.value || '').replace(/\D/g, '').slice(0, 8);
+            if (dig.length <= 2) {
+                input.value = dig;
+            } else if (dig.length <= 4) {
+                input.value = dig.slice(0, 2) + '/' + dig.slice(2);
+            } else {
+                input.value = dig.slice(0, 2) + '/' + dig.slice(2, 4) + '/' + dig.slice(4);
+            }
+        }
+
+        function formatarDataLocalIso(dtObj) {
+            return formatarDataHoraPtBr(dtObj);
         }
 
         function extrairItensCompraHistorico(compra) {
@@ -1588,14 +1555,14 @@
                     estado.historicoCompras = histBruto.filter(Boolean).map((h, idx) => {
                         const itensNormalizados = extrairItensCompraHistorico(h);
                         const dtSegura = parsearDataSeguraPtBr(h.data);
-                        const dataLocalNorm = formatarDataLocalIso(dtSegura);
-                        if (h.data !== dataLocalNorm) {
+                        const dataPtBrNorm = formatarDataHoraPtBr(dtSegura);
+                        if (h.data !== dataPtBrNorm) {
                             houveCorrecaoDataHist = true;
                         }
                         return {
                             ...h,
                             id: h.id || ('compra_' + idx + '_' + Date.now()),
-                            data: dataLocalNorm,
+                            data: dataPtBrNorm,
                             itens: itensNormalizados
                         };
                     });
@@ -1814,7 +1781,7 @@
 
                 dashHist.innerHTML = comprasComIndice.slice(0, 15).map(({ h, idxOriginal }) => {
                     const dt = parsearDataSeguraPtBr(h.data);
-                    const dataFmt = dt.toLocaleDateString('pt-BR');
+                    const dataFmt = formatarDataPtBr(dt);
                     const itensArr = extrairItensCompraHistorico(h);
                     const qtdItens = calcularTotalItensPorQuantidade(itensArr);
                     return '<div class="p-3 rounded-2xl bg-gray-50 border border-gray-200/80 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">' +
@@ -1822,7 +1789,7 @@
                             '<span class="block text-xs font-black truncate">' + (h.mercado || 'Supermercado') + ' • ' + dataFmt + '</span>' +
                             '<span class="block text-[11px] opacity-65">' + qtdItens + (qtdItens === 1 ? ' item' : ' itens') + ' • ' + (h.formaPagamento || '') + '</span>' +
                         '</div>' +
-                        '<div class="flex items-center justify-between sm:justify-end gap-2 shrink-0">' +
+                        '<div class="flex items-center justify-between sm:justify-end gap-1.5 shrink-0 flex-wrap">' +
                             '<span class="text-xs font-black mr-1" style="color: var(--cor-primaria);">' + formatarMoeda(h.total) + '</span>' +
                             '<button type="button" onclick="abrirModalEditarCompraFechada(' + idxOriginal + ')" title="Editar compra fechada" class="px-2.5 py-1.5 rounded-xl bg-white border border-gray-300 hover:bg-gray-100 text-[11px] font-extrabold flex items-center gap-1">' +
                                 '<i data-lucide="pencil" class="w-3.5 h-3.5"></i>' +
@@ -1832,10 +1799,37 @@
                                 '<i data-lucide="share-2" class="w-3.5 h-3.5"></i>' +
                                 '<span>WhatsApp</span>' +
                             '</button>' +
+                            '<button type="button" onclick="solicitarExclusaoCompraHistorico(' + idxOriginal + ')" title="Excluir compra do histórico" class="p-1.5 rounded-xl bg-red-50 border border-red-200 hover:bg-red-100 text-red-600 flex items-center justify-center">' +
+                                '<i data-lucide="trash-2" class="w-3.5 h-3.5"></i>' +
+                            '</button>' +
                         '</div>' +
                     '</div>';
                 }).join('');
             }
+        }
+
+        function solicitarExclusaoCompraHistorico(idx) {
+            const compra = estado.historicoCompras[idx];
+            if (!compra) return;
+            document.getElementById('excluir-compra-idx').value = idx;
+            const dataFmt = formatarDataPtBr(parsearDataSeguraPtBr(compra.data));
+            document.getElementById('excluir-compra-texto-confirmacao').textContent =
+                'Tem certeza que deseja excluir a compra de ' + formatarMoeda(compra.total) + ' em "' + (compra.mercado || 'Supermercado') + '" (' + dataFmt + ')? Esta ação não poderá ser desfeita.';
+            document.getElementById('modal-confirmar-excluir-compra').classList.remove('hidden');
+            lucide.createIcons();
+        }
+
+        function confirmarExclusaoCompraHistorico() {
+            const idx = parseInt(document.getElementById('excluir-compra-idx').value, 10);
+            if (!Number.isInteger(idx) || !estado.historicoCompras[idx]) {
+                fecharModal('modal-confirmar-excluir-compra');
+                return;
+            }
+            estado.historicoCompras.splice(idx, 1);
+            fecharModal('modal-confirmar-excluir-compra');
+            salvarDados();
+            atualizarInterfaceCompleta();
+            mostrarToast('Compra removida do histórico.');
         }
 
         function abrirModalNovoMercado() {
@@ -1955,10 +1949,7 @@
             ).join('');
 
             const dtCompra = parsearDataSeguraPtBr(compra.data);
-            const yyyy = dtCompra.getFullYear();
-            const mm = String(dtCompra.getMonth() + 1).padStart(2, '0');
-            const dd = String(dtCompra.getDate()).padStart(2, '0');
-            document.getElementById('edit-compra-data').value = yyyy + '-' + mm + '-' + dd;
+            document.getElementById('edit-compra-data').value = formatarDataPtBr(dtCompra);
 
             const formasOrd = [...new Set([...estado.formasPagamento, compra.formaPagamento].filter(Boolean))].sort(compararTextoPtBr);
             document.getElementById('edit-compra-pagamento').innerHTML = formasOrd.map(f =>
@@ -2057,19 +2048,28 @@
 
             let dataAtualizada = compra.data;
             if (dataInputVal) {
+                const matchBr = dataInputVal.trim().match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/);
+                if (!matchBr) {
+                    mostrarToast('Informe uma data válida no formato DD/MM/AAAA.');
+                    return;
+                }
+                const dia = parseInt(matchBr[1], 10);
+                const mes = parseInt(matchBr[2], 10) - 1;
+                const ano = parseInt(matchBr[3], 10);
                 const dtExistente = parsearDataSeguraPtBr(compra.data);
-                const partes = dataInputVal.split('-');
                 const dtNova = new Date(
-                    parseInt(partes[0], 10),
-                    parseInt(partes[1], 10) - 1,
-                    parseInt(partes[2], 10),
+                    ano,
+                    mes,
+                    dia,
                     dtExistente.getHours() || 12,
                     dtExistente.getMinutes() || 0,
                     dtExistente.getSeconds() || 0
                 );
-                if (!isNaN(dtNova.getTime())) {
-                    dataAtualizada = formatarDataLocalIso(dtNova);
+                if (isNaN(dtNova.getTime()) || dtNova.getDate() !== dia || dtNova.getMonth() !== mes) {
+                    mostrarToast('Data inválida. Verifique o dia e o mês.');
+                    return;
                 }
+                dataAtualizada = formatarDataHoraPtBr(dtNova);
             }
 
             estado.historicoCompras[idx] = {
@@ -2126,7 +2126,7 @@
             };
 
             const dt = parsearDataSeguraPtBr(cupom.data);
-            const dataStr = dt.toLocaleDateString('pt-BR') + ' ' + dt.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
+            const dataStr = formatarDataHoraPtBr(dt);
 
             const linhas = [
                 centralizar((cupom.mercado || 'SUPERMERCADO').toUpperCase()),
