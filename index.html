@@ -927,7 +927,7 @@
         // =========================================================================
         // 0. CONSTANTES GLOBAIS & VERSÃO
         // =========================================================================
-        const APP_VERSION = 'v23122026-4';
+        const APP_VERSION = 'v23122026-5';
         const FIREBASE_DB_URL = 'https://lista-de-compras-9b4c9-default-rtdb.firebaseio.com';
         const USUARIO_PADRAO_LEGADO = {
             email: 'estudo.esm@gmail.com',
@@ -2511,22 +2511,37 @@
         }
 
         function criarCardItemLista(item, pego) {
-            const sub = (Number(item.preco) || 0) * (Number(item.qtde) || 1);
-            const valorMascara = formatarNumeroMascara(item.preco || 0, false);
-            const qtdeFormatada = formatarNumeroQuantidade(item.qtde || 1);
+            const qtdeNum = Number(item.qtde) || 1;
+            const precoAtualNum = Number(item.preco) || 0;
+            const sub = precoAtualNum * qtdeNum;
+            const valorMascara = formatarNumeroMascara(precoAtualNum, false);
+            const qtdeFormatada = formatarNumeroQuantidade(qtdeNum);
             const prodRef = item.produtoId ? estado.produtos.find(p => p.id === item.produtoId) : null;
             const precoVar = prodRef ? obterPrecoProdutoNoMercado(prodRef, estado.mercadoAtivo, 'varejo') : 0;
             const precoAta = prodRef ? obterPrecoProdutoNoMercado(prodRef, estado.mercadoAtivo, 'atacado') : 0;
             const modoAtualItem = item.tipoPrecoManual === 'atacado' ? 'atacado' : 'varejo';
 
+            const descontoUnitario = precoVar > precoAtualNum ? Math.max(0, precoVar - precoAtualNum) : 0;
+            const descontoTotalItem = Math.round((descontoUnitario * qtdeNum) * 100) / 100;
+
+            const badgeDescontoHtml = prodRef
+                ? '<div data-desconto-item="' + item.uid + '" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-[11px] font-black border ' + (descontoTotalItem > 0 ? 'bg-emerald-50 text-emerald-700 border-emerald-200' : 'bg-gray-50 text-gray-500 border-gray-200') + '" title="Economia total somando todas as unidades em relação ao Varejo">' +
+                      '<i data-lucide="badge-percent" class="w-3.5 h-3.5"></i>' +
+                      '<span>Desconto: ' + formatarMoeda(descontoTotalItem) + '</span>' +
+                  '</div>'
+                : '';
+
             const seletorPrecoDuploHtml = prodRef
-                ? '<div class="flex items-center gap-1.5 flex-wrap">' +
-                      '<button type="button" onclick="selecionarPrecoItemLista(\'' + item.uid + '\', \'varejo\')" class="px-2.5 py-1 rounded-lg text-[11px] font-black border transition-all ' + (modoAtualItem === 'varejo' ? 'text-white border-transparent shadow-2xs' : 'bg-gray-50 text-gray-700 border-gray-300 hover:bg-gray-100') + '" style="' + (modoAtualItem === 'varejo' ? 'background-color: var(--cor-primaria);' : '') + '">' +
-                          'Varejo: ' + formatarMoeda(precoVar) +
-                      '</button>' +
-                      '<button type="button" onclick="selecionarPrecoItemLista(\'' + item.uid + '\', \'atacado\')" class="px-2.5 py-1 rounded-lg text-[11px] font-black border transition-all ' + (modoAtualItem === 'atacado' ? 'text-white border-transparent shadow-2xs' : 'bg-gray-50 text-gray-700 border-gray-300 hover:bg-gray-100') + '" style="' + (modoAtualItem === 'atacado' ? 'background-color: var(--cor-secundaria);' : '') + '">' +
-                          'Atacado: ' + formatarMoeda(precoAta) +
-                      '</button>' +
+                ? '<div class="flex items-center justify-between gap-2 flex-wrap">' +
+                      '<div class="flex items-center gap-1.5 flex-wrap">' +
+                          '<button type="button" onclick="selecionarPrecoItemLista(\'' + item.uid + '\', \'varejo\')" class="px-2.5 py-1 rounded-lg text-[11px] font-black border transition-all ' + (modoAtualItem === 'varejo' ? 'text-white border-transparent shadow-2xs' : 'bg-gray-50 text-gray-700 border-gray-300 hover:bg-gray-100') + '" style="' + (modoAtualItem === 'varejo' ? 'background-color: var(--cor-primaria);' : '') + '">' +
+                              'Varejo: ' + formatarMoeda(precoVar) +
+                          '</button>' +
+                          '<button type="button" onclick="selecionarPrecoItemLista(\'' + item.uid + '\', \'atacado\')" class="px-2.5 py-1 rounded-lg text-[11px] font-black border transition-all ' + (modoAtualItem === 'atacado' ? 'text-white border-transparent shadow-2xs' : 'bg-gray-50 text-gray-700 border-gray-300 hover:bg-gray-100') + '" style="' + (modoAtualItem === 'atacado' ? 'background-color: var(--cor-secundaria);' : '') + '">' +
+                              'Atacado: ' + formatarMoeda(precoAta) +
+                          '</button>' +
+                      '</div>' +
+                      badgeDescontoHtml +
                   '</div>'
                 : '';
 
@@ -2713,9 +2728,20 @@
             const item = estado.listaCompras.find(i => i.uid === uid);
             if (!item) return;
             item.preco = parsearMoedaMascara(input.value, false);
+            const qtdeNum = Number(item.qtde) || 1;
             const subEl = document.querySelector('[data-subtotal-item="' + uid + '"]');
             if (subEl) {
-                subEl.textContent = formatarMoeda(item.preco * (Number(item.qtde) || 1));
+                subEl.textContent = formatarMoeda(item.preco * qtdeNum);
+            }
+            const descEl = document.querySelector('[data-desconto-item="' + uid + '"]');
+            if (descEl && item.produtoId) {
+                const prodRef = estado.produtos.find(p => p.id === item.produtoId);
+                const precoVar = prodRef ? obterPrecoProdutoNoMercado(prodRef, estado.mercadoAtivo, 'varejo') : 0;
+                const descUnit = precoVar > item.preco ? Math.max(0, precoVar - item.preco) : 0;
+                const descTot = Math.round((descUnit * qtdeNum) * 100) / 100;
+                descEl.className = 'inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-[11px] font-black border ' + (descTot > 0 ? 'bg-emerald-50 text-emerald-700 border-emerald-200' : 'bg-gray-50 text-gray-500 border-gray-200');
+                const spanTxt = descEl.querySelector('span');
+                if (spanTxt) spanTxt.textContent = 'Desconto: ' + formatarMoeda(descTot);
             }
             atualizarTotaisNaTelaSemReRender();
         }
