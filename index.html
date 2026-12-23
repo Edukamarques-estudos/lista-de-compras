@@ -927,7 +927,7 @@
         // =========================================================================
         // 0. CONSTANTES GLOBAIS & VERSÃO
         // =========================================================================
-        const APP_VERSION = 'v23122026-2';
+        const APP_VERSION = 'v23122026-4';
         const FIREBASE_DB_URL = 'https://lista-de-compras-9b4c9-default-rtdb.firebaseio.com';
         const USUARIO_PADRAO_LEGADO = {
             email: 'estudo.esm@gmail.com',
@@ -2477,7 +2477,7 @@
             if (existente) {
                 existente.qtde = (Number(existente.qtde) || 1) + 1;
             } else {
-                const preco = obterPrecoProdutoNoMercado(prod, estado.mercadoAtivo, estado.tipoPrecoAtivo);
+                const preco = obterPrecoProdutoNoMercado(prod, estado.mercadoAtivo, 'varejo');
                 estado.listaCompras.push({
                     uid: 'item_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
                     produtoId: prod.id,
@@ -2487,6 +2487,7 @@
                     unidade: prod.unidade || 'un',
                     qtde: 1,
                     preco,
+                    tipoPrecoManual: 'varejo',
                     pego: false
                 });
             }
@@ -2497,10 +2498,38 @@
             mostrarToast(prod.nome + ' adicionado à lista!');
         }
 
+        function selecionarPrecoItemLista(uid, tipoEscolhido) {
+            const item = estado.listaCompras.find(i => i.uid === uid);
+            if (!item || !item.produtoId) return;
+            const prod = estado.produtos.find(p => p.id === item.produtoId);
+            if (!prod) return;
+            item.tipoPrecoManual = tipoEscolhido === 'atacado' ? 'atacado' : 'varejo';
+            item.preco = obterPrecoProdutoNoMercado(prod, estado.mercadoAtivo, item.tipoPrecoManual);
+            salvarDados();
+            atualizarInterfaceCompleta();
+            mostrarToast('Preço ' + (item.tipoPrecoManual === 'atacado' ? 'de Atacado' : 'de Varejo') + ' aplicado!');
+        }
+
         function criarCardItemLista(item, pego) {
             const sub = (Number(item.preco) || 0) * (Number(item.qtde) || 1);
             const valorMascara = formatarNumeroMascara(item.preco || 0, false);
             const qtdeFormatada = formatarNumeroQuantidade(item.qtde || 1);
+            const prodRef = item.produtoId ? estado.produtos.find(p => p.id === item.produtoId) : null;
+            const precoVar = prodRef ? obterPrecoProdutoNoMercado(prodRef, estado.mercadoAtivo, 'varejo') : 0;
+            const precoAta = prodRef ? obterPrecoProdutoNoMercado(prodRef, estado.mercadoAtivo, 'atacado') : 0;
+            const modoAtualItem = item.tipoPrecoManual === 'atacado' ? 'atacado' : 'varejo';
+
+            const seletorPrecoDuploHtml = prodRef
+                ? '<div class="flex items-center gap-1.5 flex-wrap">' +
+                      '<button type="button" onclick="selecionarPrecoItemLista(\'' + item.uid + '\', \'varejo\')" class="px-2.5 py-1 rounded-lg text-[11px] font-black border transition-all ' + (modoAtualItem === 'varejo' ? 'text-white border-transparent shadow-2xs' : 'bg-gray-50 text-gray-700 border-gray-300 hover:bg-gray-100') + '" style="' + (modoAtualItem === 'varejo' ? 'background-color: var(--cor-primaria);' : '') + '">' +
+                          'Varejo: ' + formatarMoeda(precoVar) +
+                      '</button>' +
+                      '<button type="button" onclick="selecionarPrecoItemLista(\'' + item.uid + '\', \'atacado\')" class="px-2.5 py-1 rounded-lg text-[11px] font-black border transition-all ' + (modoAtualItem === 'atacado' ? 'text-white border-transparent shadow-2xs' : 'bg-gray-50 text-gray-700 border-gray-300 hover:bg-gray-100') + '" style="' + (modoAtualItem === 'atacado' ? 'background-color: var(--cor-secundaria);' : '') + '">' +
+                          'Atacado: ' + formatarMoeda(precoAta) +
+                      '</button>' +
+                  '</div>'
+                : '';
+
             const botoesProduto = item.produtoId
                 ? '<button type="button" onclick="abrirModalProduto(\'' + item.produtoId + '\')" title="Editar produto cadastrado" class="p-1.5 rounded-lg bg-gray-100 hover:bg-gray-200 text-gray-700">' +
                       '<i data-lucide="pencil" class="w-3.5 h-3.5"></i>' +
@@ -2577,6 +2606,7 @@
                         '</button>' +
                     '</div>' +
                 '</div>' +
+                seletorPrecoDuploHtml +
                 gavetaMarcasHtml +
                 '<div class="pt-2.5 border-t border-gray-100 flex items-center justify-between gap-2">' +
                     '<div class="flex items-center gap-1 bg-gray-100 rounded-2xl p-1">' +
@@ -2615,6 +2645,28 @@
             const item = estado.listaCompras.find(i => i.uid === uid);
             if (!item) return;
             item.pego = !item.pego;
+            salvarDados();
+            atualizarInterfaceCompleta();
+        }
+
+        function alterarQtdeItemLista(uid, delta) {
+            const item = estado.listaCompras.find(i => i.uid === uid);
+            if (!item) return;
+            const passo = (item.unidade === 'kg' || item.unidade === 'L') ? 0.5 : 1;
+            const nova = Math.max(passo, Math.round(((Number(item.qtde) || 1) + delta * passo) * 1000) / 1000);
+            item.qtde = nova;
+            aplicarRegraPrecoPorQuantidade(item);
+            salvarDados();
+            atualizarInterfaceCompleta();
+        }
+
+        function definirQtdeLivreItemLista(uid, input) {
+            const item = estado.listaCompras.find(i => i.uid === uid);
+            if (!item) return;
+            const novaQtde = parsearQuantidadeLivre(input.value);
+            item.qtde = novaQtde;
+            input.value = formatarNumeroQuantidade(novaQtde);
+            aplicarRegraPrecoPorQuantidade(item);
             salvarDados();
             atualizarInterfaceCompleta();
         }
