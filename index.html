@@ -144,7 +144,7 @@
 
             <div class="pt-3 border-t border-gray-100 flex items-center justify-between text-[11px] opacity-60">
                 <span>Sincronizado em tempo real</span>
-                <span class="font-mono font-bold">v23122026-8</span>
+                <span class="font-mono font-bold">v24122026-1</span>
             </div>
         </div>
     </div>
@@ -158,9 +158,9 @@
         <header class="sticky top-0 z-40 text-white shadow-lg gradiente-tema">
             <div class="max-w-5xl mx-auto px-3 sm:px-5 py-3 flex items-center justify-between gap-2">
                 <div class="flex items-center gap-2.5 min-w-0">
-                    <div class="w-10 h-10 rounded-2xl bg-white/15 backdrop-blur-xs flex items-center justify-center shrink-0 border border-white/20">
+                    <button type="button" onclick="mudarAba('home')" title="Ir para Home" class="w-10 h-10 rounded-2xl bg-white/15 hover:bg-white/25 backdrop-blur-xs flex items-center justify-center shrink-0 border border-white/20 transition-colors">
                         <i data-lucide="shopping-bag" class="w-5 h-5"></i>
-                    </div>
+                    </button>
                     <div class="min-w-0">
                         <div class="flex items-center gap-1.5">
                             <h1 class="text-base sm:text-lg font-black tracking-tight truncate">Compras do Mês</h1>
@@ -256,9 +256,13 @@
 
             <!-- BARRA DE NAVEGAÇÃO POR ABAS -->
             <nav class="max-w-5xl mx-auto px-2 sm:px-5 flex items-center gap-1 overflow-x-auto no-scrollbar border-t border-white/10">
-                <button type="button" onclick="mudarAba('inicio')" data-tab="inicio" class="tab-btn flex-1 py-2.5 px-3 text-xs font-extrabold border-b-2 border-white text-white flex items-center justify-center gap-1.5 whitespace-nowrap">
+                <button type="button" onclick="mudarAba('home')" data-tab="home" class="tab-btn flex-1 py-2.5 px-3 text-xs font-extrabold border-b-2 border-white text-white flex items-center justify-center gap-1.5 whitespace-nowrap">
+                    <i data-lucide="home" class="w-4 h-4"></i>
+                    <span>Home</span>
+                </button>
+                <button type="button" onclick="mudarAba('inicio')" data-tab="inicio" class="tab-btn flex-1 py-2.5 px-3 text-xs font-bold border-b-2 border-transparent text-white/75 flex items-center justify-center gap-1.5 whitespace-nowrap">
                     <i data-lucide="layout-dashboard" class="w-4 h-4"></i>
-                    <span>Início</span>
+                    <span>Resumo</span>
                 </button>
                 <button type="button" onclick="mudarAba('lista')" data-tab="lista" class="tab-btn flex-1 py-2.5 px-3 text-xs font-bold border-b-2 border-transparent text-white/75 flex items-center justify-center gap-1.5 whitespace-nowrap">
                     <i data-lucide="list-checks" class="w-4 h-4"></i>
@@ -279,9 +283,165 @@
         <main class="flex-1 max-w-5xl w-full mx-auto px-3 sm:px-5 py-4 sm:py-6 space-y-5">
 
             <!-- ============================================================= -->
-            <!-- ABA 1: INÍCIO (DASHBOARD, MERCADOS & HISTÓRICO)               -->
+            <!-- ABA 0: HOME (PORTAL DE WIDGETS, UTILIDADES E APPS)            -->
             <!-- ============================================================= -->
-            <section id="sec-inicio" class="space-y-4 fade-in">
+            <section id="sec-home" class="space-y-4 fade-in">
+
+                <!-- Banner de Boas-Vindas & Atalho Rápido -->
+                <div class="rounded-3xl p-5 sm:p-6 text-white shadow-lg gradiente-tema flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                    <div class="space-y-1">
+                        <span id="home-data-hoje" class="inline-block px-2.5 py-1 rounded-full bg-white/15 text-[11px] font-bold uppercase tracking-wider">Hoje</span>
+                        <h2 id="home-saudacao" class="text-xl sm:text-2xl font-black tracking-tight">Bem-vindo, Eduardo!</h2>
+                        <p class="text-xs text-white/80">Acompanhe cotações, clima, esportes e acesse seus aplicativos em um só lugar.</p>
+                    </div>
+                    <div class="flex items-center gap-2 shrink-0 flex-wrap">
+                        <button type="button" onclick="mudarAba('lista')" class="px-4 py-2.5 rounded-2xl bg-white text-gray-900 hover:bg-gray-100 text-xs font-black shadow-md flex items-center gap-1.5 active:scale-95 transition-all">
+                            <i data-lucide="list-checks" class="w-4 h-4" style="color: var(--cor-primaria);"></i>
+                            <span>Abrir Lista (<span id="home-atalho-pendentes">0</span>)</span>
+                        </button>
+                        <button type="button" onclick="atualizarWidgetsHome(true)" title="Atualizar informações" class="p-2.5 rounded-2xl bg-white/15 hover:bg-white/25 border border-white/20 text-white transition-colors">
+                            <i data-lucide="refresh-cw" class="w-4 h-4"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Grid Principal de Cards Informativos & Links -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+
+                    <!-- CARD 1: APP CONTROLE DE CONTAS A PAGAR -->
+                    <a href="https://edukamarques-estudos.github.io/controle-contas/" target="_blank" rel="noopener noreferrer"
+                       class="group bg-white rounded-3xl p-5 shadow-xs border border-black/5 hover:shadow-md transition-all flex flex-col justify-between gap-4 relative overflow-hidden">
+                        <div class="flex items-start justify-between gap-3">
+                            <div class="flex items-center gap-3">
+                                <div class="w-12 h-12 rounded-2xl text-white flex items-center justify-center shadow-md shrink-0" style="background-color: var(--cor-primaria);">
+                                    <i data-lucide="wallet" class="w-6 h-6"></i>
+                                </div>
+                                <div>
+                                    <span class="inline-block px-2 py-0.5 rounded-md text-[10px] font-black uppercase tracking-wider bg-gray-100 text-gray-700 mb-1">Meu Outro App</span>
+                                    <h3 class="text-base font-black leading-tight group-hover:underline">Controle de Contas</h3>
+                                </div>
+                            </div>
+                            <span class="p-2 rounded-xl bg-gray-100 group-hover:bg-gray-200 transition-colors shrink-0">
+                                <i data-lucide="external-link" class="w-4 h-4"></i>
+                            </span>
+                        </div>
+                        <p class="text-xs opacity-70 leading-relaxed">
+                            Acesse seu gerenciador financeiro de contas a pagar, vencimentos e orçamento mensal sincronizado.
+                        </p>
+                        <div class="pt-2.5 border-t border-gray-100 flex items-center justify-between text-xs font-black" style="color: var(--cor-primaria);">
+                            <span>Abrir Controle de Contas</span>
+                            <span>→</span>
+                        </div>
+                    </a>
+
+                    <!-- CARD 2: COTAÇÃO DO DÓLAR HOJE (USD -> BRL) -->
+                    <a href="https://www.google.com/finance/quote/USD-BRL" target="_blank" rel="noopener noreferrer"
+                       class="group bg-white rounded-3xl p-5 shadow-xs border border-black/5 hover:shadow-md transition-all flex flex-col justify-between gap-3">
+                        <div class="flex items-start justify-between gap-3">
+                            <div class="flex items-center gap-3">
+                                <div class="w-12 h-12 rounded-2xl text-white flex items-center justify-center shadow-md shrink-0" style="background-color: var(--cor-secundaria);">
+                                    <i data-lucide="dollar-sign" class="w-6 h-6"></i>
+                                </div>
+                                <div>
+                                    <span class="block text-[11px] font-extrabold uppercase tracking-wider opacity-60">Dólar Comercial</span>
+                                    <p id="widget-dolar-valor" class="text-2xl font-black tracking-tight mt-0.5">Carregando...</p>
+                                </div>
+                            </div>
+                            <span id="widget-dolar-var" class="px-2.5 py-1 rounded-xl text-[11px] font-black bg-gray-100 text-gray-700">--%</span>
+                        </div>
+                        <div class="flex items-center justify-between text-[11px] opacity-70 pt-1">
+                            <span id="widget-dolar-minmax">Máx: -- • Mín: --</span>
+                            <span id="widget-dolar-hora">USD/BRL</span>
+                        </div>
+                        <div class="pt-2.5 border-t border-gray-100 flex items-center justify-between text-xs font-black" style="color: var(--cor-secundaria);">
+                            <span>Ver gráfico completo no Google Finance</span>
+                            <i data-lucide="external-link" class="w-3.5 h-3.5"></i>
+                        </div>
+                    </a>
+
+                    <!-- CARD 3: TEMPERATURA & CLIMA -->
+                    <a href="https://www.climatempo.com.br/previsao-do-tempo/cidade/558/saopaulo-sp" target="_blank" rel="noopener noreferrer"
+                       class="group bg-white rounded-3xl p-5 shadow-xs border border-black/5 hover:shadow-md transition-all flex flex-col justify-between gap-3">
+                        <div class="flex items-start justify-between gap-3">
+                            <div class="flex items-center gap-3">
+                                <div class="w-12 h-12 rounded-2xl text-white flex items-center justify-center shadow-md shrink-0" style="background-color: var(--cor-escura);">
+                                    <i data-lucide="cloud-sun" class="w-6 h-6"></i>
+                                </div>
+                                <div>
+                                    <span id="widget-clima-cidade" class="block text-[11px] font-extrabold uppercase tracking-wider opacity-60">Clima • São Paulo, SP</span>
+                                    <p id="widget-clima-temp" class="text-2xl font-black tracking-tight mt-0.5">--°C</p>
+                                </div>
+                            </div>
+                            <span id="widget-clima-condicao" class="px-2.5 py-1 rounded-xl text-[11px] font-extrabold bg-gray-100 text-gray-800 text-right">Atualizando...</span>
+                        </div>
+                        <div class="flex items-center justify-between text-[11px] opacity-70 pt-1">
+                            <span id="widget-clima-minmax">Mín: --° • Máx: --°</span>
+                            <span id="widget-clima-vento">Vento: -- km/h</span>
+                        </div>
+                        <div class="pt-2.5 border-t border-gray-100 flex items-center justify-between text-xs font-black" style="color: var(--cor-escura);">
+                            <span>Previsão completa no Climatempo</span>
+                            <i data-lucide="external-link" class="w-3.5 h-3.5"></i>
+                        </div>
+                    </a>
+
+                    <!-- CARD 4: PRÓXIMO JOGO DA NFL -->
+                    <a href="https://www.espn.com.br/nfl/calendario" target="_blank" rel="noopener noreferrer"
+                       class="group bg-white rounded-3xl p-5 shadow-xs border border-black/5 hover:shadow-md transition-all flex flex-col justify-between gap-3">
+                        <div class="flex items-start justify-between gap-3">
+                            <div class="flex items-center gap-3 min-w-0">
+                                <div class="w-12 h-12 rounded-2xl text-white flex items-center justify-center shadow-md shrink-0" style="background-color: var(--cor-primaria);">
+                                    <i data-lucide="trophy" class="w-6 h-6"></i>
+                                </div>
+                                <div class="min-w-0">
+                                    <span id="widget-nfl-status" class="block text-[11px] font-extrabold uppercase tracking-wider opacity-60">Próximo Jogo NFL</span>
+                                    <p id="widget-nfl-confronto" class="text-sm sm:text-base font-black leading-snug mt-0.5 truncate">Buscando calendário...</p>
+                                </div>
+                            </div>
+                            <span class="px-2 py-1 rounded-lg text-[10px] font-black uppercase text-white shrink-0" style="background-color: var(--cor-secundaria);">NFL</span>
+                        </div>
+                        <div class="flex items-center justify-between text-[11px] opacity-75 pt-1 gap-2">
+                            <span id="widget-nfl-data" class="font-bold truncate">Data e horário: --</span>
+                            <span id="widget-nfl-local" class="truncate opacity-80">ESPN</span>
+                        </div>
+                        <div class="pt-2.5 border-t border-gray-100 flex items-center justify-between text-xs font-black" style="color: var(--cor-primaria);">
+                            <span>Ver tabela e jogos da NFL</span>
+                            <i data-lucide="external-link" class="w-3.5 h-3.5"></i>
+                        </div>
+                    </a>
+
+                </div>
+
+                <!-- Links Rápidos Úteis -->
+                <div class="bg-white rounded-3xl p-4 sm:p-5 shadow-xs border border-black/5 space-y-3">
+                    <div class="flex items-center justify-between">
+                        <h3 class="text-xs sm:text-sm font-black uppercase tracking-wider opacity-75">Acesso Rápido & Utilidades</h3>
+                        <span class="text-[11px] opacity-55">Atalhos externos</span>
+                    </div>
+                    <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+                        <button type="button" onclick="mudarAba('inicio')" class="p-3 rounded-2xl bg-gray-50 hover:bg-gray-100 border border-gray-200/80 text-left transition-colors">
+                            <span class="block text-xs font-black">Resumo Compras</span>
+                            <span id="home-card-total-carrinho" class="block text-[11px] font-bold mt-0.5" style="color: var(--cor-primaria);">R$ 0,00</span>
+                        </button>
+                        <a href="https://www.bcb.gov.br/" target="_blank" rel="noopener noreferrer" class="p-3 rounded-2xl bg-gray-50 hover:bg-gray-100 border border-gray-200/80 text-left transition-colors">
+                            <span class="block text-xs font-black">Banco Central</span>
+                            <span class="block text-[11px] opacity-65 mt-0.5">Selic & Câmbio ↗</span>
+                        </a>
+                        <a href="https://www.nfce.fazenda.sp.gov.br/" target="_blank" rel="noopener noreferrer" class="p-3 rounded-2xl bg-gray-50 hover:bg-gray-100 border border-gray-200/80 text-left transition-colors">
+                            <span class="block text-xs font-black">Nota Fiscal SP</span>
+                            <span class="block text-[11px] opacity-65 mt-0.5">Consultar NFC-e ↗</span>
+                        </a>
+                        <a href="https://ge.globo.com/" target="_blank" rel="noopener noreferrer" class="p-3 rounded-2xl bg-gray-50 hover:bg-gray-100 border border-gray-200/80 text-left transition-colors">
+                            <span class="block text-xs font-black">Esportes Hoje</span>
+                            <span class="block text-[11px] opacity-65 mt-0.5">Notícias & Jogos ↗</span>
+                        </a>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ============================================================= -->
+            <!-- ABA 1: RESUMO (DASHBOARD, MERCADOS & HISTÓRICO)               -->
+            <!-- ============================================================= -->
+            <section id="sec-inicio" class="hidden space-y-4 fade-in">
                 <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
                     <div class="bg-white rounded-3xl p-4 shadow-xs border border-black/5">
                         <span class="text-[11px] font-bold uppercase opacity-60">No Carrinho</span>
@@ -875,7 +1035,7 @@
         // =========================================================================
         // 0. CONSTANTES GLOBAIS & VERSÃO
         // =========================================================================
-        const APP_VERSION = 'v23122026-9';
+        const APP_VERSION = 'v24122026-1';
         const FIREBASE_DB_URL = 'https://lista-de-compras-9b4c9-default-rtdb.firebaseio.com';
         const USUARIO_PADRAO_LEGADO = {
             email: 'estudo.esm@gmail.com',
@@ -1112,7 +1272,7 @@
             nomePessoa2: 'Pessoa 2',
             valorDivisaoPessoa1: 50,
             historicoCompras: [],
-            abaAtual: 'inicio',
+            abaAtual: 'home',
             filtroCategoriaCatalogo: 'Todas',
             paletaCores: 'padrao'
         };
@@ -1189,8 +1349,11 @@
                 localStorage.setItem('compras_mes_sessao_v1', JSON.stringify(dadosUsuario));
             }
             document.getElementById('header-usuario-nome').textContent = 'Olá, ' + dadosUsuario.nome;
+            const saudacaoEl = document.getElementById('home-saudacao');
+            if (saudacaoEl) saudacaoEl.textContent = 'Bem-vindo, ' + dadosUsuario.nome + '!';
             document.getElementById('tela-login').classList.add('hidden');
             document.getElementById('app-principal').classList.remove('hidden');
+            atualizarWidgetsHome(false);
             conectarBancoUsuario(dadosUsuario.chave);
         }
 
@@ -1246,6 +1409,179 @@
         }
 
         // =========================================================================
+        // 4B. WIDGETS DA TELA HOME (DÓLAR, TEMPERATURA & PRÓXIMO JOGO NFL)
+        // =========================================================================
+        function interpretarCodigoClimaWMO(codigo) {
+            const c = Number(codigo);
+            if (c === 0) return 'Céu Limpo';
+            if (c === 1 || c === 2) return 'Parcialmente Nublado';
+            if (c === 3) return 'Nublado';
+            if (c === 45 || c === 48) return 'Neblina';
+            if (c >= 51 && c <= 57) return 'Garoa';
+            if (c >= 61 && c <= 67) return 'Chuva';
+            if (c >= 71 && c <= 77) return 'Neve';
+            if (c >= 80 && c <= 82) return 'Pancadas de Chuva';
+            if (c >= 95) return 'Tempestade';
+            return 'Tempo Estável';
+        }
+
+        function atualizarWidgetsHome(notificar) {
+            const hojeEl = document.getElementById('home-data-hoje');
+            if (hojeEl) {
+                const agora = new Date();
+                const textoData = agora.toLocaleDateString('pt-BR', {
+                    weekday: 'long',
+                    day: '2-digit',
+                    month: 'long',
+                    year: 'numeric'
+                });
+                hojeEl.textContent = textoData.charAt(0).toUpperCase() + textoData.slice(1);
+            }
+
+            // 1. Cotação do Dólar (AwesomeAPI)
+            fetch('https://economia.awesomeapi.com.br/last/USD-BRL')
+                .then(res => res.json())
+                .then(data => {
+                    const usd = data && data.USDBRL;
+                    if (!usd) return;
+                    const compra = parseFloat(usd.bid);
+                    const pct = parseFloat(usd.pctChange);
+                    const alta = parseFloat(usd.high);
+                    const baixa = parseFloat(usd.low);
+
+                    const valEl = document.getElementById('widget-dolar-valor');
+                    const varEl = document.getElementById('widget-dolar-var');
+                    const minMaxEl = document.getElementById('widget-dolar-minmax');
+                    const horaEl = document.getElementById('widget-dolar-hora');
+
+                    if (valEl && Number.isFinite(compra)) {
+                        valEl.textContent = formatarMoeda(compra);
+                    }
+                    if (varEl && Number.isFinite(pct)) {
+                        const positivo = pct >= 0;
+                        varEl.textContent = (positivo ? '+' : '') + pct.toFixed(2).replace('.', ',') + '%';
+                        varEl.className = 'px-2.5 py-1 rounded-xl text-[11px] font-black ' +
+                            (positivo ? 'bg-emerald-50 text-emerald-700' : 'bg-red-50 text-red-700');
+                    }
+                    if (minMaxEl && Number.isFinite(alta) && Number.isFinite(baixa)) {
+                        minMaxEl.textContent = 'Máx: ' + formatarMoeda(alta) + ' • Mín: ' + formatarMoeda(baixa);
+                    }
+                    if (horaEl) {
+                        const dtAtual = new Date();
+                        horaEl.textContent = 'Atualizado ' + String(dtAtual.getHours()).padStart(2, '0') + ':' + String(dtAtual.getMinutes()).padStart(2, '0');
+                    }
+                })
+                .catch(() => {
+                    const valEl = document.getElementById('widget-dolar-valor');
+                    if (valEl && valEl.textContent === 'Carregando...') {
+                        valEl.textContent = 'Ver Cotação';
+                    }
+                });
+
+            // 2. Temperatura & Clima em São Paulo (Open-Meteo - sem necessidade de chave)
+            fetch('https://api.open-meteo.com/v1/forecast?latitude=-23.5505&longitude=-46.6333&current=temperature_2m,weather_code,wind_speed_10m&daily=temperature_2m_max,temperature_2m_min&timezone=America%2FSao_Paulo')
+                .then(res => res.json())
+                .then(data => {
+                    if (!data || !data.current) return;
+                    const tempAtual = Math.round(Number(data.current.temperature_2m));
+                    const vento = Math.round(Number(data.current.wind_speed_10m || 0));
+                    const condicao = interpretarCodigoClimaWMO(data.current.weather_code);
+                    const tMax = data.daily && data.daily.temperature_2m_max ? Math.round(Number(data.daily.temperature_2m_max[0])) : null;
+                    const tMin = data.daily && data.daily.temperature_2m_min ? Math.round(Number(data.daily.temperature_2m_min[0])) : null;
+
+                    const tempEl = document.getElementById('widget-clima-temp');
+                    const condEl = document.getElementById('widget-clima-condicao');
+                    const minMaxEl = document.getElementById('widget-clima-minmax');
+                    const ventoEl = document.getElementById('widget-clima-vento');
+
+                    if (tempEl) tempEl.textContent = tempAtual + '°C';
+                    if (condEl) condEl.textContent = condicao;
+                    if (minMaxEl && tMin !== null && tMax !== null) {
+                        minMaxEl.textContent = 'Mín: ' + tMin + '°C • Máx: ' + tMax + '°C';
+                    }
+                    if (ventoEl) ventoEl.textContent = 'Vento: ' + vento + ' km/h';
+                })
+                .catch(() => {
+                    const condEl = document.getElementById('widget-clima-condicao');
+                    if (condEl) condEl.textContent = 'Clima SP';
+                });
+
+            // 3. Próximo Jogo da NFL (ESPN Public Scoreboard API)
+            fetch('https://site.api.espn.com/apis/site/v2/sports/football/nfl/scoreboard')
+                .then(res => res.json())
+                .then(data => {
+                    const eventos = (data && Array.isArray(data.events)) ? data.events : [];
+                    const agoraMs = Date.now();
+                    let escolhido = eventos.find(ev => {
+                        const st = ev && ev.status && ev.status.type && ev.status.type.state;
+                        return st === 'in' || st === 'pre';
+                    });
+                    if (!escolhido && eventos.length) {
+                        escolhido = eventos[eventos.length - 1];
+                    }
+
+                    const statusEl = document.getElementById('widget-nfl-status');
+                    const confEl = document.getElementById('widget-nfl-confronto');
+                    const dataEl = document.getElementById('widget-nfl-data');
+                    const localEl = document.getElementById('widget-nfl-local');
+
+                    if (!escolhido) {
+                        if (confEl) confEl.textContent = 'Calendário NFL / Playoffs';
+                        if (dataEl) dataEl.textContent = 'Confira as próximas partidas na ESPN';
+                        return;
+                    }
+
+                    const comp = escolhido.competitions && escolhido.competitions[0];
+                    const times = (comp && comp.competitors) || [];
+                    const casa = times.find(t => t.homeAway === 'home') || times[0];
+                    const fora = times.find(t => t.homeAway === 'away') || times[1];
+                    const nomeFora = fora && fora.team ? (fora.team.shortDisplayName || fora.team.abbreviation) : 'Visitante';
+                    const nomeCasa = casa && casa.team ? (casa.team.shortDisplayName || casa.team.abbreviation) : 'Mandante';
+
+                    const estadoJogo = escolhido.status && escolhido.status.type ? escolhido.status.type.state : 'pre';
+                    if (statusEl) {
+                        statusEl.textContent = estadoJogo === 'in'
+                            ? 'AO VIVO AGORA • NFL'
+                            : (estadoJogo === 'post' ? 'Último Jogo NFL' : 'Próximo Jogo NFL');
+                    }
+
+                    if (confEl) {
+                        if (estadoJogo === 'in' || estadoJogo === 'post') {
+                            confEl.textContent = nomeFora + ' ' + (fora.score || '0') + ' x ' + (casa.score || '0') + ' ' + nomeCasa;
+                        } else {
+                            confEl.textContent = nomeFora + ' @ ' + nomeCasa;
+                        }
+                    }
+
+                    if (dataEl && escolhido.date) {
+                        const dtJogo = new Date(escolhido.date);
+                        if (!isNaN(dtJogo.getTime()) && dtJogo.getTime() >= agoraMs - 86400000 * 30) {
+                            const diaSemana = dtJogo.toLocaleDateString('pt-BR', { weekday: 'short', day: '2-digit', month: '2-digit' });
+                            const horaJogo = dtJogo.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
+                            dataEl.textContent = diaSemana.replace('.', '') + ' às ' + horaJogo;
+                        } else {
+                            dataEl.textContent = (escolhido.status && escolhido.status.type && escolhido.status.type.shortDetail) || 'Temporada NFL';
+                        }
+                    }
+
+                    if (localEl) {
+                        const estadio = comp && comp.venue && comp.venue.fullName;
+                        localEl.textContent = estadio || 'NFL';
+                    }
+                })
+                .catch(() => {
+                    const confEl = document.getElementById('widget-nfl-confronto');
+                    if (confEl) confEl.textContent = 'Calendário Oficial NFL';
+                    const dataEl = document.getElementById('widget-nfl-data');
+                    if (dataEl) dataEl.textContent = 'Toque para abrir a agenda';
+                });
+
+            if (notificar) {
+                mostrarToast('Informações da Home atualizadas!');
+            }
+        }
+
+        // =========================================================================
         // 5. SINCRONIZAÇÃO FIREBASE & MIGRAÇÃO INTELIGENTE DE PREÇOS
         // =========================================================================
         function extrairValorNumericoPreco(val) {
@@ -1278,7 +1614,6 @@
                 return isNaN(dNum.getTime()) ? new Date() : dNum;
             }
             const str = String(valorData).trim();
-            // Formato brasileiro DD/MM/AAAA ou DD/MM/AA (evita inversão dia/mês do JS)
             const matchBr = str.match(/^(\d{1,2})\/(\d{1,2})\/(\d{2,4})(?:[,\sT]+(\d{1,2}):(\d{1,2})(?::(\d{1,2}))?)?/);
             if (matchBr) {
                 const dia = parseInt(matchBr[1], 10);
@@ -1291,7 +1626,6 @@
                 const dBr = new Date(ano, mes, dia, hora, min, seg);
                 if (!isNaN(dBr.getTime())) return dBr;
             }
-            // Formato ISO YYYY-MM-DD (mantém data local sem deslocamento de fuso UTC)
             const matchIso = str.match(/^(\d{4})-(\d{2})-(\d{2})(?:[T\s](\d{2}):(\d{2})(?::(\d{2}))?)?/);
             if (matchIso) {
                 const ano = parseInt(matchIso[1], 10);
@@ -1300,7 +1634,6 @@
                 const hora = parseInt(matchIso[4] || '12', 10);
                 const min = parseInt(matchIso[5] || '0', 10);
                 const seg = parseInt(matchIso[6] || '0', 10);
-                // Corrige registros legados de dezembro/2026 gravados com mês/dia invertidos (ex: 2026-02-12 -> 02/12/2026)
                 if (ano === 2026 && dia === 12 && mes >= 0 && mes <= 10) {
                     dia = mes + 1;
                     mes = 11;
@@ -1406,12 +1739,27 @@
                         .filter(Boolean)
                         .sort(compararTextoPtBr);
 
+                    estado.supermercados = mercadosNorm;
+                    const mercadoAtivoNorm = dados.mercadoAtivo && mercadosNorm.includes(dados.mercadoAtivo)
+                        ? dados.mercadoAtivo
+                        : (mercadosNorm[0] || 'Nagumo');
+                    estado.mercadoAtivo = mercadoAtivoNorm;
+                    estado.tipoPrecoAtivo = dados.tipoPrecoAtivo || 'varejo';
+                    estado.taxas = Number(dados.taxas || 0);
+                    estado.formaPagamento = dados.formaPagamento || 'Cartão de Débito';
+                    estado.usarDoisPagamentos = Boolean(dados.usarDoisPagamentos);
+                    estado.valorPagamento1 = Number(dados.valorPagamento1 || 0);
+                    estado.formaPagamento2 = dados.formaPagamento2 || 'Pix';
+                    estado.dividirCompra = Boolean(dados.dividirCompra);
+                    estado.modoDivisao = dados.modoDivisao || 'porcentagem';
+                    estado.nomePessoa1 = dados.nomePessoa1 || 'Pessoa 1';
+                    estado.nomePessoa2 = dados.nomePessoa2 || 'Pessoa 2';
+                    estado.valorDivisaoPessoa1 = dados.valorDivisaoPessoa1 !== undefined ? Number(dados.valorDivisaoPessoa1) : 50;
+                    if (dados.paletaCores) aplicarPaletaVisual(dados.paletaCores);
+
                     const produtosBrutos = Array.isArray(dados.produtos)
                         ? dados.produtos
                         : Object.values(dados.produtos || {});
-
-                    const mercadoAtivoNorm = dados.mercadoAtivo || mercadosNorm[0] || 'Nagumo';
-                    let houveMigracaoPreco = false;
 
                     estado.produtos = produtosBrutos.filter(Boolean).map((p, idx) => {
                         const precosMercados = {};
@@ -1422,12 +1770,7 @@
                             if (fonte && typeof fonte === 'object' && !Array.isArray(fonte)) {
                                 Object.entries(fonte).forEach(([merc, val]) => {
                                     const num = extrairValorNumericoPreco(val);
-                                    if (num > 0) {
-                                        precosMercados[merc] = num;
-                                        if (!p.precosMercados || p.precosMercados[merc] !== num) {
-                                            houveMigracaoPreco = true;
-                                        }
-                                    }
+                                    if (num > 0) precosMercados[merc] = num;
                                 });
                             }
                         });
@@ -1461,35 +1804,23 @@
                                 const n = extrairValorNumericoPreco(hItem);
                                 if (n > 0) {
                                     const mercHist = (hItem && typeof hItem === 'object' && (hItem.mercado || hItem.supermercado)) || mercadoAtivoNorm;
-                                    if (!precosMercados[mercHist]) {
-                                        precosMercados[mercHist] = n;
-                                        houveMigracaoPreco = true;
-                                    }
+                                    if (!precosMercados[mercHist]) precosMercados[mercHist] = n;
                                     if (precoLegado === 0) precoLegado = n;
                                 }
                             }
                         }
 
                         if (precoLegado > 0) {
-                            if (!precosMercados[mercadoAtivoNorm]) {
-                                precosMercados[mercadoAtivoNorm] = precoLegado;
-                                houveMigracaoPreco = true;
-                            }
+                            if (!precosMercados[mercadoAtivoNorm]) precosMercados[mercadoAtivoNorm] = precoLegado;
                             mercadosNorm.forEach(m => {
-                                if (!precosMercados[m]) {
-                                    precosMercados[m] = precoLegado;
-                                    houveMigracaoPreco = true;
-                                }
+                                if (!precosMercados[m]) precosMercados[m] = precoLegado;
                             });
                         }
 
                         mercadosNorm.forEach(m => {
                             const vVarejo = Number(precosMercados[m]) || 0;
                             const vAtacado = Number(precosAtacado[m]) || 0;
-                            if (vVarejo > 0 && vAtacado === 0) {
-                                precosAtacado[m] = vVarejo;
-                                houveMigracaoPreco = true;
-                            }
+                            if (vVarejo > 0 && vAtacado === 0) precosAtacado[m] = vVarejo;
                         });
 
                         const catBruta = normalizarNomeCategoria(p.categoria) || normalizarNomeCategoria(p.categoriaNome) || mapaCategoriasPorId[String(p.categoriaId)] || '';
@@ -1519,7 +1850,7 @@
                     const formasBrutas = Array.isArray(dados.formasPagamento)
                         ? dados.formasPagamento
                         : Object.values(dados.formasPagamento || FORMAS_PAGAMENTO_INICIAIS);
-                    const formasNorm = (formasBrutas.length ? formasBrutas : FORMAS_PAGAMENTO_INICIAIS)
+                    estado.formasPagamento = (formasBrutas.length ? formasBrutas : FORMAS_PAGAMENTO_INICIAIS)
                         .map(f => typeof f === 'object' ? (f.nome || '') : String(f || ''))
                         .filter(Boolean)
                         .sort(compararTextoPtBr);
@@ -1664,7 +1995,7 @@
 
         function mudarAba(aba) {
             estado.abaAtual = aba;
-            ['inicio', 'lista', 'produtos', 'carrinho'].forEach(nome => {
+            ['home', 'inicio', 'lista', 'produtos', 'carrinho'].forEach(nome => {
                 const sec = document.getElementById('sec-' + nome);
                 if (sec) sec.classList.toggle('hidden', nome !== aba);
             });
@@ -1693,7 +2024,7 @@
         }
 
         // =========================================================================
-        // 7. ATUALIZAÇÃO DA INTERFACE & DASHBOARD (INÍCIO)
+        // 7. ATUALIZAÇÃO DA INTERFACE & DASHBOARD (RESUMO)
         // =========================================================================
         function atualizarInterfaceCompleta() {
             const pegos = estado.listaCompras.filter(i => i.pego);
@@ -1701,9 +2032,15 @@
             const subPegos = pegos.reduce((acc, i) => acc + ((Number(i.preco) || 0) * (Number(i.qtde) || 1)), 0);
             const totalCarrinho = subPegos + (Number(estado.taxas) || 0);
             const totalUnidadesPegos = calcularTotalItensPorQuantidade(pegos);
+            const totalUnidadesPendentes = calcularTotalItensPorQuantidade(pendentes);
 
             document.getElementById('badge-carrinho-count').textContent = totalUnidadesPegos;
             document.getElementById('total-header').textContent = formatarMoeda(totalCarrinho);
+
+            const homePend = document.getElementById('home-atalho-pendentes');
+            if (homePend) homePend.textContent = totalUnidadesPendentes;
+            const homeCarr = document.getElementById('home-card-total-carrinho');
+            if (homeCarr) homeCarr.textContent = formatarMoeda(totalCarrinho);
 
             renderizarInicio(pegos, pendentes, subPegos);
             renderizarListaCompras();
@@ -2255,7 +2592,7 @@
         }
 
         // =========================================================================
-        // 9. ABA LISTA DE COMPRAS (COM MÁSCARA ESTILO CAIXA DE BANCO)
+        // 9. ABA LISTA DE COMPRAS
         // =========================================================================
         let itensExpandidosMarca = {};
 
@@ -2300,7 +2637,7 @@
                 if (item.produtoId) {
                     const prod = estado.produtos.find(p => p.id === item.produtoId);
                     if (prod) {
-                        const precoMerc = obterPrecoProdutoNoMercado(prod, novoMercado, estado.tipoPrecoAtivo);
+                        const precoMerc = obterPrecoProdutoNoMercado(prod, novoMercado, item.tipoPrecoManual || estado.tipoPrecoAtivo);
                         if (precoMerc > 0) item.preco = precoMerc;
                     }
                 }
@@ -2308,22 +2645,6 @@
             salvarDados();
             atualizarInterfaceCompleta();
             mostrarToast('Mercado alterado para ' + novoMercado);
-        }
-
-        function alternarTipoPrecoAtivo(novoTipo) {
-            estado.tipoPrecoAtivo = novoTipo === 'atacado' ? 'atacado' : 'varejo';
-            estado.listaCompras.forEach(item => {
-                if (item.produtoId) {
-                    const prod = estado.produtos.find(p => p.id === item.produtoId);
-                    if (prod) {
-                        const novoPreco = obterPrecoProdutoNoMercado(prod, estado.mercadoAtivo, estado.tipoPrecoAtivo);
-                        if (novoPreco > 0) item.preco = novoPreco;
-                    }
-                }
-            });
-            salvarDados();
-            atualizarInterfaceCompleta();
-            mostrarToast('Tabela alterada para ' + (estado.tipoPrecoAtivo === 'atacado' ? 'Atacado' : 'Varejo') + '!');
         }
 
         function filtrarSugestoesLista() {
@@ -2673,28 +2994,6 @@
             const passo = (item.unidade === 'kg' || item.unidade === 'L') ? 0.5 : 1;
             const nova = Math.max(passo, Math.round(((Number(item.qtde) || 1) + delta * passo) * 1000) / 1000);
             item.qtde = nova;
-            aplicarRegraPrecoPorQuantidade(item);
-            salvarDados();
-            atualizarInterfaceCompleta();
-        }
-
-        function definirQtdeLivreItemLista(uid, input) {
-            const item = estado.listaCompras.find(i => i.uid === uid);
-            if (!item) return;
-            const novaQtde = parsearQuantidadeLivre(input.value);
-            item.qtde = novaQtde;
-            input.value = formatarNumeroQuantidade(novaQtde);
-            aplicarRegraPrecoPorQuantidade(item);
-            salvarDados();
-            atualizarInterfaceCompleta();
-        }
-
-        function alterarQtdeItemLista(uid, delta) {
-            const item = estado.listaCompras.find(i => i.uid === uid);
-            if (!item) return;
-            const passo = (item.unidade === 'kg' || item.unidade === 'L') ? 0.5 : 1;
-            const nova = Math.max(passo, Math.round(((Number(item.qtde) || 1) + delta * passo) * 1000) / 1000);
-            item.qtde = nova;
             salvarDados();
             atualizarInterfaceCompleta();
         }
@@ -2723,6 +3022,8 @@
             document.getElementById('subtotal-pegos').textContent = 'No Carrinho: ' + formatarMoeda(subPegos);
             document.getElementById('carrinho-subtotal').textContent = formatarMoeda(subPegos);
             document.getElementById('carrinho-total-final').textContent = formatarMoeda(totalCarrinho);
+            const homeCarr = document.getElementById('home-card-total-carrinho');
+            if (homeCarr) homeCarr.textContent = formatarMoeda(totalCarrinho);
             atualizarCalculosFechamentoCarrinho(totalCarrinho);
         }
 
@@ -2766,7 +3067,7 @@
         }
 
         // =========================================================================
-        // 10. ABA CADASTROS / CATÁLOGO (ORDEM ALFABÉTICA & MARCA EM DESTAQUE)
+        // 10. ABA CADASTROS / CATÁLOGO
         // =========================================================================
         function renderizarCatalogoProdutos() {
             const catsOrd = ['Todas', ...[...estado.categorias].sort(compararTextoPtBr)];
@@ -3012,7 +3313,7 @@
                         item.marca = marca;
                         item.categoria = categoria;
                         item.unidade = unidade;
-                        const precoAtualizado = estado.tipoPrecoAtivo === 'atacado'
+                        const precoAtualizado = item.tipoPrecoManual === 'atacado'
                             ? (precosAtacado[estado.mercadoAtivo] || precosMercados[estado.mercadoAtivo])
                             : precosMercados[estado.mercadoAtivo];
                         if (precoAtualizado !== undefined) {
@@ -3348,14 +3649,13 @@
             const totalFinal = subtotal + (Number(estado.taxas) || 0);
             const calc = calcularDadosFechamento(totalFinal);
 
-            // Atualiza preços do mercado ativo no catálogo
             itensOrdenados.forEach(it => {
                 if (it.produtoId && Number(it.preco) > 0) {
                     const prod = estado.produtos.find(p => p.id === it.produtoId);
                     if (prod) {
                         if (!prod.precosMercados) prod.precosMercados = {};
                         if (!prod.precosAtacado) prod.precosAtacado = {};
-                        if (estado.tipoPrecoAtivo === 'atacado') {
+                        if (it.tipoPrecoManual === 'atacado') {
                             prod.precosAtacado[estado.mercadoAtivo] = Number(it.preco);
                             if (!prod.precosMercados[estado.mercadoAtivo]) {
                                 prod.precosMercados[estado.mercadoAtivo] = Number(it.preco);
@@ -3405,8 +3705,6 @@
             };
 
             estado.historicoCompras.unshift(dadosCupom);
-
-            // Mantém na lista apenas os itens que ainda faltam pegar
             estado.listaCompras = estado.listaCompras.filter(i => !i.pego);
             estado.taxas = 0;
 
