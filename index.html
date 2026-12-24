@@ -310,22 +310,12 @@
 
                     <!-- CARD 1: MAIS APPS (ÍCONES E NOMES COMPACTOS) -->
                     <div class="bg-white rounded-3xl p-5 shadow-xs border border-black/5 flex flex-col justify-between gap-3.5">
-                        <div class="flex items-center justify-between gap-2">
-                            <div class="flex items-center gap-2">
-                                <span class="w-2.5 h-2.5 rounded-full" style="background-color: var(--cor-primaria);"></span>
-                                <h3 class="text-sm font-black uppercase tracking-wider">Mais Apps</h3>
-                            </div>
-                            <button type="button" onclick="abrirModalNovoAppHome()" title="Adicionar outro app" class="px-2.5 py-1 rounded-xl bg-gray-100 hover:bg-gray-200 text-[11px] font-extrabold flex items-center gap-1 transition-colors">
-                                <i data-lucide="plus" class="w-3.5 h-3.5"></i>
-                                <span>Adicionar</span>
-                            </button>
+                        <div class="flex items-center gap-2">
+                            <span class="w-2.5 h-2.5 rounded-full" style="background-color: var(--cor-primaria);"></span>
+                            <h3 class="text-sm font-black uppercase tracking-wider">Mais Apps</h3>
                         </div>
 
                         <div id="home-grid-mais-apps" class="grid grid-cols-3 gap-2.5 pt-1"></div>
-
-                        <p class="text-[11px] opacity-60 leading-snug pt-1 border-t border-gray-100">
-                            Toque no ícone para abrir ou no lápis para editar o link.
-                        </p>
                     </div>
 
                     <!-- CARD 2: COTAÇÃO DO DÓLAR HOJE (USD -> BRL) -->
@@ -1758,25 +1748,13 @@
                 const bgCor = app.cor === 'secundaria' ? 'var(--cor-secundaria)' : 'var(--cor-primaria)';
                 const icone = app.icone || 'globe';
                 return `
-                    <div class="relative group">
-                        <a href="${app.url}" target="_blank" rel="noopener noreferrer"
-                           class="flex flex-col items-center justify-center p-3 rounded-2xl bg-gray-50 hover:bg-gray-100 border border-gray-200/80 transition-all text-center gap-1.5">
-                            <div class="w-11 h-11 rounded-2xl text-white flex items-center justify-center shadow-sm" style="background-color: ${bgCor};">
-                                <i data-lucide="${icone}" class="w-5 h-5"></i>
-                            </div>
-                            <span class="text-[11px] font-black leading-tight line-clamp-1 w-full">${app.nome}</span>
-                        </a>
-                        <button type="button" onclick="abrirModalNovoAppHome('${escaparAttrJs(app.id)}')" title="Editar link do app"
-                            class="absolute -top-1.5 -left-1.5 w-6 h-6 rounded-full bg-white border border-gray-300 text-gray-700 hover:bg-gray-100 flex items-center justify-center shadow-xs">
-                            <i data-lucide="pencil" class="w-3 h-3"></i>
-                        </button>
-                        ${app.id && !APPS_HOME_INICIAIS.some(base => base.id === app.id) ? `
-                            <button type="button" onclick="removerAppHome('${escaparAttrJs(app.id)}')" title="Remover app"
-                                class="absolute -top-1.5 -right-1.5 w-6 h-6 rounded-full bg-red-600 text-white flex items-center justify-center shadow-xs">
-                                <i data-lucide="x" class="w-3 h-3"></i>
-                            </button>
-                        ` : ''}
-                    </div>
+                    <a href="${app.url}" target="_blank" rel="noopener noreferrer"
+                       class="flex flex-col items-center justify-center p-3 rounded-2xl bg-gray-50 hover:bg-gray-100 border border-gray-200/80 transition-all text-center gap-1.5">
+                        <div class="w-11 h-11 rounded-2xl text-white flex items-center justify-center shadow-sm" style="background-color: ${bgCor};">
+                            <i data-lucide="${icone}" class="w-5 h-5"></i>
+                        </div>
+                        <span class="text-[11px] font-black leading-tight w-full">${app.nome}</span>
+                    </a>
                 `;
             }).join('');
         }
