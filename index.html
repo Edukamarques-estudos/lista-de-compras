@@ -808,17 +808,17 @@
                             class="w-full px-3 py-2 rounded-2xl border border-gray-300 text-xs font-bold">
                     </div>
                     <div>
-                        <label class="block text-xs font-extrabold uppercase opacity-70 mb-1">Categoria</label>
-                        <select id="prod-categoria" class="w-full px-3 py-2 rounded-2xl border border-gray-300 text-xs font-bold bg-white"></select>
-                    </div>
-                    <div>
-                        <label class="block text-xs font-extrabold uppercase opacity-70 mb-1">Unidade</label>
-                        <select id="prod-unidade" class="w-full px-3 py-2 rounded-2xl border border-gray-300 text-xs font-bold bg-white">
-                            <option value="un">un (Unidade)</option>
-                            <option value="kg">kg (Quilo)</option>
-                            <option value="L">L (Litro)</option>
-                            <option value="pct">pct (Pacote)</option>
-                            <option value="cx">cx (Caixa)</option>
+                    <div class="space-y-3">
+                        <label class="block text-xs font-extrabold uppercase opacity-70 mb-1">Ícone</label>
+                        <select id="novo-app-home-icone" class="w-full px-3.5 py-2.5 rounded-2xl border border-gray-300 text-xs font-bold bg-white">
+                            <option value="wallet">Carteira / Finanças</option>
+                            <option value="pill">Remédios / Saúde</option>
+                            <option value="shopping-cart">Carrinho / Mercado</option>
+                            <option value="calculator">Calculadora</option>
+                            <option value="calendar-check">Agenda / Tarefas</option>
+                            <option value="car">Veículo / Combustível</option>
+                            <option value="dumbbell">Treino / Academia</option>
+                            <option value="globe">Web / App</option>
                         </select>
                     </div>
                 </div>
@@ -1069,7 +1069,7 @@
         // =========================================================================
         // 0. CONSTANTES GLOBAIS & VERSÃO
         // =========================================================================
-        const APP_VERSION = 'v24122026-3';
+        const APP_VERSION = 'v24122026-4';
         const FIREBASE_DB_URL = 'https://lista-de-compras-9b4c9-default-rtdb.firebaseio.com';
         const CHAVE_SESSAO_LOCAL = 'compras_mes_sessao_usuario';
 
@@ -1090,11 +1090,18 @@
                 cor: 'primaria'
             },
             {
+                id: 'app_controle_remedios',
+                nome: 'Controle de Remédios',
+                url: 'https://edukamarques-estudos.github.io/controle-remedios/',
+                icone: 'pill',
+                cor: 'secundaria'
+            },
+            {
                 id: 'app_compras_mes',
                 nome: 'Compras Mês',
                 url: 'https://edukamarques-estudos.github.io/compras-do-mes/',
                 icone: 'shopping-cart',
-                cor: 'secundaria'
+                cor: 'primaria'
             }
         ];
 
@@ -1652,7 +1659,11 @@
                     const appsBrutos = Array.isArray(dados.appsHome)
                         ? dados.appsHome
                         : Object.values(dados.appsHome || {});
-                    estado.appsHome = appsBrutos.length ? appsBrutos.filter(Boolean) : [...APPS_HOME_INICIAIS];
+                    let listaApps = appsBrutos.length ? appsBrutos.filter(Boolean) : [...APPS_HOME_INICIAIS];
+                    if (!listaApps.some(a => a.id === 'app_controle_remedios' || normalizarBuscaSemAcento(a.nome).includes('remedio'))) {
+                        listaApps.splice(1, 0, APPS_HOME_INICIAIS[1]);
+                    }
+                    estado.appsHome = listaApps;
 
                     if (dados.paletaCores) aplicarPaletaVisual(dados.paletaCores);
                 } else {
