@@ -1244,11 +1244,25 @@
             </div>
             <div class="p-5 overflow-y-auto space-y-3 text-xs">
                 <p class="opacity-75 leading-relaxed">
-                    Contas e bases encontradas no seu Firebase. Toque em <strong>Importar</strong> para trazer todos os seus produtos, mercados, pagamentos e histórico para a conta atual:
+                    Pastas e registros encontrados na raiz do seu Firebase. Toque em <strong>Importar</strong> no local onde estão seus cadastros antigos ou carregue o arquivo <code>.json</code> exportado:
                 </p>
+                <div class="p-3 rounded-2xl border border-dashed border-gray-300 bg-gray-50 flex items-center justify-between gap-2">
+                    <div class="min-w-0">
+                        <span class="block text-xs font-black">Restaurar arquivo Backup (.json)</span>
+                        <span class="block text-[11px] opacity-65">Importa diretamente o JSON exportado do Firebase</span>
+                    </div>
+                    <label class="px-3 py-2 rounded-xl text-white text-[11px] font-extrabold cursor-pointer shrink-0" style="background-color: var(--cor-secundaria);">
+                        <span>Escolher JSON</span>
+                        <input type="file" accept=".json,application/json" class="hidden" onchange="importarArquivoJsonBackup(event)">
+                    </label>
+                </div>
                 <div id="lista-bases-firebase-encontradas" class="space-y-2">
                     <p class="py-4 text-center opacity-60">Varrendo registros na nuvem...</p>
                 </div>
+                <details class="pt-2 border-t border-gray-200">
+                    <summary class="cursor-pointer font-extrabold opacity-70 hover:opacity-100">Ver pastas brutas na raiz do Firebase</summary>
+                    <pre id="debug-estrutura-firebase" class="mt-2 p-2.5 rounded-xl bg-gray-100 text-[10px] font-mono overflow-x-auto max-h-40 whitespace-pre-wrap"></pre>
+                </details>
             </div>
         </div>
     </div>
@@ -1271,6 +1285,28 @@
         const SUPERMERCADOS_INICIAIS = ['Assaí', 'Atacadão', 'Carrefour', 'Nagumo'];
         const FORMAS_PAGAMENTO_INICIAIS = [
             'Cartão de Crédito', 'Cartão de Débito', 'Dinheiro', 'Pix', 'Vale Alimentação'
+        ];
+        const PRODUTOS_INICIAIS = [
+            { id: 'prod_init_1', nome: 'Arroz Branco Tipo 1 5kg', marca: 'Camil', categoria: 'Mercearia', unidade: 'pct', precosMercados: { 'Assaí': 25.90, 'Atacadão': 25.50, 'Carrefour': 27.90, 'Nagumo': 26.50 }, precosAtacado: { 'Assaí': 24.50, 'Atacadão': 24.20, 'Carrefour': 26.90, 'Nagumo': 25.50 } },
+            { id: 'prod_init_2', nome: 'Feijão Carioca 1kg', marca: 'Kicaldo', categoria: 'Mercearia', unidade: 'pct', precosMercados: { 'Assaí': 7.49, 'Atacadão': 7.29, 'Carrefour': 8.20, 'Nagumo': 7.89 }, precosAtacado: { 'Assaí': 6.99, 'Atacadão': 6.89, 'Carrefour': 7.80, 'Nagumo': 7.49 } },
+            { id: 'prod_init_3', nome: 'Açúcar Refinado 1kg', marca: 'União', categoria: 'Mercearia', unidade: 'pct', precosMercados: { 'Assaí': 4.69, 'Atacadão': 4.59, 'Carrefour': 4.99, 'Nagumo': 4.79 }, precosAtacado: { 'Assaí': 4.39, 'Atacadão': 4.29, 'Carrefour': 4.79, 'Nagumo': 4.49 } },
+            { id: 'prod_init_4', nome: 'Café Torrado e Moído 500g', marca: 'Pilão', categoria: 'Mercearia', unidade: 'pct', precosMercados: { 'Assaí': 17.90, 'Atacadão': 17.50, 'Carrefour': 19.50, 'Nagumo': 18.40 }, precosAtacado: { 'Assaí': 16.90, 'Atacadão': 16.50, 'Carrefour': 18.50, 'Nagumo': 17.50 } },
+            { id: 'prod_init_5', nome: 'Óleo de Soja 900ml', marca: 'Liza', categoria: 'Mercearia', unidade: 'un', precosMercados: { 'Assaí': 6.79, 'Atacadão': 6.69, 'Carrefour': 7.29, 'Nagumo': 6.99 }, precosAtacado: { 'Assaí': 6.49, 'Atacadão': 6.39, 'Carrefour': 6.99, 'Nagumo': 6.69 } },
+            { id: 'prod_init_6', nome: 'Leite Integral UHT 1L', marca: 'Italac', categoria: 'Frios e Laticínios', unidade: 'cx', precosMercados: { 'Assaí': 4.49, 'Atacadão': 4.39, 'Carrefour': 4.99, 'Nagumo': 4.69 }, precosAtacado: { 'Assaí': 4.19, 'Atacadão': 4.09, 'Carrefour': 4.69, 'Nagumo': 4.39 } },
+            { id: 'prod_init_7', nome: 'Macarrão Espaguete 500g', marca: 'Renata', categoria: 'Mercearia', unidade: 'pct', precosMercados: { 'Assaí': 3.89, 'Atacadão': 3.79, 'Carrefour': 4.29, 'Nagumo': 3.99 }, precosAtacado: { 'Assaí': 3.59, 'Atacadão': 3.49, 'Carrefour': 3.99, 'Nagumo': 3.69 } },
+            { id: 'prod_init_8', nome: 'Molho de Tomate Tradicional 300g', marca: 'Heinz', categoria: 'Mercearia', unidade: 'un', precosMercados: { 'Assaí': 3.29, 'Atacadão': 3.19, 'Carrefour': 3.79, 'Nagumo': 3.49 }, precosAtacado: { 'Assaí': 2.99, 'Atacadão': 2.89, 'Carrefour': 3.49, 'Nagumo': 3.19 } },
+            { id: 'prod_init_9', nome: 'Peito de Frango Sem Osso 1kg', marca: 'Sadia', categoria: 'Açougue', unidade: 'kg', precosMercados: { 'Assaí': 18.90, 'Atacadão': 18.50, 'Carrefour': 20.90, 'Nagumo': 19.50 }, precosAtacado: { 'Assaí': 17.50, 'Atacadão': 17.20, 'Carrefour': 19.50, 'Nagumo': 18.20 } },
+            { id: 'prod_init_10', nome: 'Carne Moída Patinho 1kg', marca: 'Friboi', categoria: 'Açougue', unidade: 'kg', precosMercados: { 'Assaí': 34.90, 'Atacadão': 34.50, 'Carrefour': 37.90, 'Nagumo': 35.90 }, precosAtacado: { 'Assaí': 32.90, 'Atacadão': 32.50, 'Carrefour': 35.90, 'Nagumo': 33.90 } },
+            { id: 'prod_init_11', nome: 'Manteiga Com Sal 200g', marca: 'Aviação', categoria: 'Frios e Laticínios', unidade: 'un', precosMercados: { 'Assaí': 11.90, 'Atacadão': 11.50, 'Carrefour': 12.90, 'Nagumo': 12.20 }, precosAtacado: { 'Assaí': 10.90, 'Atacadão': 10.50, 'Carrefour': 11.90, 'Nagumo': 11.20 } },
+            { id: 'prod_init_12', nome: 'Queijo Mussarela Fatiado 150g', marca: 'President', categoria: 'Frios e Laticínios', unidade: 'pct', precosMercados: { 'Assaí': 8.90, 'Atacadão': 8.70, 'Carrefour': 9.80, 'Nagumo': 9.20 }, precosAtacado: { 'Assaí': 8.20, 'Atacadão': 8.00, 'Carrefour': 9.10, 'Nagumo': 8.50 } },
+            { id: 'prod_init_13', nome: 'Sabão em Pó 1,6kg', marca: 'Omo', categoria: 'Limpeza', unidade: 'cx', precosMercados: { 'Assaí': 21.90, 'Atacadão': 21.50, 'Carrefour': 24.50, 'Nagumo': 22.90 }, precosAtacado: { 'Assaí': 19.90, 'Atacadão': 19.50, 'Carrefour': 22.50, 'Nagumo': 20.90 } },
+            { id: 'prod_init_14', nome: 'Detergente Líquido Neutro 500ml', marca: 'Ypê', categoria: 'Limpeza', unidade: 'un', precosMercados: { 'Assaí': 2.29, 'Atacadão': 2.19, 'Carrefour': 2.59, 'Nagumo': 2.39 }, precosAtacado: { 'Assaí': 2.09, 'Atacadão': 1.99, 'Carrefour': 2.39, 'Nagumo': 2.19 } },
+            { id: 'prod_init_15', nome: 'Papel Higiênico Folha Dupla 12un', marca: 'Neve', categoria: 'Higiene', unidade: 'pct', precosMercados: { 'Assaí': 18.90, 'Atacadão': 18.50, 'Carrefour': 20.90, 'Nagumo': 19.50 }, precosAtacado: { 'Assaí': 17.50, 'Atacadão': 17.20, 'Carrefour': 19.50, 'Nagumo': 18.20 } },
+            { id: 'prod_init_16', nome: 'Creme Dental 90g', marca: 'Colgate', categoria: 'Higiene', unidade: 'un', precosMercados: { 'Assaí': 4.29, 'Atacadão': 4.19, 'Carrefour': 4.89, 'Nagumo': 4.49 }, precosAtacado: { 'Assaí': 3.89, 'Atacadão': 3.79, 'Carrefour': 4.49, 'Nagumo': 4.09 } },
+            { id: 'prod_init_17', nome: 'Banana Nanica 1kg', marca: '', categoria: 'Hortifrúti', unidade: 'kg', precosMercados: { 'Assaí': 4.99, 'Atacadão': 4.89, 'Carrefour': 5.49, 'Nagumo': 5.19 }, precosAtacado: { 'Assaí': 4.59, 'Atacadão': 4.49, 'Carrefour': 5.09, 'Nagumo': 4.79 } },
+            { id: 'prod_init_18', nome: 'Tomate Italiano 1kg', marca: '', categoria: 'Hortifrúti', unidade: 'kg', precosMercados: { 'Assaí': 6.99, 'Atacadão': 6.79, 'Carrefour': 7.99, 'Nagumo': 7.29 }, precosAtacado: { 'Assaí': 6.49, 'Atacadão': 6.29, 'Carrefour': 7.49, 'Nagumo': 6.79 } },
+            { id: 'prod_init_19', nome: 'Pão de Forma Tradicional 480g', marca: 'Pullman', categoria: 'Padaria', unidade: 'pct', precosMercados: { 'Assaí': 7.49, 'Atacadão': 7.29, 'Carrefour': 8.29, 'Nagumo': 7.79 }, precosAtacado: { 'Assaí': 6.99, 'Atacadão': 6.79, 'Carrefour': 7.79, 'Nagumo': 7.29 } },
+            { id: 'prod_init_20', nome: 'Refrigerante Cola 2L', marca: 'Coca-Cola', categoria: 'Bebidas', unidade: 'un', precosMercados: { 'Assaí': 9.49, 'Atacadão': 9.29, 'Carrefour': 10.49, 'Nagumo': 9.89 }, precosAtacado: { 'Assaí': 8.79, 'Atacadão': 8.59, 'Carrefour': 9.79, 'Nagumo': 9.19 } }
         ];
         const APPS_HOME_INICIAIS = [
             {
@@ -1303,7 +1339,7 @@
         let estado = {
             usuarioEmail: '',
             usuarioChave: '',
-            produtos: [],
+            produtos: JSON.parse(JSON.stringify(PRODUTOS_INICIAIS)),
             listaCompras: [],
             categorias: [...CATEGORIAS_INICIAIS],
             supermercados: [...SUPERMERCADOS_INICIAIS],
@@ -1831,91 +1867,262 @@
             if (!dadosBrutos) return [];
             const arr = Array.isArray(dadosBrutos)
                 ? dadosBrutos
-                : Object.entries(dadosBrutos).map(([k, v]) => (v && typeof v === 'object' ? { id: v.id || k, ...v } : null));
-            return arr.filter(p => p && typeof p === 'object' && (p.nome || p.titulo)).map((p, idx) => ({
-                ...p,
-                id: p.id || ('prod_imp_' + idx + '_' + Math.random().toString(36).slice(2, 6)),
-                nome: String(p.nome || p.titulo || '').trim(),
-                marca: String(p.marca || '').trim(),
-                categoria: typeof p.categoria === 'object' && p.categoria !== null
+                : Object.entries(dadosBrutos).map(([k, v]) => {
+                    if (typeof v === 'string' && v.trim()) {
+                        return { id: k, nome: v.trim() };
+                    }
+                    return (v && typeof v === 'object' ? { id: v.id || k, ...v } : null);
+                });
+            return arr.filter(p => p && typeof p === 'object' && (p.nome || p.titulo || p.descricao || p.produto || p.name || p.item)).map((p, idx) => {
+                const nomeFinal = String(p.nome || p.titulo || p.descricao || p.produto || p.name || p.item || '').trim();
+                const precosMerc = {};
+                const precosAta = {};
+
+                if (p.precosMercados && typeof p.precosMercados === 'object') {
+                    Object.entries(p.precosMercados).forEach(([merc, val]) => {
+                        if (val && typeof val === 'object') {
+                            precosMerc[merc] = Number(val.preco ?? val.varejo ?? 0) || 0;
+                        } else {
+                            precosMerc[merc] = Number(val) || 0;
+                        }
+                    });
+                } else if (p.precos && typeof p.precos === 'object') {
+                    Object.entries(p.precos).forEach(([merc, val]) => {
+                        if (val && typeof val === 'object') {
+                            precosMerc[merc] = Number(val.varejo ?? val.preco ?? 0) || 0;
+                            precosAta[merc] = Number(val.atacado ?? val.varejo ?? val.preco ?? 0) || 0;
+                        } else {
+                            precosMerc[merc] = Number(val) || 0;
+                        }
+                    });
+                } else if (p.preco !== undefined || p.valor !== undefined) {
+                    precosMerc[estado.mercadoAtivo || 'Assaí'] = Number(p.preco ?? p.valor) || 0;
+                }
+
+                if (p.precosAtacado && typeof p.precosAtacado === 'object') {
+                    Object.entries(p.precosAtacado).forEach(([merc, val]) => {
+                        if (val && typeof val === 'object') {
+                            precosAta[merc] = Number(val.atacado ?? val.preco ?? 0) || 0;
+                        } else {
+                            precosAta[merc] = Number(val) || 0;
+                        }
+                    });
+                }
+                Object.entries(precosMerc).forEach(([merc, val]) => {
+                    if (precosAta[merc] === undefined) precosAta[merc] = val;
+                });
+
+                const catBruta = typeof p.categoria === 'object' && p.categoria !== null
                     ? (p.categoria.nome || 'Mercearia')
-                    : String(p.categoria || 'Mercearia'),
-                unidade: p.unidade || 'un',
-                precosMercados: p.precosMercados || (p.preco ? { [estado.mercadoAtivo || 'Assaí']: Number(p.preco) || 0 } : {}),
-                precosAtacado: p.precosAtacado || p.precosMercados || {}
-            }));
+                    : String(p.categoria || p.setor || 'Mercearia').trim();
+                const categoriaLimpa = (!catBruta || catBruta === '[object Object]') ? 'Mercearia' : catBruta;
+
+                return {
+                    ...p,
+                    id: p.id || ('prod_imp_' + idx + '_' + Math.random().toString(36).slice(2, 6)),
+                    nome: nomeFinal,
+                    marca: String(p.marca || p.fabricante || p.brand || '').trim(),
+                    categoria: categoriaLimpa,
+                    unidade: p.unidade || p.un || 'un',
+                    precosMercados: precosMerc,
+                    precosAtacado: precosAta
+                };
+            });
+        }
+
+        function extrairProdutosRecursivamente(objeto, caminhoAtual = '', profundidade = 0) {
+            const resultados = [];
+            if (!objeto || typeof objeto !== 'object' || profundidade > 6) return resultados;
+
+            const listaDireta = normalizarListaProdutosBrutos(objeto);
+            if (listaDireta.length >= 1 && listaDireta.every(item => item.nome && item.nome.length >= 2)) {
+                resultados.push({
+                    caminho: caminhoAtual || 'raiz',
+                    produtos: listaDireta
+                });
+            }
+
+            Object.entries(objeto).forEach(([chave, valor]) => {
+                if (!valor || typeof valor !== 'object') return;
+                if (chave === 'credenciais' || chave === 'listaCompras' || chave === 'historicoCompras' || chave === 'itens') return;
+                const proximoCaminho = caminhoAtual ? `${caminhoAtual}/${chave}` : chave;
+                resultados.push(...extrairProdutosRecursivamente(valor, proximoCaminho, profundidade + 1));
+            });
+
+            return resultados;
         }
 
         function mesclarProdutosSemDuplicar(destino, origem) {
             const mapa = new Map();
-            destino.forEach(p => {
-                const chave = normalizarBuscaSemAcento(p.nome) + '|' + normalizarBuscaSemAcento(p.marca);
-                mapa.set(chave, p);
+            const gerarChave = (p) => normalizarBuscaSemAcento((p.nome || '') + '|' + (p.marca || ''));
+
+            (destino || []).forEach(p => {
+                if (p && p.nome) mapa.set(gerarChave(p), { ...p });
             });
+
             let adicionados = 0;
-            origem.forEach(p => {
-                const chave = normalizarBuscaSemAcento(p.nome) + '|' + normalizarBuscaSemAcento(p.marca);
-                if (!mapa.has(chave)) {
-                    mapa.set(chave, p);
+            (origem || []).forEach((p, idx) => {
+                if (!p || !p.nome) return;
+                const chave = gerarChave(p);
+                const existente = mapa.get(chave);
+                if (!existente) {
+                    mapa.set(chave, {
+                        ...p,
+                        id: p.id || ('prod_merge_' + idx + '_' + Math.random().toString(36).slice(2, 6))
+                    });
                     adicionados++;
+                } else {
+                    mapa.set(chave, {
+                        ...existente,
+                        categoria: existente.categoria || p.categoria || 'Mercearia',
+                        unidade: existente.unidade || p.unidade || 'un',
+                        precosMercados: { ...(p.precosMercados || {}), ...(existente.precosMercados || {}) },
+                        precosAtacado: { ...(p.precosAtacado || {}), ...(existente.precosAtacado || {}) }
+                    });
                 }
             });
-            return { lista: Array.from(mapa.values()), adicionados };
+
+            return {
+                lista: Array.from(mapa.values()),
+                adicionados
+            };
         }
 
         async function buscarTodasBasesNoFirebase() {
             const bases = [];
+            let raiz = {};
             try {
                 const snapUsuarios = await db.ref('usuarios').once('value');
-                const usuarios = snapUsuarios.val() || {};
-                Object.entries(usuarios).forEach(([chave, node]) => {
-                    if (!node || typeof node !== 'object') return;
-                    const dados = node.dados || node;
-                    const prods = normalizarListaProdutosBrutos(dados.produtos);
-                    const hist = Array.isArray(dados.historicoCompras)
-                        ? dados.historicoCompras.filter(Boolean)
-                        : Object.values(dados.historicoCompras || {}).filter(Boolean);
-                    const email = (node.credenciais && node.credenciais.email) || dados.usuarioEmail || chave;
-                    bases.push({
-                        origem: 'usuarios/' + chave,
-                        chave,
-                        email,
-                        dados,
-                        produtos: prods,
-                        historico: hist
-                    });
-                });
-            } catch (_) {}
-
-            try {
-                const snapRaiz = await db.ref('/').once('value');
-                const raiz = snapRaiz.val() || {};
-                const prodsRaiz = normalizarListaProdutosBrutos(raiz.produtos);
-                if (prodsRaiz.length > 0) {
-                    const histRaiz = Array.isArray(raiz.historicoCompras)
-                        ? raiz.historicoCompras.filter(Boolean)
-                        : Object.values(raiz.historicoCompras || {}).filter(Boolean);
-                    bases.push({
-                        origem: 'raiz',
-                        chave: 'raiz',
-                        email: 'Base Principal (Raiz)',
-                        dados: raiz,
-                        produtos: prodsRaiz,
-                        historico: histRaiz
-                    });
+                const usuariosVal = snapUsuarios.val();
+                if (usuariosVal && typeof usuariosVal === 'object') {
+                    raiz.usuarios = usuariosVal;
                 }
             } catch (_) {}
 
-            return bases;
+            if (!raiz.usuarios) {
+                try {
+                    const snapRaiz = await db.ref('/').once('value');
+                    raiz = snapRaiz.val() || {};
+                } catch (_) {
+                    try {
+                        const resp = await fetch(FIREBASE_DB_URL + '/.json');
+                        if (resp.ok) raiz = (await resp.json()) || {};
+                    } catch (__) {}
+                }
+            }
+
+            window._ultimaRaizFirebase = raiz;
+
+            // 1. Varre nós conhecidos de usuários (/usuarios/...)
+            const usuarios = raiz.usuarios || {};
+            Object.entries(usuarios).forEach(([chave, node]) => {
+                if (!node || typeof node !== 'object') return;
+                const dados = node.dados || node;
+                const prodsDados = normalizarListaProdutosBrutos(dados.produtos);
+                const prodsRaizUsuario = normalizarListaProdutosBrutos(node.produtos);
+                const prods = mesclarProdutosSemDuplicar(prodsDados, prodsRaizUsuario).lista;
+
+                const histDados = Array.isArray(dados.historicoCompras)
+                    ? dados.historicoCompras.filter(Boolean)
+                    : Object.values(dados.historicoCompras || {}).filter(Boolean);
+                const histRaizUsuario = Array.isArray(node.historicoCompras)
+                    ? node.historicoCompras.filter(Boolean)
+                    : Object.values(node.historicoCompras || {}).filter(Boolean);
+                const hist = [...histDados, ...histRaizUsuario];
+
+                const dadosMesclados = {
+                    ...node,
+                    ...dados,
+                    categorias: [
+                        ...(Array.isArray(node.categorias) ? node.categorias : Object.values(node.categorias || {})),
+                        ...(Array.isArray(dados.categorias) ? dados.categorias : Object.values(dados.categorias || {}))
+                    ],
+                    supermercados: [
+                        ...(Array.isArray(node.supermercados) ? node.supermercados : Object.values(node.supermercados || {})),
+                        ...(Array.isArray(dados.supermercados) ? dados.supermercados : Object.values(dados.supermercados || {}))
+                    ],
+                    formasPagamento: [
+                        ...(Array.isArray(node.formasPagamento) ? node.formasPagamento : Object.values(node.formasPagamento || {})),
+                        ...(Array.isArray(dados.formasPagamento) ? dados.formasPagamento : Object.values(dados.formasPagamento || {}))
+                    ]
+                };
+
+                const email = (node.credenciais && node.credenciais.email) || (node.perfil && node.perfil.email) || dados.usuarioEmail || chave;
+                bases.push({
+                    origem: 'usuarios/' + chave,
+                    chave,
+                    email,
+                    dados: dadosMesclados,
+                    produtos: prods,
+                    historico: hist
+                });
+            });
+
+            // 2. Verifica cada pasta de primeiro nível na raiz (ex: /produtos, /dados, /compras, /catalogo, /users, etc.)
+            Object.entries(raiz).forEach(([topKey, topVal]) => {
+                if (topKey === 'usuarios' || !topVal || typeof topVal !== 'object') return;
+                const dados = topVal.dados || topVal;
+                const prodsDiretos = normalizarListaProdutosBrutos(dados.produtos || dados.catalogo || topVal);
+                const histDireto = Array.isArray(dados.historicoCompras)
+                    ? dados.historicoCompras.filter(Boolean)
+                    : Object.values(dados.historicoCompras || {}).filter(Boolean);
+                if (prodsDiretos.length > 0 || histDireto.length > 0) {
+                    bases.push({
+                        origem: '/' + topKey,
+                        chave: 'raiz_' + topKey,
+                        email: 'Pasta raiz: /' + topKey,
+                        dados: typeof dados === 'object' ? dados : { produtos: prodsDiretos },
+                        produtos: prodsDiretos,
+                        historico: histDireto
+                    });
+                }
+            });
+
+            // 3. Varredura profunda em TODO o banco Firebase para encontrar listas em qualquer subnível
+            const encontradosProfundos = extrairProdutosRecursivamente(raiz);
+            encontradosProfundos.forEach((enc, i) => {
+                if (enc.caminho.endsWith('categorias') || enc.caminho.endsWith('supermercados') || enc.caminho.endsWith('formasPagamento')) return;
+                const jaExiste = bases.some(b =>
+                    b.origem === enc.caminho ||
+                    b.origem === '/' + enc.caminho ||
+                    (b.produtos.length === enc.produtos.length &&
+                     b.produtos[0] && enc.produtos[0] &&
+                     b.produtos[0].nome === enc.produtos[0].nome)
+                );
+                if (!jaExiste && enc.produtos.length > 0) {
+                    bases.push({
+                        origem: enc.caminho,
+                        chave: 'profundo_' + i,
+                        email: 'Nó: /' + enc.caminho,
+                        dados: { produtos: enc.produtos },
+                        produtos: enc.produtos,
+                        historico: []
+                    });
+                }
+            });
+
+            return bases.sort((a, b) => b.produtos.length - a.produtos.length);
         }
 
         async function abrirModalRecuperarCadastros() {
             document.getElementById('modal-recuperar-cadastros').classList.remove('hidden');
             const cont = document.getElementById('lista-bases-firebase-encontradas');
-            cont.innerHTML = '<p class="py-4 text-center opacity-60">Buscando seus cadastros no Firebase...</p>';
+            const debugEl = document.getElementById('debug-estrutura-firebase');
+            cont.innerHTML = '<p class="py-4 text-center opacity-60">Varrendo toda a raiz do Firebase...</p>';
             lucide.createIcons();
 
             const bases = await buscarTodasBasesNoFirebase();
+            if (debugEl) {
+                const raiz = window._ultimaRaizFirebase || {};
+                const resumoChaves = Object.entries(raiz).map(([k, v]) => {
+                    const qtdSub = (v && typeof v === 'object') ? Object.keys(v).length : 1;
+                    return `/${k} (${qtdSub} registros)`;
+                });
+                debugEl.textContent = resumoChaves.length
+                    ? resumoChaves.join('\n')
+                    : 'Raiz vazia ou sem permissão de leitura em "/"';
+            }
+
             if (!bases.length) {
                 cont.innerHTML = '<p class="py-4 text-center opacity-60">Nenhuma outra base encontrada no banco de dados.</p>';
                 return;
@@ -1925,7 +2132,8 @@
                 <div class="p-3 rounded-2xl border border-gray-200 bg-gray-50 flex items-center justify-between gap-2">
                     <div class="min-w-0">
                         <span class="block text-xs font-black truncate">${b.email}</span>
-                        <span class="block text-[11px] opacity-70 mt-0.5">
+                        <span class="block text-[10px] font-mono opacity-55 truncate">${b.origem}</span>
+                        <span class="block text-[11px] opacity-75 mt-0.5">
                             <strong>${b.produtos.length}</strong> produtos • <strong>${b.historico.length}</strong> compras
                         </span>
                     </div>
@@ -1946,30 +2154,92 @@
             fecharModal('modal-recuperar-cadastros');
         }
 
+        function importarArquivoJsonBackup(event) {
+            const arquivo = event.target.files && event.target.files[0];
+            if (!arquivo) return;
+            const reader = new FileReader();
+            reader.onload = (e) => {
+                try {
+                    const json = JSON.parse(e.target.result);
+                    const usuarios = json.usuarios || {};
+                    const nodeChave = usuarios[estado.usuarioChave] || usuarios['estudo_esm_gmail_com'] || Object.values(usuarios)[0] || json;
+                    const dadosInternos = nodeChave.dados || {};
+
+                    const prods = mesclarProdutosSemDuplicar(
+                        normalizarListaProdutosBrutos(dadosInternos.produtos),
+                        normalizarListaProdutosBrutos(nodeChave.produtos)
+                    ).lista;
+
+                    const hist = [
+                        ...(Array.isArray(dadosInternos.historicoCompras) ? dadosInternos.historicoCompras : Object.values(dadosInternos.historicoCompras || {})),
+                        ...(Array.isArray(nodeChave.historicoCompras) ? nodeChave.historicoCompras : Object.values(nodeChave.historicoCompras || {}))
+                    ].filter(Boolean);
+
+                    aplicarImportacaoDeBase({
+                        dados: {
+                            ...nodeChave,
+                            ...dadosInternos,
+                            categorias: [
+                                ...(Array.isArray(nodeChave.categorias) ? nodeChave.categorias : Object.values(nodeChave.categorias || {})),
+                                ...(Array.isArray(dadosInternos.categorias) ? dadosInternos.categorias : Object.values(dadosInternos.categorias || {}))
+                            ],
+                            supermercados: [
+                                ...(Array.isArray(nodeChave.supermercados) ? nodeChave.supermercados : Object.values(nodeChave.supermercados || {})),
+                                ...(Array.isArray(dadosInternos.supermercados) ? dadosInternos.supermercados : Object.values(dadosInternos.supermercados || {}))
+                            ],
+                            formasPagamento: [
+                                ...(Array.isArray(nodeChave.formasPagamento) ? nodeChave.formasPagamento : Object.values(nodeChave.formasPagamento || {})),
+                                ...(Array.isArray(dadosInternos.formasPagamento) ? dadosInternos.formasPagamento : Object.values(dadosInternos.formasPagamento || {}))
+                            ]
+                        },
+                        produtos: prods,
+                        historico: hist
+                    }, true);
+                    fecharModal('modal-recuperar-cadastros');
+                } catch (_) {
+                    mostrarToast('Arquivo JSON inválido.');
+                }
+            };
+            reader.readAsText(arquivo);
+            event.target.value = '';
+        }
+
         function aplicarImportacaoDeBase(base, notificar) {
             const res = mesclarProdutosSemDuplicar(estado.produtos, base.produtos);
             estado.produtos = res.lista;
 
             const dados = base.dados || {};
             const catsExtra = (Array.isArray(dados.categorias) ? dados.categorias : Object.values(dados.categorias || {}))
-                .map(c => typeof c === 'object' && c !== null ? (c.nome || '') : String(c || '')).filter(Boolean);
-            const catsProds = estado.produtos.map(p => p.categoria).filter(Boolean);
-            estado.categorias = [...new Set([...estado.categorias, ...catsExtra, ...catsProds])].sort(compararTextoPtBr);
+                .map(c => typeof c === 'object' && c !== null ? (c.nome || '') : String(c || ''))
+                .filter(c => c && c !== '[object Object]');
+            const catsProds = estado.produtos.map(p => p.categoria).filter(c => c && c !== '[object Object]');
+            estado.categorias = [...new Set([...estado.categorias, ...catsExtra, ...catsProds])]
+                .filter(c => c && c !== '[object Object]')
+                .sort(compararTextoPtBr);
 
             const mercsExtra = (Array.isArray(dados.supermercados) ? dados.supermercados : Object.values(dados.supermercados || {}))
                 .map(m => typeof m === 'object' && m !== null ? (m.nome || '') : String(m || '')).filter(Boolean);
-            estado.supermercados = [...new Set([...estado.supermercados, ...mercsExtra])].sort(compararTextoPtBr);
+            const mercsDosProdutos = [];
+            estado.produtos.forEach(p => {
+                Object.keys(p.precosMercados || {}).forEach(m => mercsDosProdutos.push(m));
+                Object.keys(p.precosAtacado || {}).forEach(m => mercsDosProdutos.push(m));
+            });
+            estado.supermercados = [...new Set([...estado.supermercados, ...mercsExtra, ...mercsDosProdutos])].sort(compararTextoPtBr);
 
             const pagsExtra = (Array.isArray(dados.formasPagamento) ? dados.formasPagamento : Object.values(dados.formasPagamento || {}))
                 .map(f => typeof f === 'object' && f !== null ? (f.nome || '') : String(f || '')).filter(Boolean);
             estado.formasPagamento = [...new Set([...estado.formasPagamento, ...pagsExtra])].sort(compararTextoPtBr);
 
-            if (base.historico && base.historico.length && !estado.historicoCompras.length) {
-                estado.historicoCompras = base.historico.map(h => ({
-                    ...h,
-                    data: formatarDataPtBr(parsearDataSeguraPtBr(h.data)),
-                    nomeCompra: h.nomeCompra || ''
-                }));
+            if (base.historico && base.historico.length) {
+                const idsExistentes = new Set(estado.historicoCompras.map(h => h.id));
+                const novosHist = base.historico
+                    .filter(h => h && !idsExistentes.has(h.id))
+                    .map(h => ({
+                        ...h,
+                        data: formatarDataPtBr(parsearDataSeguraPtBr(h.data)),
+                        nomeCompra: h.nomeCompra || ''
+                    }));
+                estado.historicoCompras = [...estado.historicoCompras, ...novosHist];
             }
 
             salvarDados();
@@ -1998,10 +2268,10 @@
                         : Object.values(dados.categorias || {});
                     const catsNomes = catsBrutas
                         .map(c => typeof c === 'object' && c !== null ? (c.nome || c.titulo || '') : String(c || ''))
-                        .filter(Boolean);
-                    const catsDosProdutos = estado.produtos.map(p => p.categoria).filter(Boolean);
+                        .filter(c => c && c !== '[object Object]');
+                    const catsDosProdutos = estado.produtos.map(p => p.categoria).filter(c => c && c !== '[object Object]');
                     const uniaoCats = [...new Set([...(catsNomes.length ? catsNomes : CATEGORIAS_INICIAIS), ...catsDosProdutos])];
-                    estado.categorias = uniaoCats.sort(compararTextoPtBr);
+                    estado.categorias = uniaoCats.filter(c => c && c !== '[object Object]').sort(compararTextoPtBr);
 
                     const mercsBrutos = Array.isArray(dados.supermercados)
                         ? dados.supermercados
@@ -2009,27 +2279,33 @@
                     const mercsNomes = mercsBrutos
                         .map(m => typeof m === 'object' && m !== null ? (m.nome || '') : String(m || ''))
                         .filter(Boolean);
-                    estado.supermercados = (mercsNomes.length ? mercsNomes : [...SUPERMERCADOS_INICIAIS]).sort(compararTextoPtBr);
+                    const mercsProdutos = [];
+                    estado.produtos.forEach(p => {
+                        Object.keys(p.precosMercados || {}).forEach(m => mercsProdutos.push(m));
+                    });
+                    estado.supermercados = [...new Set([...(mercsNomes.length ? mercsNomes : SUPERMERCADOS_INICIAIS), ...mercsProdutos])].sort(compararTextoPtBr);
 
-                    const pagsBrutos = Array.isArray(dados.formasPagamento)
+                    const pagsBrutas = Array.isArray(dados.formasPagamento)
                         ? dados.formasPagamento
                         : Object.values(dados.formasPagamento || {});
-                    const pagsNomes = pagsBrutos
+                    const pagsNomes = pagsBrutas
                         .map(f => typeof f === 'object' && f !== null ? (f.nome || '') : String(f || ''))
                         .filter(Boolean);
                     estado.formasPagamento = (pagsNomes.length ? pagsNomes : [...FORMAS_PAGAMENTO_INICIAIS]).sort(compararTextoPtBr);
 
-                    estado.mercadoAtivo = estado.supermercados.includes(dados.mercadoAtivo)
-                        ? dados.mercadoAtivo
-                        : estado.supermercados[0];
-                    estado.tipoPrecoAtivo = dados.tipoPrecoAtivo === 'atacado' ? 'atacado' : 'varejo';
-                    estado.taxas = Number(dados.taxas || 0);
-                    estado.formaPagamento = dados.formaPagamento || estado.formasPagamento[0] || 'Cartão de Débito';
+                    estado.mercadoAtivo = dados.mercadoAtivo || estado.supermercados[0] || 'Assaí';
+                    if (!estado.supermercados.includes(estado.mercadoAtivo)) {
+                        estado.supermercados.push(estado.mercadoAtivo);
+                        estado.supermercados.sort(compararTextoPtBr);
+                    }
+                    estado.tipoPrecoAtivo = dados.tipoPrecoAtivo || 'varejo';
+                    estado.taxas = Number(dados.taxas) || 0;
+                    estado.formaPagamento = dados.formaPagamento || estado.formasPagamento[0];
                     estado.usarDoisPagamentos = Boolean(dados.usarDoisPagamentos);
-                    estado.valorPagamento1 = Number(dados.valorPagamento1 || 0);
+                    estado.valorPagamento1 = Number(dados.valorPagamento1) || 0;
                     estado.formaPagamento2 = dados.formaPagamento2 || 'Pix';
                     estado.dividirCompra = Boolean(dados.dividirCompra);
-                    estado.modoDivisao = dados.modoDivisao === 'valor' ? 'valor' : 'porcentagem';
+                    estado.modoDivisao = dados.modoDivisao || 'porcentagem';
                     estado.nomePessoa1 = dados.nomePessoa1 || 'Pessoa 1';
                     estado.nomePessoa2 = dados.nomePessoa2 || 'Pessoa 2';
                     estado.valorDivisaoPessoa1 = dados.valorDivisaoPessoa1 !== undefined ? Number(dados.valorDivisaoPessoa1) : 50;
@@ -2037,41 +2313,49 @@
                     const histBruto = Array.isArray(dados.historicoCompras)
                         ? dados.historicoCompras
                         : Object.values(dados.historicoCompras || {});
-                    let houveCorrecaoDataHist = false;
-                    estado.historicoCompras = histBruto.filter(Boolean).map(h => {
-                        const dt = parsearDataSeguraPtBr(h.data);
-                        const dataPtBr = formatarDataPtBr(dt);
-                        if (h.data !== dataPtBr) houveCorrecaoDataHist = true;
-                        return { ...h, data: dataPtBr, nomeCompra: h.nomeCompra || '' };
-                    });
-                    if (houveCorrecaoDataHist) {
-                        refDadosUsuario.update({ historicoCompras: estado.historicoCompras }).catch(() => {});
-                    }
+                    estado.historicoCompras = histBruto.filter(Boolean).map(c => ({
+                        ...c,
+                        data: formatarDataPtBr(parsearDataSeguraPtBr(c.data)),
+                        nomeCompra: c.nomeCompra || ''
+                    }));
 
                     const appsBrutos = Array.isArray(dados.appsHome)
                         ? dados.appsHome
                         : Object.values(dados.appsHome || {});
-                    estado.appsHome = appsBrutos.length ? appsBrutos.filter(Boolean) : [...APPS_HOME_INICIAIS];
+                    estado.appsHome = appsBrutos.length ? appsBrutos : [...APPS_HOME_INICIAIS];
 
                     if (dados.paletaCores) aplicarPaletaVisual(dados.paletaCores);
                 } else {
-                    estado.produtos = [];
-                    estado.listaCompras = [];
-                    estado.categorias = [...CATEGORIAS_INICIAIS].sort(compararTextoPtBr);
-                    estado.supermercados = [...SUPERMERCADOS_INICIAIS].sort(compararTextoPtBr);
-                    estado.formasPagamento = [...FORMAS_PAGAMENTO_INICIAIS].sort(compararTextoPtBr);
-                    estado.mercadoAtivo = estado.supermercados[0];
-                    estado.appsHome = [...APPS_HOME_INICIAIS];
+                    salvarDados();
                 }
 
-                // Se a conta atual tiver menos de 5 produtos, busca automaticamente sua base antiga com +100 produtos
-                if (estado.produtos.length < 5 && !window._autoImportacaoExecutada) {
+                // Verifica se existem produtos antigos salvos no nível superior de usuarios/{chave} e migra automaticamente para /dados
+                if (!window._autoImportacaoExecutada) {
                     window._autoImportacaoExecutada = true;
-                    const bases = await buscarTodasBasesNoFirebase();
-                    const maiorBase = bases.sort((a, b) => b.produtos.length - a.produtos.length)[0];
-                    if (maiorBase && maiorBase.produtos.length > estado.produtos.length) {
-                        aplicarImportacaoDeBase(maiorBase, true);
-                        return;
+                    try {
+                        const snapPai = await db.ref('usuarios/' + estado.usuarioChave).once('value');
+                        const nodePai = snapPai.val() || {};
+                        const prodsRaizConta = normalizarListaProdutosBrutos(nodePai.produtos);
+                        if (prodsRaizConta.length > 0 && estado.produtos.length < prodsRaizConta.length) {
+                            const histRaizConta = Array.isArray(nodePai.historicoCompras)
+                                ? nodePai.historicoCompras.filter(Boolean)
+                                : Object.values(nodePai.historicoCompras || {}).filter(Boolean);
+                            aplicarImportacaoDeBase({
+                                dados: nodePai,
+                                produtos: prodsRaizConta,
+                                historico: histRaizConta
+                            }, true);
+                            return;
+                        }
+                    } catch (_) {}
+
+                    if (estado.produtos.length <= PRODUTOS_INICIAIS.length) {
+                        const bases = await buscarTodasBasesNoFirebase();
+                        const maiorBase = bases.sort((a, b) => b.produtos.length - a.produtos.length)[0];
+                        if (maiorBase && maiorBase.produtos.length > estado.produtos.length) {
+                            aplicarImportacaoDeBase(maiorBase, true);
+                            return;
+                        }
                     }
                 }
 
@@ -3108,7 +3392,21 @@
 
             const grid = document.getElementById('grid-produtos-cadastrados');
             if (!filtrados.length) {
-                grid.innerHTML = '<div class="col-span-full bg-white rounded-3xl p-6 text-center text-xs opacity-60">Nenhum produto encontrado.</div>';
+                grid.innerHTML = `
+                    <div class="col-span-full bg-white rounded-3xl p-6 text-center space-y-3 border border-black/5">
+                        <p class="text-xs font-bold opacity-70">Nenhum produto encontrado nesta conta.</p>
+                        <div class="flex items-center justify-center gap-2 flex-wrap">
+                            <button type="button" onclick="abrirModalRecuperarCadastros()" class="px-4 py-2.5 rounded-2xl text-white text-xs font-extrabold shadow-sm inline-flex items-center gap-1.5" style="background-color: var(--cor-secundaria);">
+                                <i data-lucide="database-backup" class="w-4 h-4"></i>
+                                <span>Recuperar Produtos da Nuvem</span>
+                            </button>
+                            <button type="button" onclick="abrirModalProduto()" class="px-4 py-2.5 rounded-2xl text-white text-xs font-extrabold shadow-sm inline-flex items-center gap-1.5" style="background-color: var(--cor-primaria);">
+                                <i data-lucide="plus" class="w-4 h-4"></i>
+                                <span>Cadastrar Novo Produto</span>
+                            </button>
+                        </div>
+                    </div>
+                `;
                 return;
             }
 
@@ -3829,6 +4127,7 @@
         window.addEventListener('DOMContentLoaded', () => {
             const paletaSalva = localStorage.getItem('compras_mes_paleta_preferida') || 'padrao';
             aplicarPaletaVisual(paletaSalva);
+            atualizarInterfaceCompleta();
             registrarServiceWorkerPWA();
             verificarSessaoSalva();
             lucide.createIcons();
