@@ -95,13 +95,13 @@
 <body data-tema="padrao" class="min-h-screen flex flex-col select-none">
 
     <!-- ===================================================================== -->
-    <!-- TELA DE LOGIN / ACESSO                                                -->
+    <!-- TELA DE LOGIN / CRIAR CADASTRO                                        -->
     <!-- ===================================================================== -->
     <div id="tela-login" class="min-h-screen flex items-center justify-center p-4 gradiente-tema">
-        <div class="w-full max-w-md bg-white rounded-3xl shadow-2xl p-6 sm:p-8 space-y-6 fade-in">
-            <div class="flex items-center justify-between">
+        <div class="w-full max-w-md bg-white rounded-3xl shadow-2xl p-6 sm:p-8 space-y-5 fade-in">
+            <div class="flex items-center justify-between gap-2">
                 <div class="flex items-center gap-3">
-                    <div class="w-12 h-12 rounded-2xl flex items-center justify-center text-white shadow-lg" style="background-color: var(--cor-primaria);">
+                    <div class="w-12 h-12 rounded-2xl flex items-center justify-center text-white shadow-lg shrink-0" style="background-color: var(--cor-primaria);">
                         <i data-lucide="shopping-cart" class="w-6 h-6"></i>
                     </div>
                     <div>
@@ -109,13 +109,35 @@
                         <p class="text-xs font-medium opacity-60">Lista Inteligente & Controle</p>
                     </div>
                 </div>
-                <button type="button" onclick="instalarAplicativoPWA()" class="btn-instalar-pwa hidden px-3 py-2 rounded-xl text-xs font-extrabold text-white shadow-md flex items-center gap-1.5" style="background-color: var(--cor-secundaria);">
+                <button type="button" onclick="instalarAplicativoPWA()" class="btn-instalar-pwa px-3 py-2 rounded-xl text-xs font-extrabold text-white shadow-md flex items-center gap-1.5 shrink-0" style="background-color: var(--cor-secundaria);">
                     <i data-lucide="download" class="w-4 h-4"></i>
-                    <span>Instalar App</span>
+                    <span>Instalar</span>
                 </button>
             </div>
 
-            <form id="form-login" class="space-y-4">
+            <!-- Alternador Entrar / Criar Cadastro -->
+            <div class="grid grid-cols-2 gap-1.5 p-1 rounded-2xl bg-gray-100">
+                <button type="button" id="tab-auth-login" onclick="alternarModoAuth('login')" class="py-2 rounded-xl text-xs font-black text-white shadow-xs transition-all" style="background-color: var(--cor-secundaria);">
+                    Entrar
+                </button>
+                <button type="button" id="tab-auth-cadastro" onclick="alternarModoAuth('cadastro')" class="py-2 rounded-xl text-xs font-extrabold text-gray-600 hover:text-gray-900 transition-all">
+                    Criar Cadastro
+                </button>
+            </div>
+
+            <!-- Alerta de Erro / Aviso Visível na Tela de Login -->
+            <div id="alerta-login-erro" class="hidden p-3.5 rounded-2xl bg-red-50 border border-red-200 text-red-700 text-xs font-extrabold flex items-start gap-2 fade-in">
+                <i data-lucide="alert-circle" class="w-4 h-4 shrink-0 mt-0.5"></i>
+                <span id="alerta-login-texto">E-mail ou senha incorretos.</span>
+            </div>
+
+            <form id="form-login" class="space-y-3.5">
+                <div id="campo-cadastro-apelido" class="hidden">
+                    <label class="block text-xs font-extrabold uppercase tracking-wider opacity-70 mb-1.5">Apelido (como quer ser chamado)</label>
+                    <input type="text" id="login-apelido" placeholder="Ex: Eduardo, Duda, Karina..."
+                        class="w-full px-4 py-3 rounded-2xl border-2 border-gray-200 focus:outline-none focus:border-gray-800 text-sm font-semibold">
+                </div>
+
                 <div>
                     <label class="block text-xs font-extrabold uppercase tracking-wider opacity-70 mb-1.5">E-mail de Acesso</label>
                     <input type="email" id="login-email" required value="estudo.esm@gmail.com" placeholder="seuemail@exemplo.com"
@@ -128,7 +150,7 @@
                         class="w-full px-4 py-3 rounded-2xl border-2 border-gray-200 focus:outline-none focus:border-gray-800 text-sm font-semibold">
                 </div>
 
-                <div class="flex items-center justify-between text-xs">
+                <div class="flex items-center justify-between text-xs pt-0.5">
                     <label class="flex items-center gap-2 cursor-pointer font-semibold opacity-80">
                         <input type="checkbox" id="login-lembrar" checked class="rounded">
                         <span>Manter conectado</span>
@@ -138,13 +160,13 @@
 
                 <button type="submit" id="btn-entrar" class="w-full py-3.5 rounded-2xl text-white font-extrabold text-sm shadow-lg active:scale-[0.99] transition-all flex items-center justify-center gap-2" style="background-color: var(--cor-primaria);">
                     <i data-lucide="log-in" class="w-4 h-4"></i>
-                    <span>Acessar Minha Conta</span>
+                    <span id="btn-entrar-texto">Acessar Minha Conta</span>
                 </button>
             </form>
 
             <div class="pt-3 border-t border-gray-100 flex items-center justify-between text-[11px] opacity-60">
                 <span>Sincronizado em tempo real</span>
-                <span class="font-mono font-bold">v24122026-2</span>
+                <span class="font-mono font-bold">v30122026-5</span>
             </div>
         </div>
     </div>
@@ -154,32 +176,31 @@
     <!-- ===================================================================== -->
     <div id="app-principal" class="hidden min-h-screen flex flex-col">
 
-        <!-- CABEÇALHO SUPERIOR -->
+        <!-- CABEÇALHO SUPERIOR COMPACTO (SEM TÍTULO "COMPRAS DO MÊS" E SEM SOBREPOSIÇÃO) -->
         <header class="sticky top-0 z-40 text-white shadow-lg gradiente-tema">
-            <div class="max-w-5xl mx-auto px-3 sm:px-5 py-3 flex items-center justify-between gap-2">
-                <div class="flex items-center gap-2.5 min-w-0">
-                    <button type="button" onclick="mudarAba('home')" title="Ir para Home" class="w-10 h-10 rounded-2xl bg-white/15 hover:bg-white/25 backdrop-blur-xs flex items-center justify-center shrink-0 border border-white/20 transition-colors">
-                        <i data-lucide="shopping-bag" class="w-5 h-5"></i>
+            <div class="max-w-5xl mx-auto px-2.5 sm:px-5 py-2.5 flex items-center justify-between gap-1.5">
+                <!-- Identificação Compacta do Usuário -->
+                <div class="flex items-center gap-2 min-w-0 flex-1">
+                    <button type="button" onclick="mudarAba('home')" title="Ir para Home" class="w-9 h-9 rounded-xl bg-white/15 hover:bg-white/25 flex items-center justify-center shrink-0 border border-white/20 transition-colors">
+                        <i data-lucide="shopping-bag" class="w-4 h-4"></i>
                     </button>
-                    <div class="min-w-0">
-                        <div class="flex items-center gap-1.5">
-                            <h1 class="text-base sm:text-lg font-black tracking-tight truncate">Compras do Mês</h1>
-                            <span id="dot-sync" title="Status Firebase" class="w-2 h-2 rounded-full bg-emerald-400 shrink-0"></span>
-                        </div>
-                        <p id="header-usuario-nome" class="text-[11px] text-white/80 truncate">Olá, Eduardo</p>
+                    <div class="min-w-0 flex items-center gap-1.5">
+                        <p id="header-usuario-nome" class="text-xs sm:text-sm font-black truncate">Olá, Eduardo</p>
+                        <span id="dot-sync" title="Status Firebase" class="w-2 h-2 rounded-full bg-emerald-400 shrink-0"></span>
                     </div>
                 </div>
 
-                <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
-                    <!-- Botão Instalar App Android -->
-                    <button type="button" onclick="instalarAplicativoPWA()" class="btn-instalar-pwa hidden px-2.5 py-2 rounded-xl bg-white text-gray-900 hover:bg-gray-100 active:scale-95 transition-all text-xs font-extrabold shadow-sm flex items-center gap-1.5" title="Instalar no Android">
-                        <i data-lucide="smartphone" class="w-4 h-4"></i>
-                        <span class="hidden sm:inline">Instalar App</span>
+                <!-- Ações Direitas sem Encavalar -->
+                <div class="flex items-center gap-1 sm:gap-1.5 shrink-0">
+                    <!-- Botão Instalar App (Sempre visível e funcional) -->
+                    <button type="button" onclick="instalarAplicativoPWA()" class="btn-instalar-pwa p-2 sm:px-2.5 sm:py-2 rounded-xl bg-white text-gray-900 hover:bg-gray-100 active:scale-95 transition-all text-xs font-extrabold shadow-xs flex items-center gap-1 shrink-0" title="Instalar Aplicativo">
+                        <i data-lucide="download" class="w-4 h-4"></i>
+                        <span class="hidden sm:inline">Instalar</span>
                     </button>
 
                     <!-- Seletor de Paleta de Cores -->
-                    <div class="relative" id="container-seletor-paleta">
-                        <button type="button" onclick="toggleMenuPaletas()" title="Paleta de Cores" class="p-2.5 rounded-xl bg-white/15 hover:bg-white/25 border border-white/15 transition-colors flex items-center gap-1">
+                    <div class="relative shrink-0" id="container-seletor-paleta">
+                        <button type="button" onclick="toggleMenuPaletas()" title="Paleta de Cores" class="p-2 rounded-xl bg-white/15 hover:bg-white/25 border border-white/15 transition-colors flex items-center gap-1">
                             <i data-lucide="palette" class="w-4 h-4"></i>
                             <span class="hidden md:inline text-xs font-bold">Temas</span>
                         </button>
@@ -234,47 +255,47 @@
                     </div>
 
                     <!-- Resumo Carrinho Topo -->
-                    <button type="button" onclick="mudarAba('carrinho')" class="flex items-center gap-2 px-3 py-2 rounded-xl bg-white/15 hover:bg-white/25 border border-white/20 active:scale-95 transition-all">
+                    <button type="button" onclick="mudarAba('carrinho')" class="flex items-center gap-1.5 px-2.5 py-2 rounded-xl bg-white/15 hover:bg-white/25 border border-white/20 active:scale-95 transition-all shrink-0">
                         <div class="relative">
                             <i data-lucide="shopping-cart" class="w-4 h-4"></i>
-                            <span id="badge-carrinho-count" class="absolute -top-2 -right-2 px-1.5 py-0.2 rounded-full bg-amber-400 text-gray-950 text-[10px] font-black">0</span>
+                            <span id="badge-carrinho-count" class="absolute -top-2 -right-2 px-1.5 rounded-full bg-amber-400 text-gray-950 text-[9px] font-black leading-tight">0</span>
                         </div>
-                        <span id="total-header" class="text-xs sm:text-sm font-black">R$ 0,00</span>
+                        <span id="total-header" class="text-[11px] sm:text-xs font-black whitespace-nowrap">R$ 0,00</span>
                     </button>
 
                     <!-- Trocar Senha -->
-                    <button type="button" onclick="abrirModalTrocarSenha()" title="Trocar Senha" class="p-2.5 rounded-xl bg-white/10 hover:bg-white/20 border border-white/15 transition-colors">
+                    <button type="button" onclick="abrirModalTrocarSenha()" title="Trocar Senha" class="p-2 rounded-xl bg-white/10 hover:bg-white/20 border border-white/15 transition-colors shrink-0">
                         <i data-lucide="key-round" class="w-4 h-4"></i>
                     </button>
 
                     <!-- Sair -->
-                    <button type="button" onclick="sairDaConta()" title="Sair da conta" class="p-2.5 rounded-xl bg-white/10 hover:bg-red-500/80 border border-white/15 transition-colors">
+                    <button type="button" onclick="sairDaConta()" title="Sair da conta" class="p-2 rounded-xl bg-white/10 hover:bg-red-500/80 border border-white/15 transition-colors shrink-0">
                         <i data-lucide="log-out" class="w-4 h-4"></i>
                     </button>
                 </div>
             </div>
 
-            <!-- BARRA DE NAVEGAÇÃO POR ABAS -->
-            <nav class="max-w-5xl mx-auto px-2 sm:px-5 flex items-center gap-1 overflow-x-auto no-scrollbar border-t border-white/10">
-                <button type="button" onclick="mudarAba('home')" data-tab="home" class="tab-btn flex-1 py-2.5 px-3 text-xs font-extrabold border-b-2 border-white text-white flex items-center justify-center gap-1.5 whitespace-nowrap">
-                    <i data-lucide="home" class="w-4 h-4"></i>
-                    <span>Home</span>
+            <!-- BARRA DE NAVEGAÇÃO POR ABAS (SEM CORTES EM TELAS ESTREITAS) -->
+            <nav class="max-w-5xl mx-auto px-1 sm:px-5 grid grid-cols-5 border-t border-white/10">
+                <button type="button" onclick="mudarAba('home')" data-tab="home" class="tab-btn py-2 px-1 text-[10px] sm:text-xs font-extrabold border-b-2 border-white text-white flex flex-col sm:flex-row items-center justify-center gap-0.5 sm:gap-1.5 min-w-0">
+                    <i data-lucide="home" class="w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0"></i>
+                    <span class="truncate max-w-full">Home</span>
                 </button>
-                <button type="button" onclick="mudarAba('inicio')" data-tab="inicio" class="tab-btn flex-1 py-2.5 px-3 text-xs font-bold border-b-2 border-transparent text-white/75 flex items-center justify-center gap-1.5 whitespace-nowrap">
-                    <i data-lucide="layout-dashboard" class="w-4 h-4"></i>
-                    <span>Resumo</span>
+                <button type="button" onclick="mudarAba('inicio')" data-tab="inicio" class="tab-btn py-2 px-1 text-[10px] sm:text-xs font-bold border-b-2 border-transparent text-white/75 flex flex-col sm:flex-row items-center justify-center gap-0.5 sm:gap-1.5 min-w-0">
+                    <i data-lucide="layout-dashboard" class="w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0"></i>
+                    <span class="truncate max-w-full">Resumo</span>
                 </button>
-                <button type="button" onclick="mudarAba('lista')" data-tab="lista" class="tab-btn flex-1 py-2.5 px-3 text-xs font-bold border-b-2 border-transparent text-white/75 flex items-center justify-center gap-1.5 whitespace-nowrap">
-                    <i data-lucide="list-checks" class="w-4 h-4"></i>
-                    <span>Lista</span>
+                <button type="button" onclick="mudarAba('lista')" data-tab="lista" class="tab-btn py-2 px-1 text-[10px] sm:text-xs font-bold border-b-2 border-transparent text-white/75 flex flex-col sm:flex-row items-center justify-center gap-0.5 sm:gap-1.5 min-w-0">
+                    <i data-lucide="list-checks" class="w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0"></i>
+                    <span class="truncate max-w-full">Lista</span>
                 </button>
-                <button type="button" onclick="mudarAba('produtos')" data-tab="produtos" class="tab-btn flex-1 py-2.5 px-3 text-xs font-bold border-b-2 border-transparent text-white/75 flex items-center justify-center gap-1.5 whitespace-nowrap">
-                    <i data-lucide="package" class="w-4 h-4"></i>
-                    <span>Cadastros</span>
+                <button type="button" onclick="mudarAba('produtos')" data-tab="produtos" class="tab-btn py-2 px-1 text-[10px] sm:text-xs font-bold border-b-2 border-transparent text-white/75 flex flex-col sm:flex-row items-center justify-center gap-0.5 sm:gap-1.5 min-w-0">
+                    <i data-lucide="package" class="w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0"></i>
+                    <span class="truncate max-w-full">Cadastros</span>
                 </button>
-                <button type="button" onclick="mudarAba('carrinho')" data-tab="carrinho" class="tab-btn flex-1 py-2.5 px-3 text-xs font-bold border-b-2 border-transparent text-white/75 flex items-center justify-center gap-1.5 whitespace-nowrap">
-                    <i data-lucide="receipt" class="w-4 h-4"></i>
-                    <span>Carrinho</span>
+                <button type="button" onclick="mudarAba('carrinho')" data-tab="carrinho" class="tab-btn py-2 px-1 text-[10px] sm:text-xs font-bold border-b-2 border-transparent text-white/75 flex flex-col sm:flex-row items-center justify-center gap-0.5 sm:gap-1.5 min-w-0">
+                    <i data-lucide="receipt" class="w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0"></i>
+                    <span class="truncate max-w-full">Carrinho</span>
                 </button>
             </nav>
         </header>
@@ -308,7 +329,7 @@
                 <!-- Grid Principal de Cards Informativos & Links -->
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
 
-                    <!-- CARD 1: MAIS APPS (ÍCONES E NOMES COMPACTOS) -->
+                    <!-- CARD 1: MAIS APPS -->
                     <div class="bg-white rounded-3xl p-5 shadow-xs border border-black/5 flex flex-col justify-between gap-3.5">
                         <div class="flex items-center gap-2">
                             <span class="w-2.5 h-2.5 rounded-full" style="background-color: var(--cor-primaria);"></span>
@@ -440,7 +461,7 @@
                     <div class="bg-white rounded-3xl p-4 shadow-xs border border-black/5">
                         <span class="text-[11px] font-bold uppercase opacity-60">Produtos</span>
                         <p id="dash-total-produtos" class="text-lg sm:text-xl font-black mt-1">0</p>
-                        <span class="text-[11px] font-semibold opacity-60">cadastrados</span>
+                        <span id="dash-itens-cadastrados" class="text-[11px] font-semibold opacity-60">cadastrados</span>
                     </div>
                     <div class="bg-white rounded-3xl p-4 shadow-xs border border-black/5">
                         <span class="text-[11px] font-bold uppercase opacity-60">Compras Feitas</span>
@@ -534,16 +555,20 @@
             </section>
 
             <!-- ============================================================= -->
-            <!-- ABA 3: CADASTROS (CATÁLOGO DE PRODUTOS E CATEGORIAS)          -->
+            <!-- ABA 3: CADASTROS (CATÁLOGO, MERCADOS E CATEGORIAS)            -->
             <!-- ============================================================= -->
             <section id="sec-produtos" class="hidden space-y-4 fade-in">
                 <div class="bg-white rounded-3xl p-4 shadow-xs border border-black/5 space-y-3">
                     <div class="flex flex-wrap items-center justify-between gap-2">
                         <div>
-                            <h2 class="text-sm sm:text-base font-black">Catálogo de Produtos</h2>
-                            <p class="text-xs opacity-60">Gerencie produtos, marcas e preços por mercado</p>
+                            <h2 class="text-sm sm:text-base font-black">Catálogo & Cadastros</h2>
+                            <p class="text-xs opacity-60">Gerencie produtos, supermercados e categorias</p>
                         </div>
-                        <div class="flex items-center gap-2">
+                        <div class="flex flex-wrap items-center gap-1.5 sm:gap-2">
+                            <button type="button" onclick="abrirModalNovoMercado()" class="px-3 py-2 rounded-2xl text-white text-xs font-extrabold flex items-center gap-1.5 shadow-xs" style="background-color: var(--cor-secundaria);">
+                                <i data-lucide="store" class="w-3.5 h-3.5"></i>
+                                <span>Cadastrar Mercado</span>
+                            </button>
                             <button type="button" onclick="abrirModalCategorias()" class="px-3 py-2 rounded-2xl border border-gray-300 text-xs font-extrabold hover:bg-gray-50">
                                 Categorias
                             </button>
@@ -800,17 +825,17 @@
                             class="w-full px-3 py-2 rounded-2xl border border-gray-300 text-xs font-bold">
                     </div>
                     <div>
-                    <div class="space-y-3">
-                        <label class="block text-xs font-extrabold uppercase opacity-70 mb-1">Ícone</label>
-                        <select id="novo-app-home-icone" class="w-full px-3.5 py-2.5 rounded-2xl border border-gray-300 text-xs font-bold bg-white">
-                            <option value="wallet">Carteira / Finanças</option>
-                            <option value="pill">Remédios / Saúde</option>
-                            <option value="shopping-cart">Carrinho / Mercado</option>
-                            <option value="calculator">Calculadora</option>
-                            <option value="calendar-check">Agenda / Tarefas</option>
-                            <option value="car">Veículo / Combustível</option>
-                            <option value="dumbbell">Treino / Academia</option>
-                            <option value="globe">Web / App</option>
+                        <label class="block text-xs font-extrabold uppercase opacity-70 mb-1">Categoria</label>
+                        <select id="prod-categoria" class="w-full px-3 py-2 rounded-2xl border border-gray-300 text-xs font-bold bg-white"></select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-extrabold uppercase opacity-70 mb-1">Unidade</label>
+                        <select id="prod-unidade" class="w-full px-3 py-2 rounded-2xl border border-gray-300 text-xs font-bold bg-white">
+                            <option value="un">Unidade (un)</option>
+                            <option value="kg">Quilo (kg)</option>
+                            <option value="L">Litro (L)</option>
+                            <option value="pct">Pacote (pct)</option>
+                            <option value="cx">Caixa (cx)</option>
                         </select>
                     </div>
                 </div>
@@ -931,33 +956,26 @@
                         <label class="block text-[11px] font-extrabold uppercase opacity-70 mb-1">Supermercado</label>
                         <select id="edit-compra-mercado" class="w-full px-3 py-2 rounded-xl border border-gray-300 text-xs font-extrabold bg-white"></select>
                     </div>
-                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
-                        <div>
-                            <label class="block text-xs font-extrabold uppercase opacity-70 mb-1">Marca</label>
-                            <input type="text" id="prod-marca" placeholder="Ex: Camil"
-                                class="w-full px-3 py-2 rounded-2xl border border-gray-300 text-xs font-bold">
-                        </div>
-                        <div>
-                            <label class="block text-xs font-extrabold uppercase opacity-70 mb-1">Categoria</label>
-                            <select id="prod-categoria" class="w-full px-3 py-2 rounded-2xl border border-gray-300 text-xs font-bold bg-white"></select>
-                        </div>
-                        <div>
-                            <label class="block text-xs font-extrabold uppercase opacity-70 mb-1">Unidade</label>
-                            <select id="prod-unidade" class="w-full px-3 py-2 rounded-2xl border border-gray-300 text-xs font-bold bg-white">
-                                <option value="un">Unidade (un)</option>
-                                <option value="kg">Quilo (kg)</option>
-                                <option value="L">Litro (L)</option>
-                                <option value="pct">Pacote (pct)</option>
-                                <option value="cx">Caixa (cx)</option>
-                            </select>
-                        </div>
+                    <div>
+                        <label class="block text-[11px] font-extrabold uppercase opacity-70 mb-1">Data da Compra</label>
+                        <input type="text" id="edit-compra-data" oninput="mascaraDataPtBrInput(this)" placeholder="DD/MM/AAAA" class="w-full px-3 py-2 rounded-xl border border-gray-300 text-xs font-extrabold bg-white">
                     </div>
-                    <div class="flex items-end">
-                        <div class="w-full px-3 py-2 rounded-xl bg-gray-100 flex items-center justify-between">
-                            <span class="text-xs font-bold opacity-70">Total:</span>
-                            <span id="edit-compra-total-preview" class="text-sm font-black" style="color: var(--cor-primaria);">R$ 0,00</span>
-                        </div>
+                    <div>
+                        <label class="block text-[11px] font-extrabold uppercase opacity-70 mb-1">Forma de Pagamento</label>
+                        <select id="edit-compra-pagamento" class="w-full px-3 py-2 rounded-xl border border-gray-300 text-xs font-extrabold bg-white"></select>
                     </div>
+                    <div>
+                        <label class="block text-[11px] font-extrabold uppercase opacity-70 mb-1">Taxas / Desconto (R$)</label>
+                        <input type="text" inputmode="numeric" id="edit-compra-taxas" value="0,00"
+                            onfocus="focarCampoMoeda(this, true)"
+                            oninput="digitarCampoMoeda(this, true); recalcularTotalEdicaoCompra()"
+                            class="w-full px-3 py-2 rounded-xl border border-gray-300 text-right text-xs font-extrabold bg-white">
+                    </div>
+                </div>
+
+                <div class="w-full px-3 py-2.5 rounded-xl bg-gray-100 flex items-center justify-between">
+                    <span class="text-xs font-bold opacity-70">Total Atualizado:</span>
+                    <span id="edit-compra-total-preview" class="text-sm font-black" style="color: var(--cor-primaria);">R$ 0,00</span>
                 </div>
 
                 <div class="pt-2 border-t border-gray-100 space-y-2">
@@ -1036,16 +1054,16 @@
     <div id="modal-instrucoes-pwa" class="hidden fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4">
         <div class="bg-white w-full max-w-sm rounded-3xl shadow-2xl overflow-hidden fade-in">
             <div class="p-4 text-white flex items-center justify-between" style="background-color: var(--cor-secundaria);">
-                <h3 class="text-sm font-black">Instalar no Android</h3>
+                <h3 class="text-sm font-black">Instalar Aplicativo</h3>
                 <button type="button" onclick="fecharModal('modal-instrucoes-pwa')" class="p-1.5 rounded-xl bg-white/15">
                     <i data-lucide="x" class="w-4 h-4"></i>
                 </button>
             </div>
             <div class="p-5 space-y-3 text-xs leading-relaxed">
-                <p class="font-bold">Para instalar o aplicativo na tela inicial do seu celular Android:</p>
+                <p class="font-bold">Para instalar o aplicativo na tela inicial do seu celular:</p>
                 <ol class="list-decimal pl-4 space-y-2 opacity-85">
-                    <li>Abra este link no navegador <strong>Google Chrome</strong> do Android.</li>
-                    <li>Toque nos <strong>3 pontinhos (⋮)</strong> no canto superior direito.</li>
+                    <li>Se você abriu este link por dentro do WhatsApp, Instagram ou Google, toque nos <strong>3 pontinhos (⋮)</strong> no canto superior e selecione <strong>"Abrir no Chrome"</strong> (ou Safari no iPhone).</li>
+                    <li>No navegador, toque nos <strong>3 pontinhos (⋮)</strong> (ou botão Compartilhar no iPhone).</li>
                     <li>Selecione <strong>"Instalar aplicativo"</strong> ou <strong>"Adicionar à tela inicial"</strong>.</li>
                     <li>Confirme tocando em <strong>Instalar</strong>.</li>
                 </ol>
@@ -1061,7 +1079,7 @@
         // =========================================================================
         // 0. CONSTANTES GLOBAIS & VERSÃO
         // =========================================================================
-        const APP_VERSION = 'v24122026-4';
+        const APP_VERSION = 'v30122026-5';
         const FIREBASE_DB_URL = 'https://lista-de-compras-9b4c9-default-rtdb.firebaseio.com';
         const CHAVE_SESSAO_LOCAL = 'compras_mes_sessao_usuario';
 
@@ -1102,6 +1120,7 @@
         let modalFavoritoTemp = false;
         let ultimoCupomGerado = null;
         let itensEditandoCompraTemp = [];
+        let modoAuthAtual = 'login';
 
         if (!firebase.apps.length) {
             firebase.initializeApp({ databaseURL: FIREBASE_DB_URL });
@@ -1110,6 +1129,7 @@
 
         let estado = {
             usuarioEmail: '',
+            usuarioApelido: '',
             usuarioChave: '',
             produtos: [],
             listaCompras: [],
@@ -1288,14 +1308,82 @@
             if (el) el.classList.add('hidden');
         }
 
+        function obterNomeExibicaoUsuario() {
+            if (estado.usuarioApelido && estado.usuarioApelido.trim()) {
+                return estado.usuarioApelido.trim();
+            }
+            const email = estado.usuarioEmail || '';
+            if (email.includes('estudo')) return 'Eduardo';
+            const parte = email.split('@')[0] || 'Usuário';
+            return parte.charAt(0).toUpperCase() + parte.slice(1);
+        }
+
+        function atualizarSaudacaoCabecalhoEHome() {
+            const nomeExibir = obterNomeExibicaoUsuario();
+            const elHeader = document.getElementById('header-usuario-nome');
+            if (elHeader) elHeader.textContent = 'Olá, ' + nomeExibir;
+
+            const elSaudacao = document.getElementById('home-saudacao');
+            if (elSaudacao) {
+                const hora = new Date().getHours();
+                const cumpr = hora < 12 ? 'Bom dia' : (hora < 18 ? 'Boa tarde' : 'Boa noite');
+                elSaudacao.textContent = cumpr + ', ' + nomeExibir + '!';
+            }
+        }
+
         // =========================================================================
-        // 2. PWA, PALETAS DE CORES & NAVEGAÇÃO
+        // 2. PWA (MANIFEST DINÂMICO + SERVICE WORKER + BOTÃO INSTALAR), PALETAS & ABAS
         // =========================================================================
+        function configurarManifestoEIconesPWA() {
+            const svgIcon = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><rect width="512" height="512" rx="112" fill="#CE1126"/><path d="M140 160h32l36 168h156l32-116H192" fill="none" stroke="#ffffff" stroke-width="32" stroke-linecap="round" stroke-linejoin="round"/><circle cx="220" cy="376" r="24" fill="#ffffff"/><circle cx="348" cy="376" r="24" fill="#ffffff"/></svg>`;
+            const iconUrl = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svgIcon);
+
+            const fav = document.getElementById('pwa-favicon');
+            if (fav) fav.href = iconUrl;
+            const apple = document.getElementById('pwa-apple-icon');
+            if (apple) apple.href = iconUrl;
+
+            const manifesto = {
+                name: 'Compras do Mês',
+                short_name: 'Compras Mês',
+                start_url: location.href,
+                display: 'standalone',
+                background_color: '#1C1B1E',
+                theme_color: '#CE1126',
+                icons: [
+                    { src: iconUrl, sizes: '192x192', type: 'image/svg+xml', purpose: 'any maskable' },
+                    { src: iconUrl, sizes: '512x512', type: 'image/svg+xml', purpose: 'any maskable' }
+                ]
+            };
+            const blobManifest = new Blob([JSON.stringify(manifesto)], { type: 'application/manifest+json' });
+            const manifestLink = document.getElementById('pwa-manifest-link');
+            if (manifestLink) manifestLink.href = URL.createObjectURL(blobManifest);
+        }
+
         function registrarServiceWorkerPWA() {
+            configurarManifestoEIconesPWA();
+
+            if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
+                const swCode = `
+                    self.addEventListener('install', (e) => self.skipWaiting());
+                    self.addEventListener('activate', (e) => e.waitUntil(self.clients.claim()));
+                    self.addEventListener('fetch', (e) => {
+                        e.respondWith(fetch(e.request).catch(() => new Response('Offline')));
+                    });
+                `;
+                const swBlob = new Blob([swCode], { type: 'application/javascript' });
+                navigator.serviceWorker.register(URL.createObjectURL(swBlob)).catch(() => {});
+            }
+
             window.addEventListener('beforeinstallprompt', (e) => {
                 e.preventDefault();
                 deferredPromptPWA = e;
                 document.querySelectorAll('.btn-instalar-pwa').forEach(b => b.classList.remove('hidden'));
+            });
+
+            window.addEventListener('appinstalled', () => {
+                deferredPromptPWA = null;
+                mostrarToast('Aplicativo instalado na tela inicial!');
             });
         }
 
@@ -1372,14 +1460,7 @@
                 const dataExt = agora.toLocaleDateString('pt-BR', { weekday: 'long', day: '2-digit', month: 'long' });
                 elData.textContent = dataExt.charAt(0).toUpperCase() + dataExt.slice(1);
             }
-            const elSaudacao = document.getElementById('home-saudacao');
-            if (elSaudacao) {
-                const hora = agora.getHours();
-                const cumpr = hora < 12 ? 'Bom dia' : (hora < 18 ? 'Boa tarde' : 'Boa noite');
-                const nomeExibir = (estado.usuarioEmail || 'Eduardo').split('@')[0];
-                const nomeCap = nomeExibir.includes('estudo') ? 'Eduardo' : (nomeExibir.charAt(0).toUpperCase() + nomeExibir.slice(1));
-                elSaudacao.textContent = cumpr + ', ' + nomeCap + '!';
-            }
+            atualizarSaudacaoCabecalhoEHome();
 
             // 1. Dólar Comercial (AwesomeAPI)
             fetch('https://economia.awesomeapi.com.br/json/last/USD-BRL')
@@ -1471,10 +1552,64 @@
         }
 
         // =========================================================================
-        // 4. AUTENTICAÇÃO & CONEXÃO COM FIREBASE
+        // 4. AUTENTICAÇÃO (LOGIN + CRIAR CADASTRO COM APELIDO + AVISO DE SENHA ERRADA)
         // =========================================================================
         function gerarChaveUsuario(email) {
             return 'user_' + btoa(unescape(encodeURIComponent(email.trim().toLowerCase()))).replace(/[^a-zA-Z0-9]/g, '');
+        }
+
+        function ocultarErroLogin() {
+            const box = document.getElementById('alerta-login-erro');
+            if (box) box.classList.add('hidden');
+        }
+
+        function exibirErroLogin(mensagem) {
+            const box = document.getElementById('alerta-login-erro');
+            const txt = document.getElementById('alerta-login-texto');
+            if (txt) txt.textContent = mensagem;
+            if (box) box.classList.remove('hidden');
+            lucide.createIcons();
+            mostrarToast(mensagem);
+        }
+
+        function alternarModoAuth(modo) {
+            modoAuthAtual = modo === 'cadastro' ? 'cadastro' : 'login';
+            ocultarErroLogin();
+
+            const isCadastro = modoAuthAtual === 'cadastro';
+            const tabLogin = document.getElementById('tab-auth-login');
+            const tabCad = document.getElementById('tab-auth-cadastro');
+            const campoApelido = document.getElementById('campo-cadastro-apelido');
+            const inputApelido = document.getElementById('login-apelido');
+            const inputEmail = document.getElementById('login-email');
+            const btnTexto = document.getElementById('btn-entrar-texto');
+
+            if (isCadastro) {
+                tabCad.style.backgroundColor = 'var(--cor-secundaria)';
+                tabCad.classList.add('text-white', 'shadow-xs', 'font-black');
+                tabCad.classList.remove('text-gray-600', 'font-extrabold');
+
+                tabLogin.style.backgroundColor = 'transparent';
+                tabLogin.classList.remove('text-white', 'shadow-xs', 'font-black');
+                tabLogin.classList.add('text-gray-600', 'font-extrabold');
+
+                campoApelido.classList.remove('hidden');
+                inputApelido.required = true;
+                if (inputEmail.value === 'estudo.esm@gmail.com') inputEmail.value = '';
+                btnTexto.textContent = 'Criar Meu Cadastro';
+            } else {
+                tabLogin.style.backgroundColor = 'var(--cor-secundaria)';
+                tabLogin.classList.add('text-white', 'shadow-xs', 'font-black');
+                tabLogin.classList.remove('text-gray-600', 'font-extrabold');
+
+                tabCad.style.backgroundColor = 'transparent';
+                tabCad.classList.remove('text-white', 'shadow-xs', 'font-black');
+                tabCad.classList.add('text-gray-600', 'font-extrabold');
+
+                campoApelido.classList.add('hidden');
+                inputApelido.required = false;
+                btnTexto.textContent = 'Acessar Minha Conta';
+            }
         }
 
         function verificarSessaoSalva() {
@@ -1483,7 +1618,7 @@
                 try {
                     const obj = JSON.parse(salvo);
                     if (obj && obj.email) {
-                        iniciarSessaoUsuario(obj.email);
+                        iniciarSessaoUsuario(obj.email, obj.apelido || '');
                         return;
                     }
                 } catch (_) {}
@@ -1492,11 +1627,25 @@
             document.getElementById('app-principal').classList.add('hidden');
         }
 
+        document.getElementById('login-email').addEventListener('input', ocultarErroLogin);
+        document.getElementById('login-senha').addEventListener('input', ocultarErroLogin);
+
         document.getElementById('form-login').addEventListener('submit', (e) => {
             e.preventDefault();
+            ocultarErroLogin();
+
             const email = document.getElementById('login-email').value.trim().toLowerCase();
             const senha = document.getElementById('login-senha').value;
-            if (!email || !senha) return;
+            const apelidoInput = document.getElementById('login-apelido').value.trim();
+
+            if (!email || !senha) {
+                exibirErroLogin('Preencha o e-mail e a senha para continuar.');
+                return;
+            }
+            if (modoAuthAtual === 'cadastro' && !apelidoInput) {
+                exibirErroLogin('Informe seu apelido para criar o cadastro.');
+                return;
+            }
 
             const chave = gerarChaveUsuario(email);
             const btn = document.getElementById('btn-entrar');
@@ -1505,36 +1654,75 @@
             db.ref('usuarios/' + chave + '/credenciais').once('value')
                 .then(snap => {
                     const cred = snap.val();
+
+                    if (modoAuthAtual === 'cadastro') {
+                        if (cred) {
+                            exibirErroLogin('Este e-mail já possui cadastro. Clique em "Entrar" para acessar.');
+                            return null;
+                        }
+                        return db.ref('usuarios/' + chave + '/credenciais').set({
+                            email,
+                            senha,
+                            apelido: apelidoInput
+                        }).then(() => ({ ok: true, apelido: apelidoInput }));
+                    }
+
                     if (!cred) {
-                        return db.ref('usuarios/' + chave + '/credenciais').set({ email, senha }).then(() => true);
+                        exibirErroLogin('Conta não encontrada para este e-mail. Use a aba "Criar Cadastro".');
+                        return null;
                     }
-                    if (String(cred.senha) === String(senha)) return true;
-                    mostrarToast('Senha incorreta para este e-mail.');
-                    return false;
+
+                    if (String(cred.senha) !== String(senha)) {
+                        exibirErroLogin('Senha incorreta! Verifique sua senha e tente novamente.');
+                        document.getElementById('login-senha').focus();
+                        document.getElementById('login-senha').select();
+                        return null;
+                    }
+
+                    return { ok: true, apelido: cred.apelido || '' };
                 })
-                .then(ok => {
+                .then(res => {
                     btn.disabled = false;
-                    if (!ok) return;
+                    if (!res || !res.ok) return;
+
                     if (document.getElementById('login-lembrar').checked) {
-                        localStorage.setItem(CHAVE_SESSAO_LOCAL, JSON.stringify({ email }));
+                        localStorage.setItem(CHAVE_SESSAO_LOCAL, JSON.stringify({ email, apelido: res.apelido }));
                     }
-                    iniciarSessaoUsuario(email);
+                    if (modoAuthAtual === 'cadastro') {
+                        mostrarToast('Cadastro criado com sucesso!');
+                    }
+                    iniciarSessaoUsuario(email, res.apelido);
                 })
                 .catch(() => {
                     btn.disabled = false;
-                    iniciarSessaoUsuario(email);
+                    exibirErroLogin('Erro de conexão com a nuvem. Verifique sua internet e tente novamente.');
                 });
         });
 
-        function iniciarSessaoUsuario(email) {
+        function iniciarSessaoUsuario(email, apelido) {
             estado.usuarioEmail = email;
+            estado.usuarioApelido = apelido || '';
             estado.usuarioChave = gerarChaveUsuario(email);
+
             document.getElementById('tela-login').classList.add('hidden');
             document.getElementById('app-principal').classList.remove('hidden');
 
-            const nomeHeader = email.includes('estudo') ? 'Eduardo' : email.split('@')[0];
-            document.getElementById('header-usuario-nome').textContent = 'Olá, ' + nomeHeader;
+            // Busca apelido atualizado nas credenciais caso não tenha vindo na sessão
+            db.ref('usuarios/' + estado.usuarioChave + '/credenciais/apelido').once('value')
+                .then(snap => {
+                    const ap = snap.val();
+                    if (ap && typeof ap === 'string') {
+                        estado.usuarioApelido = ap;
+                        const salvo = localStorage.getItem(CHAVE_SESSAO_LOCAL);
+                        if (salvo) {
+                            localStorage.setItem(CHAVE_SESSAO_LOCAL, JSON.stringify({ email, apelido: ap }));
+                        }
+                        atualizarSaudacaoCabecalhoEHome();
+                    }
+                })
+                .catch(() => {});
 
+            atualizarSaudacaoCabecalhoEHome();
             conectarBancoUsuario();
             atualizarWidgetsHome(false);
             mudarAba('home');
@@ -1546,6 +1734,7 @@
             document.getElementById('app-principal').classList.add('hidden');
             document.getElementById('tela-login').classList.remove('hidden');
             document.getElementById('login-senha').value = '';
+            ocultarErroLogin();
         }
 
         function abrirModalTrocarSenha() {
@@ -1580,6 +1769,11 @@
             refDadosUsuario.on('value', (snap) => {
                 const dados = snap.val();
                 if (dados) {
+                    if (dados.usuarioApelido && !estado.usuarioApelido) {
+                        estado.usuarioApelido = dados.usuarioApelido;
+                        atualizarSaudacaoCabecalhoEHome();
+                    }
+
                     const prodsBrutos = Array.isArray(dados.produtos)
                         ? dados.produtos
                         : Object.values(dados.produtos || {});
@@ -1684,6 +1878,7 @@
             if (dot) dot.className = 'w-2 h-2 rounded-full bg-amber-300 shrink-0';
 
             refDadosUsuario.set({
+                usuarioApelido: estado.usuarioApelido || '',
                 produtos: estado.produtos,
                 listaCompras: estado.listaCompras,
                 categorias: estado.categorias,
@@ -1757,88 +1952,6 @@
                     </a>
                 `;
             }).join('');
-        }
-
-        function abrirModalNovoAppHome(appId) {
-            const appExistente = appId ? estado.appsHome.find(a => a.id === appId) : null;
-            document.getElementById('modal-app-home-titulo').textContent = appExistente ? 'Editar App' : 'Adicionar App em "Mais Apps"';
-            document.getElementById('novo-app-home-id').value = appExistente ? appExistente.id : '';
-            document.getElementById('novo-app-home-nome').value = appExistente ? appExistente.nome : '';
-            document.getElementById('novo-app-home-url').value = appExistente ? appExistente.url : '';
-            document.getElementById('novo-app-home-icone').value = appExistente ? (appExistente.icone || 'globe') : 'wallet';
-            document.getElementById('modal-novo-app-home').classList.remove('hidden');
-            lucide.createIcons();
-        }
-
-        function salvarNovoAppHome() {
-            const idEdit = document.getElementById('novo-app-home-id').value;
-            const nome = document.getElementById('novo-app-home-nome').value.trim();
-            let url = document.getElementById('novo-app-home-url').value.trim();
-            const icone = document.getElementById('novo-app-home-icone').value || 'globe';
-            if (!nome || !url) {
-                mostrarToast('Informe o nome e o link do aplicativo.');
-                return;
-            }
-            if (!/^https?:\/\//i.test(url)) url = 'https://' + url;
-
-            if (idEdit) {
-                const idx = estado.appsHome.findIndex(a => a.id === idEdit);
-                if (idx >= 0) {
-                    estado.appsHome[idx] = { ...estado.appsHome[idx], nome, url, icone };
-                }
-            } else {
-                estado.appsHome.push({
-                    id: 'app_' + Date.now(),
-                    nome,
-                    url,
-                    icone,
-                    cor: estado.appsHome.length % 2 === 0 ? 'primaria' : 'secundaria'
-                });
-            }
-            fecharModal('modal-novo-app-home');
-            salvarDados();
-            renderizarMaisAppsHome();
-            lucide.createIcons();
-            mostrarToast(idEdit ? 'Link do app atualizado!' : 'App adicionado em "Mais Apps"!');
-        }
-
-        function abrirModalNovoAppHome() {
-            document.getElementById('novo-app-home-nome').value = '';
-            document.getElementById('novo-app-home-url').value = '';
-            document.getElementById('novo-app-home-icone').value = 'wallet';
-            document.getElementById('modal-novo-app-home').classList.remove('hidden');
-            lucide.createIcons();
-        }
-
-        function salvarNovoAppHome() {
-            const nome = document.getElementById('novo-app-home-nome').value.trim();
-            let url = document.getElementById('novo-app-home-url').value.trim();
-            const icone = document.getElementById('novo-app-home-icone').value || 'globe';
-            if (!nome || !url) {
-                mostrarToast('Informe o nome e o link do aplicativo.');
-                return;
-            }
-            if (!/^https?:\/\//i.test(url)) url = 'https://' + url;
-            estado.appsHome.push({
-                id: 'app_' + Date.now(),
-                nome,
-                url,
-                icone,
-                cor: estado.appsHome.length % 2 === 0 ? 'primaria' : 'secundaria'
-            });
-            fecharModal('modal-novo-app-home');
-            salvarDados();
-            renderizarMaisAppsHome();
-            lucide.createIcons();
-            mostrarToast('App adicionado em "Mais Apps"!');
-        }
-
-        function removerAppHome(appId) {
-            estado.appsHome = estado.appsHome.filter(a => a.id !== appId);
-            salvarDados();
-            renderizarMaisAppsHome();
-            lucide.createIcons();
-            mostrarToast('App removido.');
         }
 
         // =========================================================================
